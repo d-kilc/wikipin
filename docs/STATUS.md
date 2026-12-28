@@ -51,3 +51,4 @@ These join the brief's five starter rounds. All ten are for practice only and ne
 - `main` is only protected by a local hook, which `--no-verify` skips.
 - Dependabot hasn't run yet. It starts once its settings are on `main`.
 - Edge and real phones haven't been tested.
+- With double-size text on a screen 320 pixels wide, the title runs off the side. Milestone 1 replaces this page, and its design has to pass that test.
