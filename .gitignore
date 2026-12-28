@@ -1,0 +1,23 @@
+node_modules/
+dist/
+*.tsbuildinfo
+*.log
+.DS_Store
+
+# Browser test output
+playwright-report/
+test-results/
+
+# Secrets
+.env
+.env.*
+
+# Real puzzles live here, in their own private repo. This repo will be public.
+/content/
+
+# Personal Claude Code settings
+.claude/settings.local.json
+
+# Impeccable, the design skill, is installed per machine. See CLAUDE.md.
+.claude/skills/impeccable/
+.claude/agents/impeccable-*.md

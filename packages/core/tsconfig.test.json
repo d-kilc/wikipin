@@ -1,0 +1,6 @@
+{
+  // Tests are separate because Vitest's own types bring in Node's.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["src/**/*.test.ts"]
+}

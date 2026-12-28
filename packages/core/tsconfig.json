@@ -1,0 +1,6 @@
+{
+  // No DOM or Node types here, so browser code in this package is a type error.
+  "extends": "../../tsconfig.base.json",
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
+}
