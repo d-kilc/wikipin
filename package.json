@@ -1,5 +1,5 @@
 {
-  "name": "mapfishing",
+  "name": "wikiplace",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -12,19 +12,19 @@
     }
   },
   "scripts": {
-    "build": "pnpm --filter @mapfishing/web build",
+    "build": "pnpm --filter @wikiplace/web build",
     "check": "pnpm run --no-bail \"/^check:/\"",
     "check:build": "pnpm build",
     "check:lint": "biome ci --error-on-warnings",
     "check:secrets": "scripts/check-secrets.sh",
     "check:types": "tsc --build",
     "check:unit": "vitest run",
-    "dev": "pnpm --filter @mapfishing/web dev",
+    "dev": "pnpm --filter @wikiplace/web dev",
     "format": "biome check --write",
     "prepare": "git config core.hooksPath .githooks || true",
     "test": "vitest",
-    "test:e2e": "pnpm --filter @mapfishing/web test:e2e",
-    "test:e2e:install": "pnpm --filter @mapfishing/web exec playwright install --only-shell chromium firefox webkit"
+    "test:e2e": "pnpm --filter @wikiplace/web test:e2e",
+    "test:e2e:install": "pnpm --filter @wikiplace/web exec playwright install --only-shell chromium firefox webkit"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

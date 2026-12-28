@@ -1,5 +1,5 @@
 {
-  "name": "@mapfishing/web",
+  "name": "@wikiplace/web",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,7 +9,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@mapfishing/core": "workspace:*",
+    "@wikiplace/core": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

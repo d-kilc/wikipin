@@ -1,5 +1,5 @@
 #!/bin/sh
-# Looks for secrets and personal email addresses, because this repo will be public one day.
+# Looks for secrets and personal email addresses, because this repo is public.
 # The rules are in .gitleaks.toml.
 #
 #   scripts/check-secrets.sh                   everything committed so far

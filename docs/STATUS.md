@@ -11,6 +11,7 @@ Last updated: 2026-12-28
 - `pnpm test:e2e` checks the page in Chrome, Firefox and Safari's engine, at phone and desktop sizes.
 - GitHub Actions runs all of that on every pull request.
 - Git hooks run the quick checks before each commit and refuse pushes to `main`.
+- GitHub protects `main` too. See [decision 5](decisions/005-go-public-early.md).
 
 ## Next: Milestone 1, a playable prototype
 
@@ -41,13 +42,11 @@ These join the brief's five starter rounds. All ten are for practice only and ne
 
 ## Open questions
 
-- Should the repo go public before Milestone 2? See [decision 1](decisions/001-private-until-ready.md).
 - Is the AWS account new, and is it on the Free Tier? This has to be known before Milestone 2.
-- Is "Mapfishing" free to use? The earlier search covered the old working title, so the name needs its own check, including trademarks and domains.
+- Which domain should the site use? It has to be chosen before Milestone 5.
 
 ## Known problems
 
-- `main` is only protected by a local hook, which `--no-verify` skips.
 - Edge and real phones haven't been tested.
 - When Dependabot updates Playwright, the browser tests fail until someone also updates the image version in `ci.yml`. The error message says which version it needs.
 - With double-size text on a screen 320 pixels wide, the title runs off the side. Milestone 1 replaces this page, and its design has to pass that test.

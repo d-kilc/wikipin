@@ -1,4 +1,4 @@
-# Mapfishing
+# Wikiplace
 
 A daily map game. You see the Wikipedia categories a place is filed under, and you pin that place on a blank world map.
 
@@ -11,7 +11,7 @@ It is a portfolio project, so the code, the repo history and the finished site a
 ## Rules that must never be broken
 
 - **The live game never calls Wikipedia.** All data is collected ahead of time.
-- **No future puzzles in this repo.** It will be public, and puzzles contain the answers. Real ones go in `content/`, which git ignores and which is its own private repo.
+- **No future puzzles in this repo.** It is public, and puzzles contain the answers. Real ones go in `content/`, which git ignores and which is its own private repo.
 - **No AWS changes without the owner's OK.**
 - **`packages/core` stays free of browser code.** That also means no React and no Node.
 

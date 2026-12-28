@@ -1,6 +1,6 @@
 # 1. Stay private for now, and guard `main` with a hook
 
-2026-12-28. Look at this again before Milestone 2.
+2026-12-28. Replaced the same day by [decision 5](005-go-public-early.md).
 
 **What we chose.** The repo stays private. A git hook refuses pushes to `main`, so changes arrive through pull requests. GitHub Actions checks each one, and the owner approves each merge.
 

@@ -1,9 +1,9 @@
 > **Answers and changes, 2026-12-28.** These override the original brief, which follows unchanged below the line. The numbers match the questions in section 13.
 >
-> 1. **Name:** the game is called **Mapfishing**. "Filed Under" was only a working title, so read "Filed Under" and `filed-under` below as "Mapfishing" and `mapfishing`. Choosing a domain can wait. The name search in section 2 covered only the old title, so it has to be repeated.
-> 2. **Repo:** `d-kilc/mapfishing`, private for now.
+> 1. **Name:** the game is called **Wikiplace** ([why](decisions/004-the-name.md)). "Filed Under" was only a working title, so read "Filed Under" and `filed-under` below as "Wikiplace" and `wikiplace`. Choosing a domain can wait.
+> 2. **Repo:** `d-kilc/wikiplace`, public ([why](decisions/005-go-public-early.md)).
 > 3. **Folder:** the existing local `mapfishing` folder.
-> 4. **AWS:** a new profile called `mapfishing`, set up at Milestone 2. Whether the account is new and on the Free Tier is still unknown.
+> 4. **AWS:** a new profile called `wikiplace`, set up at Milestone 2. Whether the account is new and on the Free Tier is still unknown.
 > 5. **Wikimedia contact:** `devcullen@proton.me`.
 > 6. **Visitor counts:** never.
 > 7. **Portfolio focus:** full-stack, so the README gives equal weight to the game, the puzzle pipeline and the AWS setup.
