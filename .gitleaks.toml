@@ -1,0 +1,8 @@
+# Added to gitleaks' own rules for keys and tokens.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "personal-email"
+description = "Personal email address. This repo will be public, so use the project's contact address."
+regex = '''(?i)[a-z0-9._%+-]+@(?:gmail|googlemail|icloud|me|mac|outlook|hotmail|live|msn|yahoo|ymail|aol)\.[a-z]{2,}'''

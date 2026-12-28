@@ -13,6 +13,7 @@
   "scripts": {
     "check": "pnpm run --no-bail \"/^check:/\"",
     "check:lint": "biome ci --error-on-warnings",
+    "check:secrets": "scripts/check-secrets.sh",
     "check:types": "tsc --build",
     "check:unit": "vitest run",
     "format": "biome check --write",
