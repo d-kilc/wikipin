@@ -44,7 +44,6 @@ These join the brief's five starter rounds. All ten are for practice only and ne
 - Should the repo go public before Milestone 2? See [decision 1](decisions/001-private-until-ready.md).
 - Is the AWS account new, and is it on the Free Tier? This has to be known before Milestone 2.
 - Is "Mapfishing" free to use? The earlier search covered the old working title, so the name needs its own check, including trademarks and domains.
-- Which licence should the code have? It needs one before the repo goes public.
 
 ## Known problems
 
