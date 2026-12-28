@@ -12,7 +12,7 @@ test-results/
 .env
 .env.*
 
-# Real puzzles live here, in their own private repo. This repo will be public.
+# Real puzzles live here, in their own private repo, because this one is public.
 /content/
 
 # Personal Claude Code settings
