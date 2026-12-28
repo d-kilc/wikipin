@@ -63,31 +63,50 @@ describe('saving a game', () => {
 });
 
 describe('a save that cannot be used', () => {
-  const halfWay = throughStorage(
-    play(
-      { type: 'movePin', at: { lat: 1, lon: 2 } },
-      { type: 'confirm' },
-      { type: 'next' },
-      { type: 'buyClue' },
-    ),
-  ) as object;
-  const guess = { id: 'Q1', lat: 1, lon: 2, extraClues: 0 };
+  const pin = { lat: 1, lon: 2 };
+  const guess = { id: 'Q1', ...pin, extraClues: 0 };
+  const allGuesses = [1, 2, 3, 4, 5].map((n) => ({ ...guess, id: `Q${n}` }));
+
+  // The first round is confirmed, and the second has a pin and an extra clue.
+  const secondRound = {
+    version: 1,
+    phase: 'guessing',
+    guesses: [guess],
+    current: { id: 'Q2', pin, extraClues: 1 },
+  };
+  const withCurrent = (changes: object) => ({
+    ...secondRound,
+    current: { ...secondRound.current, ...changes },
+  });
+
+  it('is compared with one that can', () => {
+    expect(restore(testPuzzle, secondRound)).toEqual({
+      phase: 'guessing',
+      puzzle: testPuzzle,
+      guesses: [{ ...pin, extraClues: 0 }],
+      pin,
+      extraClues: 1,
+    });
+  });
 
   it.each([
     ['nothing saved', null],
     ['something else', 'hello'],
-    ['a newer format', { ...halfWay, version: 2 }],
-    ['another puzzle', { ...halfWay, guesses: [{ ...guess, id: 'Q99' }] }],
-    ['an unknown phase', { ...halfWay, phase: 'paused' }],
-    ['a pin off the map', { ...halfWay, pin: { lat: 200, lon: 0 } }],
-    ['too many clues', { ...halfWay, extraClues: 4 }],
-    ['a result with no guess', { ...halfWay, phase: 'revealed', guesses: [] }],
-    ['a finished game with one guess', { ...halfWay, phase: 'finished' }],
-    ['a sixth round', { ...halfWay, guesses: Array.from({ length: 6 }, () => guess) }],
+    ['a newer format', { ...secondRound, version: 2 }],
+    ['an unknown phase', { ...secondRound, phase: 'paused' }],
+    ['a guess for another puzzle', { ...secondRound, guesses: [{ ...guess, id: 'Q99' }] }],
+    ['a pin for another puzzle', withCurrent({ id: 'Q99' })],
+    ['a pin off the map', withCurrent({ pin: { lat: 200, lon: 0 } })],
+    ['too many clues', withCurrent({ extraClues: 4 })],
+    ['no current round', { ...secondRound, current: null }],
+    ['no round left to play', { ...secondRound, guesses: allGuesses }],
     [
-      'a round after the last one',
-      { ...halfWay, guesses: [1, 2, 3, 4, 5].map((n) => ({ ...guess, id: `Q${n}` })) },
+      'no round left to play, and no current one',
+      { phase: 'guessing', guesses: allGuesses, version: 1, current: null },
     ],
+    ['a sixth guess', { ...secondRound, phase: 'finished', guesses: [...allGuesses, guess] }],
+    ['a result with no guess', { ...secondRound, phase: 'revealed', guesses: [] }],
+    ['a finished game with one guess', { ...secondRound, phase: 'finished' }],
   ])('starts a fresh game: %s', (_problem, saved) => {
     expect(restore(testPuzzle, saved)).toEqual(fresh);
   });
