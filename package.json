@@ -11,11 +11,14 @@
     }
   },
   "scripts": {
+    "build": "pnpm --filter @mapfishing/web build",
     "check": "pnpm run --no-bail \"/^check:/\"",
+    "check:build": "pnpm build",
     "check:lint": "biome ci --error-on-warnings",
     "check:secrets": "scripts/check-secrets.sh",
     "check:types": "tsc --build",
     "check:unit": "vitest run",
+    "dev": "pnpm --filter @mapfishing/web dev",
     "format": "biome check --write",
     "prepare": "git config core.hooksPath .githooks || true",
     "test": "vitest"
