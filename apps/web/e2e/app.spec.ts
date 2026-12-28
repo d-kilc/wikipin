@@ -4,8 +4,8 @@ import { expect, test } from './fixtures.ts';
 test('shows the name of the game', async ({ page }) => {
   await page.goto('/');
 
-  await expect(page).toHaveTitle('Mapfishing');
-  await expect(page.getByRole('heading', { level: 1, name: 'Mapfishing' })).toBeVisible();
+  await expect(page).toHaveTitle('Wikiplace');
+  await expect(page.getByRole('heading', { level: 1, name: 'Wikiplace' })).toBeVisible();
 });
 
 test('fits the screen without scrolling sideways', async ({ page }) => {

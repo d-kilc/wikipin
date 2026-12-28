@@ -1,4 +1,4 @@
-# Mapfishing
+# Wikiplace
 
 A daily map game. You see the Wikipedia categories a place is filed under, and you pin that place on a blank world map.
 

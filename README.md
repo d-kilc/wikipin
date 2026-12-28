@@ -1,4 +1,4 @@
-# Mapfishing
+# Wikiplace
 
 A daily map game. You see the Wikipedia categories a place is filed under, and you pin that place on a blank world map.
 
@@ -11,8 +11,8 @@ For example, "Citadels", "Archaeoastronomy" and "1911 archaeological discoveries
 You need [pnpm](https://pnpm.io/installation) 10 or 11, and [gitleaks](https://github.com/gitleaks/gitleaks), which looks for secrets before each commit. On a Mac, `brew install gitleaks` installs it. pnpm fetches the right version of Node by itself.
 
 ```bash
-git clone https://github.com/d-kilc/mapfishing.git
-cd mapfishing
+git clone https://github.com/d-kilc/wikiplace.git
+cd wikiplace
 pnpm install
 pnpm dev
 ```
