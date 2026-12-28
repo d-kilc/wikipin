@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-28
 
-**Milestone 0, the foundation, is built and waiting for the owner's review.** There is no game yet, only an empty page.
+**Milestone 0, the foundation, is done. Milestone 1, a playable prototype, comes next.** There is no game yet, only an empty page.
 
 ## What works
 
@@ -48,6 +48,6 @@ These join the brief's five starter rounds. All ten are for practice only and ne
 ## Known problems
 
 - `main` is only protected by a local hook, which `--no-verify` skips.
-- Dependabot hasn't run yet. It starts once its settings are on `main`.
 - Edge and real phones haven't been tested.
+- When Dependabot updates Playwright, the browser tests fail until someone also updates the image version in `ci.yml`. The error message says which version it needs.
 - With double-size text on a screen 320 pixels wide, the title runs off the side. Milestone 1 replaces this page, and its design has to pass that test.
