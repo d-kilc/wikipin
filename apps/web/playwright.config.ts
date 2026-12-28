@@ -1,0 +1,30 @@
+import { defineConfig, devices } from '@playwright/test';
+
+const url = 'http://localhost:4173';
+const isCI = Boolean(process.env.CI);
+
+export default defineConfig({
+  testDir: './e2e',
+  fullyParallel: true,
+  forbidOnly: isCI,
+  globalTimeout: 5 * 60 * 1000,
+  // No retries. A test that only passes sometimes is a bug to fix, not to hide.
+  retries: 0,
+  reporter: isCI ? [['github'], ['html', { open: 'never' }]] : 'list',
+
+  use: { baseURL: url, trace: 'retain-on-failure' },
+
+  projects: [
+    { name: 'desktop-chrome', use: devices['Desktop Chrome'] },
+    { name: 'desktop-firefox', use: devices['Desktop Firefox'] },
+    { name: 'phone-chrome', use: devices['Pixel 7'] },
+    { name: 'phone-safari', use: devices['iPhone 15'] },
+  ],
+
+  // Test the built site, which is what players get, and never one left over from earlier.
+  webServer: {
+    command: 'pnpm build && pnpm preview',
+    url,
+    reuseExistingServer: false,
+  },
+});
