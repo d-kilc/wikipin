@@ -1,0 +1,6 @@
+#!/bin/sh
+# Quick checks before every commit. GitHub Actions repeats them on every pull request.
+set -e
+
+scripts/check-secrets.sh --staged
+pnpm run --no-bail "/^check:(lint|types|unit)$/"

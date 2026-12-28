@@ -17,6 +17,7 @@
     "check:types": "tsc --build",
     "check:unit": "vitest run",
     "format": "biome check --write",
+    "prepare": "git config core.hooksPath .githooks || true",
     "test": "vitest"
   },
   "devDependencies": {
