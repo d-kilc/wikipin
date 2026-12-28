@@ -8,10 +8,10 @@ on:
 permissions:
   contents: read
 
-# A new push to a pull request makes its older run pointless.
+# A new push to a pull request cancels its older run. Every commit on main gets a run of its own.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
 
 jobs:
   checks:
@@ -45,6 +45,11 @@ jobs:
     name: Browser tests
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    # Playwright's image comes with the browsers and everything they need. Its version has to match
+    # @playwright/test in apps/web/package.json, and Playwright says so if it doesn't.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
+      options: --user 1001
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -54,9 +59,6 @@ jobs:
         with:
           cache: true
           require-lockfile: true
-
-      - name: Install browsers
-        run: pnpm test:e2e:install --with-deps
 
       - run: pnpm test:e2e
 
