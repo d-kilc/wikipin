@@ -22,7 +22,8 @@
     "format": "biome check --write",
     "prepare": "git config core.hooksPath .githooks || true",
     "test": "vitest",
-    "test:e2e": "pnpm --filter @mapfishing/web test:e2e"
+    "test:e2e": "pnpm --filter @mapfishing/web test:e2e",
+    "test:e2e:install": "pnpm --filter @mapfishing/web exec playwright install --only-shell chromium firefox webkit"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

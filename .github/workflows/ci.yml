@@ -56,7 +56,7 @@ jobs:
           require-lockfile: true
 
       - name: Install browsers
-        run: pnpm --filter @mapfishing/web exec playwright install --with-deps --only-shell chromium firefox webkit
+        run: pnpm test:e2e:install --with-deps
 
       - run: pnpm test:e2e
 
