@@ -1,0 +1,9 @@
+{
+  // Everything that runs in Node: build settings and browser tests.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": ["*.ts", "vite", "e2e"]
+}
