@@ -1,0 +1,29 @@
+{
+  "name": "mapfishing",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.29.1",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "^24.24.0",
+      "onFail": "download"
+    }
+  },
+  "scripts": {
+    "check": "pnpm run --no-bail \"/^check:/\"",
+    "check:lint": "biome ci --error-on-warnings",
+    "check:secrets": "scripts/check-secrets.sh",
+    "check:types": "tsc --build",
+    "check:unit": "vitest run",
+    "format": "biome check --write",
+    "prepare": "git config core.hooksPath .githooks || true",
+    "test": "vitest"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "24.19.5",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

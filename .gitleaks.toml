@@ -1,0 +1,18 @@
+# Added to gitleaks' own rules for keys and tokens.
+[extend]
+useDefault = true
+
+# Any address could be a personal one, so each has to be allowed by name.
+[[rules]]
+id = "email-address"
+description = "Email address that isn't on the public list in .gitleaks.toml"
+regex = '''(?i)[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}'''
+
+[[rules.allowlists]]
+description = "Meant to be public"
+regexes = [
+  '''^devcullen@proton\.me$''',
+  '''@(users\.noreply\.)?github\.com$''',
+  '''^noreply@anthropic\.com$''',
+  '''@example\.(com|org)$''',
+]

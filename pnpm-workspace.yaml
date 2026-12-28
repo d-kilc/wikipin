@@ -1,0 +1,13 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Write exact versions, so an update is always a visible change.
+saveExact: true
+
+# Wait three days before using a new release. Hijacked packages are usually caught within hours.
+minimumReleaseAge: 4320
+
+# Never let a dependency run its own install script unless it is listed here.
+strictDepBuilds: true
+allowBuilds: {}
