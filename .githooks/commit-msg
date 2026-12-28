@@ -1,0 +1,3 @@
+#!/bin/sh
+# The message is published with the commit, so it gets the same scan as the files.
+scripts/check-secrets.sh --message "$1"

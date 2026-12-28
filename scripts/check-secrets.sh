@@ -1,8 +1,10 @@
 #!/bin/sh
 # Looks for secrets and personal email addresses, because this repo will be public one day.
+# The rules are in .gitleaks.toml.
 #
-#   scripts/check-secrets.sh            every commit so far
-#   scripts/check-secrets.sh --staged   only what is about to be committed
+#   scripts/check-secrets.sh                   everything committed so far
+#   scripts/check-secrets.sh --staged          the changes about to be committed, and their author
+#   scripts/check-secrets.sh --message <file>  the message of a commit
 set -eu
 
 if ! command -v gitleaks >/dev/null; then
@@ -10,18 +12,25 @@ if ! command -v gitleaks >/dev/null; then
   exit 1
 fi
 
-if [ "${1:-}" = --staged ]; then
-  gitleaks git --staged --redact --verbose --no-banner --log-level warn
-  emails=$({ git var GIT_AUTHOR_IDENT && git var GIT_COMMITTER_IDENT; } | sed 's/.*<\(.*\)>.*/\1/')
-else
-  gitleaks git --redact --verbose --no-banner --log-level warn
-  emails=$(git log --all --format='%ae%n%ce')
-fi
+scan() {
+  gitleaks "$@" --config .gitleaks.toml --redact --verbose --no-banner --log-level warn
+}
 
-# Git also records an address with every commit, and gitleaks doesn't look at those.
-if echo "$emails" | grep -qvE '^noreply@github\.com$|@users\.noreply\.github\.com$'; then
-  echo "A commit would publish an address that isn't one of GitHub's no-reply addresses." >&2
-  echo 'Find yours at https://github.com/settings/emails, then run:' >&2
-  echo '  git config user.email <your no-reply address>' >&2
-  exit 1
-fi
+case "${1:-}" in
+  --staged)
+    scan git --staged
+    if ! { git var GIT_AUTHOR_IDENT && git var GIT_COMMITTER_IDENT; } | scan stdin; then
+      echo 'Git would publish your email address with this commit. Use the no-reply address from' >&2
+      echo 'https://github.com/settings/emails instead: git config user.email <address>' >&2
+      exit 1
+    fi
+    ;;
+  --message)
+    scan stdin <"$2"
+    ;;
+  *)
+    scan git
+    # That reads the files. Authors and messages are published too, so scan them as well.
+    git log --all --format='%an <%ae>%n%cn <%ce>%n%B' | scan stdin
+    ;;
+esac

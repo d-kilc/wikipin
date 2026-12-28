@@ -2,7 +2,17 @@
 [extend]
 useDefault = true
 
+# Any address could be a personal one, so each has to be allowed by name.
 [[rules]]
-id = "personal-email"
-description = "Personal email address. This repo will be public, so use the project's contact address."
-regex = '''(?i)[a-z0-9._%+-]+@(?:gmail|googlemail|icloud|me|mac|outlook|hotmail|live|msn|yahoo|ymail|aol)\.[a-z]{2,}'''
+id = "email-address"
+description = "Email address that isn't on the public list in .gitleaks.toml"
+regex = '''(?i)[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}'''
+
+[[rules.allowlists]]
+description = "Meant to be public"
+regexes = [
+  '''^devcullen@proton\.me$''',
+  '''@(users\.noreply\.)?github\.com$''',
+  '''^noreply@anthropic\.com$''',
+  '''@example\.(com|org)$''',
+]
