@@ -40,6 +40,8 @@ GitHub Actions runs `pnpm check` and the browser tests on every pull request.
 | [`packages/core`](packages/core) | The game's rules, with no browser code              |
 | [`docs`](docs)                   | The full brief, current status, ideas and decisions |
 
-## Credits
+## Licence and credits
 
-The clues are category names from Wikipedia, whose text is available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). This project isn't affiliated with or endorsed by the Wikimedia Foundation.
+The code is available under the [MIT licence](LICENSE).
+
+The clues are category names from Wikipedia, whose text is available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), so the puzzle files use that licence too. This project isn't affiliated with or endorsed by the Wikimedia Foundation.
