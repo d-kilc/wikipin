@@ -14,6 +14,7 @@ import { type ReactNode, useCallback, useEffect, useMemo, useRef } from 'react';
 import { chooseGame } from './chooseGame.ts';
 import { MapArea } from './map/MapArea.tsx';
 import type { Route } from './map/route.ts';
+import { HowToPlay } from './screens/HowToPlay.tsx';
 import { Reveal } from './screens/Reveal.tsx';
 import { Round } from './screens/Round.tsx';
 import { Summary } from './screens/Summary.tsx';
@@ -123,6 +124,8 @@ function Frame({ title, children }: { title?: ReactNode; children: ReactNode }) 
     <>
       <header>
         <p className="name">Wikiplace</p>
+        {/* Before the title, so that Tab leads from there to the map and not to this. */}
+        {title && <HowToPlay />}
         {title}
       </header>
       {children}

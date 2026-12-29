@@ -109,14 +109,44 @@ header {
   pointer-events: none;
 }
 
-header * {
+header > * {
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.4;
 }
 
 header .name {
+  margin-right: auto;
   font-weight: 700;
+}
+
+/* It stands in the corner, but comes first for the keyboard. */
+.help {
+  position: relative;
+  order: 1;
+  width: 2rem;
+  height: 2rem;
+  margin-block: -0.3rem;
+  padding: 0;
+  color: var(--white);
+  background: rgb(7 27 51 / 0.82);
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  font-family: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.help:hover {
+  border-color: var(--sky);
+}
+
+/* Bigger than it looks, for fingers. */
+.help::after {
+  content: "";
+  position: absolute;
+  inset: -0.5rem;
 }
 
 .game {
@@ -553,6 +583,57 @@ summary:hover::before {
   }
 }
 
+/* ---------- How to play ---------- */
+
+.how-to-play {
+  width: min(26rem, 100% - 2 * var(--edge));
+  max-height: calc(100dvh - 2 * var(--edge));
+  padding: 0;
+  color: inherit;
+  background: var(--cabin);
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  pointer-events: auto; /* The header, which it is in, lets everything through. */
+}
+
+.how-to-play::backdrop {
+  background: rgb(4 15 29 / 0.75);
+}
+
+.how-to-play > div {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem var(--edge) 0;
+}
+
+.how-to-play h2 {
+  font-size: 1.5625rem;
+}
+
+.how-to-play h2:focus {
+  outline: none;
+}
+
+.how-to-play ol {
+  display: grid;
+  gap: 0.75rem;
+  padding-left: 1.5rem;
+}
+
+.how-to-play li::marker {
+  color: var(--sky);
+}
+
+.how-to-play h3 {
+  margin: 0;
+  color: var(--yellow);
+  font-size: 1.0625rem;
+}
+
+.how-to-play p {
+  font-size: 0.9375rem;
+}
+
 /* ---------- Wide screens: the map on the left, the words on the right ---------- */
 
 @media (min-width: 900px), (orientation: landscape) and (min-width: 560px) {
@@ -611,6 +692,19 @@ summary:hover::before {
   .panel {
     gap: 0.75rem;
     margin-top: 2.5rem;
+  }
+
+  .how-to-play {
+    width: min(40rem, 100% - 2 * var(--edge));
+  }
+
+  .how-to-play > div,
+  .how-to-play ol {
+    gap: 0.5rem;
+  }
+
+  .how-to-play > div {
+    padding-top: 0.75rem;
   }
 
   .result strong,

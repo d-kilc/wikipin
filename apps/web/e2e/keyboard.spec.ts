@@ -1,5 +1,5 @@
 import { expect, MAP_SERVER, test } from './fixtures.ts';
-import { cluesOf, labelsOf, mainHeadingOf, mapOf, pinOf, readPin } from './play.ts';
+import { cluesOf, helpOf, labelsOf, mainHeadingOf, mapOf, pinOf, readPin } from './play.ts';
 
 test('can be played with only the keyboard', async ({ page }) => {
   await page.goto('/');
@@ -21,7 +21,12 @@ test('can be played with only the keyboard', async ({ page }) => {
 
   for (let round = 1; round <= 5; round++) {
     await expect(mainHeadingOf(page)).toHaveText(`Round ${round} of 5`);
-    if (round > 1) await expect(mainHeadingOf(page)).toBeFocused();
+    if (round > 1) {
+      await expect(mainHeadingOf(page)).toBeFocused();
+    } else {
+      await page.keyboard.press('Tab');
+      await expect(helpOf(page)).toBeFocused();
+    }
 
     await page.keyboard.press('Tab');
     await expect(labelsOf(page)).toBeFocused();
