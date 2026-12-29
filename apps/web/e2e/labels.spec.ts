@@ -19,7 +19,7 @@ test('shows names only when the player asks for them', async ({ page }) => {
 
   await labelsOf(page).click();
   await expect(labelsOf(page)).toBeChecked();
-  await expect.poll(() => whiteInTheAtlantic(page)).toBeGreaterThan(20);
+  await expect.poll(() => whiteInTheAtlantic(page)).toBeGreaterThan(0);
 
   await labelsOf(page).click();
   await expect(labelsOf(page)).not.toBeChecked();
@@ -35,7 +35,7 @@ test('remembers the choice', async ({ page }) => {
   await page.reload();
 
   await expect(labelsOf(page)).toBeChecked();
-  await expect.poll(() => whiteInTheAtlantic(page)).toBeGreaterThan(20);
+  await expect.poll(() => whiteInTheAtlantic(page)).toBeGreaterThan(0);
 });
 
 test('says on the summary that a round had labels', async ({ page }) => {

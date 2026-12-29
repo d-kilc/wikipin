@@ -84,8 +84,9 @@ export async function whiteInTheAtlantic(page: Page): Promise<number> {
     height: box.height * 0.25,
   };
   const pixels = await pixelsOf(page, middle);
-  // Borders are light too, but a name is the only thing here that is nearly white.
-  return pixels.filter((_, i) => i % 4 === 0).filter((red) => red > 200).length;
+  // The brightest borders have 141 of 255 in red, so only a name has more. How much more depends on
+  // the computer: Linux draws thin letters fainter than a Mac does.
+  return pixels.filter((_, i) => i % 4 === 0).filter((red) => red > 150).length;
 }
 
 /** How many pixels apart the first two answers are on the map. It doubles with every step closer. */
