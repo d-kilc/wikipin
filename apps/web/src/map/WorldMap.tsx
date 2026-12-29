@@ -1,7 +1,13 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './map.css';
 import type { LatLon } from '@wikiplace/core';
-import { Map as MapLibre, type MapMouseEvent, NavigationControl, setWorkerUrl } from 'maplibre-gl';
+import {
+  type ErrorEvent,
+  Map as MapLibre,
+  type MapMouseEvent,
+  NavigationControl,
+  setWorkerUrl,
+} from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Crosshair } from './Crosshair.tsx';
@@ -20,22 +26,36 @@ export interface WorldMapProps {
   onPin: ((at: LatLon) => void) | null;
   /** What to show instead of an open round. The camera moves whenever this list is a new one. */
   routes: readonly Route[];
+  /** Called once the whole map is there. If that fails, this component throws. */
+  onLoad: () => void;
 }
 
 /** Everything that needs MapLibre. It is big, so `MapArea` loads this file after the clues. */
-export default function WorldMap({ pin, onPin, routes }: WorldMapProps) {
+export default function WorldMap({ pin, onPin, routes, onLoad }: WorldMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MapLibre | null>(null);
+  const [error, setError] = useState<Error | null>(null);
 
   const place = useEffectEvent(({ lngLat }: MapMouseEvent) => {
     onPin?.({ lat: lngLat.lat, lon: lngLat.lng });
   });
+
+  const finishLoading = useEffectEvent(onLoad);
 
   useEffect(() => {
     if (!container.current) return;
     const created = createMap(container.current);
     // The map listens from its first moment on. Starting after the next render would lose a press.
     created.on('click', (event) => place(event));
+
+    const fail = ({ error }: ErrorEvent) => setError(new Error(error.message));
+    created.on('error', fail);
+    created.on('load', () => {
+      // From now on, a part that doesn't load only costs detail. The rough shapes are still there.
+      created.off('error', fail);
+      finishLoading();
+    });
+
     setMap(created);
     return () => {
       setMap(null);
@@ -74,6 +94,7 @@ export default function WorldMap({ pin, onPin, routes }: WorldMapProps) {
     };
   }, [map, canPin]);
 
+  if (error) throw error;
   return (
     <>
       <div className={canPin ? 'map-canvas can-pin' : 'map-canvas'} ref={container} />
@@ -87,10 +108,11 @@ export default function WorldMap({ pin, onPin, routes }: WorldMapProps) {
 function createMap(container: HTMLElement): MapLibre {
   const map = new MapLibre({
     container,
-    style: mapStyle(location.origin),
+    style: mapStyle,
     ...worldView(container),
     minZoom: -1,
-    maxZoom: 6,
+    // A phone then shows about 30 km. Going closer wouldn't help, because 25 km off is a full score.
+    maxZoom: 10,
     attributionControl: { compact: false },
     // Fingers slip a little. With the normal 3 pixels, some taps would drag the map instead.
     clickTolerance: 8,

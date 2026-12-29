@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures.ts';
+import { expect, MAP_SERVER, test } from './fixtures.ts';
 import { cluesOf, confirmPin, mainHeadingOf, mapOf, pinOf, pressMap } from './play.ts';
 
 const PUZZLE = '**/puzzles/practice-1.json';
@@ -60,11 +60,36 @@ test.describe('when something fails', () => {
     await expect(page.getByRole('alert')).toContainText('The puzzle didn’t load');
   });
 
-  test('the map can be used without its borders', async ({ page }) => {
-    await page.route('**/lines/**', (route) => route.abort());
-    await page.goto('/');
-    await pressMap(page, 0.6, 0.5);
+  for (const [what, address] of Object.entries({
+    'the map server': `${MAP_SERVER}/**`,
+    'a part of the first map': `${MAP_SERVER}/0/0/0.pbf`,
+  })) {
+    test(`a reload brings the map back when ${what} was missing`, async ({ page }) => {
+      await page.route(address, (route) => route.abort());
+      await page.goto('/');
+      await expect(page.getByRole('alert')).toContainText('The map didn’t load.');
 
+      await page.unroute(address);
+      await page.getByRole('button', { name: 'Reload the page' }).click();
+      await pressMap(page, 0.6, 0.5);
+      await confirmPin(page);
+    });
+  }
+
+  test('the game goes on when a later part of the map is missing', async ({ page }) => {
+    // As on the real server: closer views need tiles of their own.
+    await page.route(`${MAP_SERVER}/planet`, async (route) => {
+      const json = { tilejson: '3.0.0', tiles: [`${MAP_SERVER}/{z}/{x}/{y}.pbf`], maxzoom: 14 };
+      await route.fulfill({ json, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await page.goto('/');
+    await expect(mapOf(page)).toBeVisible();
+
+    await page.route(`${MAP_SERVER}/**`, (route) => route.abort());
+    const missing = page.waitForEvent('requestfailed');
+    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Zoom in' }).click();
+    await missing;
+    await pressMap(page, 0.6, 0.5);
     await confirmPin(page);
   });
 });

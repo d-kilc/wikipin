@@ -123,13 +123,13 @@ test('the map shows the world in the right place', async ({ page }) => {
       await image.decode();
       const context = document.createElement('canvas').getContext('2d');
       context?.drawImage(image, 0, 0);
-      const [red = 0, , blue = 0] = context?.getImageData(0, 0, 1, 1).data ?? [];
-      return red > blue ? 'sand' : 'sea';
+      const [, , blue = 0] = context?.getImageData(0, 0, 1, 1).data ?? [];
+      return blue > 80 ? 'land' : 'sea';
     }, picture.toString('base64'));
   };
 
   await page.goto('/');
-  await expect.poll(() => colourAt(0), 'the Sahara').toBe('sand');
+  await expect.poll(() => colourAt(0), 'the Sahara').toBe('land');
   await expect.poll(() => colourAt(0.2), 'the Atlantic').toBe('sea');
 
   await pressMap(page, 0.5, 0.5);
@@ -138,11 +138,12 @@ test('the map shows the world in the right place', async ({ page }) => {
   expect(Math.abs(lon - 12)).toBeLessThan(1);
 });
 
-test('the map credits NASA for its picture', async ({ page }) => {
+test('the map credits everyone it comes from', async ({ page }) => {
   await page.goto('/');
 
-  const credit = page.getByRole('link', { name: 'NASA Earth Observatory' });
-  await expect(credit).toBeInViewport({ ratio: 1 });
+  for (const name of ['OpenFreeMap', 'OpenMapTiles', 'OpenStreetMap']) {
+    await expect(page.getByRole('link', { name })).toBeInViewport({ ratio: 1 });
+  }
 });
 
 test('nothing moves for people who prefer less motion', async ({ page }) => {

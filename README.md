@@ -57,4 +57,4 @@ The code is available under the [MIT licence](LICENSE).
 
 The clues are category names from Wikipedia, whose text is available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), so the puzzle files use that licence too. This project isn't affiliated with or endorsed by the Wikimedia Foundation.
 
-The map is made from Blue Marble by NASA Earth Observatory and from [Natural Earth](https://www.naturalearthdata.com/). The typeface is [B612](https://github.com/polarsys/b612), under the [SIL Open Font License](apps/web/src/fonts/OFL.txt).
+The map comes from [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://www.openmaptiles.org/), with data from [OpenStreetMap](https://www.openstreetmap.org/copyright). The one in the browser tests is made from [Natural Earth](https://www.naturalearthdata.com/). The typeface is [B612](https://github.com/polarsys/b612), under the [SIL Open Font License](apps/web/src/fonts/OFL.txt).

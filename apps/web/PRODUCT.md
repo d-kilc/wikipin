@@ -31,7 +31,7 @@ The clues are real category names: vague, odd and true, such as "Penguin colonie
 ## Capabilities and Constraints
 
 - Each round starts with three clues. Up to three more can be bought, and each one lowers what the round is worth: 1,000, 850, 700, then 500 points.
-- The map shows coastlines and borders, never place names. Its credits must stay visible.
+- The map shows shores, rivers, borders and roads, never place names. Its credits must stay visible.
 - The words in use are **clue**, **pin**, **round** and **points**.
 - No accounts, ads, third-party scripts or personal data.
 - The first screen needs less than 100 KB of compressed JavaScript. The map loads after the clues.

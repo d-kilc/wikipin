@@ -12,7 +12,7 @@ Last updated: 2026-12-29
 - A refresh brings the player back to the exact same round.
 - It fits phones held upright or sideways, and text twice the usual size.
 - If the puzzle or the map doesn't load, the game says so and offers another try.
-- The map comes with the site, so the game contacts no other server. A game loads about 1.5 MB of map on a phone.
+- The map stays sharp up close. It comes from OpenFreeMap, the only other server that the game contacts. See [decision 6](decisions/006-the-map.md).
 - `pnpm check` runs linting, type checks, unit tests, the build with its size limit, and the secret scan.
 - `pnpm test:e2e` plays whole games in Chrome, Firefox and Safari's engine, at phone and desktop sizes.
 - GitHub Actions runs all of that on every pull request, and GitHub protects `main`. See [decision 5](decisions/005-go-public-early.md).

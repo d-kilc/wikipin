@@ -12,7 +12,7 @@
 >
 > - **Design skill:** use [Impeccable](https://github.com/pbakaus/impeccable) to make a good-looking interface.
 > - **Look:** the calm, dark map on the back of an airline seat, with a plane that flies from the pin to the real place. It replaces the library card and filing cabinet themes in section 7, which were tied to the old name. This dark look is the only one. There is no light mode, which section 7 also asks for.
-> - **Map:** our own satellite picture with shores and borders drawn on top, instead of the plain shapes from `world-atlas` ([why](decisions/006-the-map.md)).
+> - **Map:** MapLibre with OpenFreeMap's tiles and a dark style of our own, instead of the plain shapes from `world-atlas` ([why](decisions/006-the-map.md)).
 > - **Players:** daily players come first and portfolio visitors second. The wording is plain: "212 km away. 911 points."
 
 ---

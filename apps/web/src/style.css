@@ -15,10 +15,10 @@
 }
 
 :root {
-  --cabin: #071b33; /* Also the colour of the deepest sea, so the map runs into the panel. */
+  --cabin: #071b33; /* Also the sea, so the map runs into the panel. */
   --white: #ffffff;
   --sky: #9fc3e6;
-  --line: #2b5178;
+  --line: #2b5178; /* Also the land. */
   --yellow: #ffd23f; /* Only for what belongs to the player: the pin, the route, the next step. */
   --edge: 1.125rem;
   /* Sideways, a phone's camera or rounded corners can cover the edge. */
@@ -376,7 +376,6 @@ header .name {
 .map {
   position: relative;
   overflow: hidden;
-  background: #0a2443;
 }
 
 /* Two classes, because MapLibre's own styles load later and would win against one. */
