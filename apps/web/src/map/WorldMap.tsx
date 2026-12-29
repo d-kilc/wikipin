@@ -1,0 +1,104 @@
+import 'maplibre-gl/dist/maplibre-gl.css';
+import './map.css';
+import type { LatLon } from '@wikiplace/core';
+import { Map as MapLibre, type MapMouseEvent, NavigationControl, setWorkerUrl } from 'maplibre-gl';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+import { useEffect, useRef, useState } from 'react';
+import { Crosshair } from './Crosshair.tsx';
+import { showRoutes, showWorld, worldView } from './camera.ts';
+import { PlayerPin } from './PlayerPin.tsx';
+import { Routes } from './Routes.tsx';
+import type { Route } from './route.ts';
+import { mapStyle } from './style.ts';
+
+setWorkerUrl(workerUrl);
+
+export interface WorldMapProps {
+  /** The player's pin in the open round. */
+  pin: LatLon | null;
+  /** Called when the player places or moves the pin. Without it, the map is only for looking. */
+  onPin: ((at: LatLon) => void) | null;
+  /** What to show instead of an open round. The camera moves whenever this list is a new one. */
+  routes: readonly Route[];
+}
+
+/** Everything that needs MapLibre. It is big, so `MapArea` loads this file after the clues. */
+export default function WorldMap({ pin, onPin, routes }: WorldMapProps) {
+  const container = useRef<HTMLDivElement>(null);
+  const [map, setMap] = useState<MapLibre | null>(null);
+
+  useEffect(() => {
+    if (!container.current) return;
+    const created = createMap(container.current);
+    setMap(created);
+    return () => {
+      setMap(null);
+      created.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!map) return;
+    // The panel beside the map may just have changed its size.
+    map.resize();
+    if (routes.length === 0) {
+      showWorld(map);
+      return;
+    }
+
+    const show = () => showRoutes(map, routes);
+    show();
+    // Turning the phone must not lose the flight.
+    map.on('resize', show);
+    return () => {
+      map.off('resize', show);
+    };
+  }, [map, routes]);
+
+  useEffect(() => {
+    if (!map || !onPin) return;
+    const place = ({ lngLat }: MapMouseEvent) => onPin({ lat: lngLat.lat, lon: lngLat.lng });
+    map.on('click', place);
+    map.keyboard.disable();
+    return () => {
+      map.off('click', place);
+      map.keyboard.enable();
+    };
+  }, [map, onPin]);
+
+  return (
+    <>
+      <div className={onPin ? 'map-canvas can-pin' : 'map-canvas'} ref={container} />
+      {map && <Routes map={map} routes={routes} />}
+      {map && onPin && pin && <PlayerPin map={map} at={pin} onMove={onPin} />}
+      {map && onPin && <Crosshair map={map} pin={pin} onPin={onPin} />}
+    </>
+  );
+}
+
+function createMap(container: HTMLElement): MapLibre {
+  const map = new MapLibre({
+    container,
+    style: mapStyle(location.origin),
+    ...worldView(container),
+    minZoom: -1,
+    maxZoom: 6,
+    attributionControl: { compact: false },
+    // Fingers slip a little. With the normal 3 pixels, some taps would drag the map instead.
+    clickTolerance: 8,
+    // North is always up, as on a paper map.
+    dragRotate: false,
+    pitchWithRotate: false,
+    touchPitch: false,
+  });
+  map.touchZoomRotate.disableRotation();
+  map.keyboard.disableRotation();
+  map.addControl(new NavigationControl({ showCompass: false }), 'bottom-right');
+
+  // Without this role, screen readers keep the arrow keys for themselves.
+  const canvas = map.getCanvas();
+  canvas.setAttribute('role', 'application');
+  canvas.setAttribute('aria-label', 'World map');
+  canvas.setAttribute('aria-describedby', 'map-keys');
+  return map;
+}
