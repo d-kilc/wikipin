@@ -330,6 +330,15 @@ summary:hover::before {
   }
 }
 
+/* High contrast modes paint every background in the colour of the page. */
+@media (forced-colors: active) {
+  summary::before,
+  summary:hover::before {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}
+
 /* ---------- Big numbers with small words under them ---------- */
 
 .result strong,

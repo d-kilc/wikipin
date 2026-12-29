@@ -98,6 +98,19 @@ for (const { phone, text, ...size } of [
   });
 }
 
+test('rows that open can be told apart in high contrast', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await resume(page, 'finished', 5);
+
+  const [triangle, background] = await page.evaluate(() => {
+    const row = document.querySelector('.rounds summary') ?? document.body;
+    return [getComputedStyle(row, '::before'), getComputedStyle(document.documentElement)].map(
+      (style) => style.backgroundColor,
+    );
+  });
+  expect(triangle).not.toBe(background);
+});
+
 test('a new screen starts at its top', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await resume(page, 'revealed', 1);
