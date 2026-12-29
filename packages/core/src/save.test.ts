@@ -62,6 +62,18 @@ describe('saving a game', () => {
   });
 });
 
+it('writes down the points of every round, to look back on later', () => {
+  const threeRounds = [1, 2, 3].flatMap((): GameEvent[] => [
+    { type: 'movePin', at: { lat: 0, lon: 10 } },
+    { type: 'confirm' },
+    { type: 'next' },
+  ]);
+
+  expect(toSave(play(...threeRounds)).guesses.map(({ points }) => points)).toEqual([
+    1000, 581, 333,
+  ]);
+});
+
 describe('a save that cannot be used', () => {
   const pin = { lat: 1, lon: 2 };
   const guess = { id: 'Q1', ...pin, extraClues: 0 };
