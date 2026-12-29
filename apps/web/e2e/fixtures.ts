@@ -17,6 +17,8 @@ const WORLD = readFileSync(new URL('./world.pbf', import.meta.url));
 interface Fixtures {
   /** Matches the errors that a test causes on purpose. */
   expectedErrors: RegExp | undefined;
+  /** Whether nobody has played in this browser before. Then the first round has a tutorial. */
+  isFirstVisit: boolean;
   quietPage: undefined;
 }
 
@@ -29,9 +31,10 @@ interface Fixtures {
  */
 export const test = base.extend<Fixtures>({
   expectedErrors: [undefined, { option: true }],
+  isFirstVisit: [false, { option: true }],
 
   quietPage: [
-    async ({ context, baseURL, expectedErrors }, use) => {
+    async ({ context, baseURL, expectedErrors, isFirstVisit }, use) => {
       const otherSites: string[] = [];
       const errors: string[] = [];
 
@@ -65,6 +68,13 @@ export const test = base.extend<Fixtures>({
           console.error = () => {};
         });
       });
+
+      if (!isFirstVisit) {
+        await context.addInitScript(() => {
+          // A new tab starts out empty, and an empty page has no storage.
+          if (location.href !== 'about:blank') localStorage.setItem('wikiplace:has-played', 'yes');
+        });
+      }
 
       await use(undefined);
 

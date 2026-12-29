@@ -7,7 +7,7 @@ related_targets: []
 
 # The game: round, reveal and summary
 
-- **Scope:** one page with three states of the same screen, plus loading and "didn't load"
+- **Scope:** one page with three states of the same screen, plus loading and "didn't load". The first round of a new player has a tutorial in its panel.
 - **Mode:** Operate
 - **Audience:** daily players on a phone, for 3 to 5 minutes. Portfolio visitors come second.
 - **Job:** read the clues, pin a place, see how far off it was

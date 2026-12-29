@@ -20,6 +20,7 @@
 > - **Sharing** moved from Milestone 4 to Milestone 1.
 > - **The summary** says "Thanks for Playing!". Each answer opens to its description and a link to its article.
 > - **Clues** are in smaller text with dots between them, and the button for the next one says "Another Hint".
+> - **New players** get a very brief guided tutorial in their first round.
 
 ---
 

@@ -6,6 +6,7 @@ import {
   buyClue,
   cluesOf,
   goOn,
+  isInSight,
   mainHeadingOf,
   mapOf,
   pressMap,
@@ -50,12 +51,6 @@ for (const [name, open] of Object.entries(SCREENS)) {
     }
   });
 }
-
-/** Can the player see every line of this, or do the buttons or the edge of the page hide one? */
-const isInSight = (element: Element) =>
-  Array.from(element.getClientRects()).every(({ left, top, bottom }) =>
-    [top + 1, bottom - 1].every((y) => element.contains(document.elementFromPoint(left + 1, y))),
-  );
 
 for (const [phone, size] of Object.entries({
   'a small phone': { width: 320, height: 568 },

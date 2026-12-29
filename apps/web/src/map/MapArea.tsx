@@ -1,14 +1,18 @@
-import { Component, lazy, type ReactNode, Suspense, useState } from 'react';
+import { Component, lazy, type ReactNode, type Ref, Suspense, useState } from 'react';
 import type { WorldMapProps } from './WorldMap.tsx';
 
 const WorldMap = lazy(() => import('./WorldMap.tsx'));
 
+interface Props extends Omit<WorldMapProps, 'isLoaded' | 'onLoad'> {
+  ref: Ref<HTMLDivElement>;
+}
+
 /** The place for the map. It is on the first screen, and the map itself loads after that. */
-export function MapArea(props: Omit<WorldMapProps, 'isLoaded' | 'onLoad'>) {
+export function MapArea({ ref, ...props }: Props) {
   const [isLoaded, setLoaded] = useState(false);
 
   return (
-    <div className="map">
+    <div className="map" ref={ref}>
       <MapBoundary>
         {!isLoaded && (
           <div className="map-note loading">
