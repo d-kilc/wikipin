@@ -62,7 +62,10 @@ export const test = base.extend<Fixtures>({
       });
       context.on('weberror', (error) => errors.push(error.error().message));
       context.on('console', (message) => {
-        if (message.type() === 'error') errors.push(message.text());
+        // Playwright steers Firefox with a script of its own, which sometimes complains when a page is
+        // left while it is still loading. That isn't an error of the game.
+        const isPlaywrights = message.text().includes('chrome://juggler/');
+        if (message.type() === 'error' && !isPlaywrights) errors.push(message.text());
       });
 
       await context.addInitScript(() => {
