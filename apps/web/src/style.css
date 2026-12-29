@@ -249,19 +249,33 @@ header .name {
   cursor: default;
 }
 
-/* ---------- Round ---------- */
+/* ---------- Clues ---------- */
 
 .clues {
-  display: grid;
-  gap: 0.5rem;
-  font-size: 1.25rem;
-  line-height: 1.25;
+  line-height: 1.6;
   list-style: none;
+}
+
+.clues li {
+  display: inline;
+}
+
+/* The dot stays with the clue before it, so a line never starts with one. */
+.clues li:not(:last-child)::after {
+  content: "\a0• ";
+  color: var(--sky);
+}
+
+/* Screen readers pause at a comma, and could read out a dot. Older browsers only know the dot. */
+@supports (content: "•" / ",") {
+  .clues li:not(:last-child)::after {
+    content: "\a0• " / ", ";
+  }
 }
 
 /* A clue that was just bought arrives in the player's own colour. */
 @media (prefers-reduced-motion: no-preference) {
-  .clues > :nth-child(n + 4) {
+  .clues[aria-live] > :nth-child(n + 4) {
     animation: arrive 1.6s ease-out;
   }
 }
@@ -331,8 +345,8 @@ header .name {
   cursor: pointer;
 }
 
-.answer ol {
-  padding: 0.375rem 0 0 1.75rem;
+.answer .clues {
+  padding: 0.25rem 0 0 1.125rem;
 }
 
 /* ---------- Summary ---------- */
@@ -439,9 +453,8 @@ header .name {
     padding-bottom: 2.5rem;
   }
 
-  .clues {
-    gap: 0.875rem;
-    font-size: 1.5625rem;
+  .clues[aria-live] {
+    font-size: 1.125rem;
   }
 
   .result {
@@ -464,11 +477,6 @@ header .name {
   .panel {
     gap: 0.75rem;
     margin-top: 2.5rem;
-  }
-
-  .clues {
-    gap: 0.375rem;
-    font-size: 1.0625rem;
   }
 
   .result strong,

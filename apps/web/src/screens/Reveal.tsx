@@ -35,7 +35,7 @@ export function Reveal({ game, send, heading }: Props) {
         </p>
         <details>
           <summary>All six clues</summary>
-          <ol>
+          <ol className="clues">
             {[...place.startingClues, ...place.extraClues].map((clue) => (
               <li key={clue}>{clue}</li>
             ))}
