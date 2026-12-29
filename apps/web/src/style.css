@@ -401,9 +401,9 @@ summary:hover::before {
   border-top: 1.5px solid var(--line);
 }
 
-/* Leaves room for the buttons below it. */
+/* Leaves room for the buttons below it, also when large text puts all three under each other. */
 .rounds details {
-  scroll-margin-bottom: 10rem;
+  scroll-margin-bottom: 13rem;
 }
 
 /* A long name, or large text, puts the numbers on a line of their own. */

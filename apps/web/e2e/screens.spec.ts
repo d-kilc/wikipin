@@ -9,6 +9,7 @@ import {
   mainHeadingOf,
   mapOf,
   pressMap,
+  puzzle,
   readPin,
   resume,
   seaBetween,
@@ -80,13 +81,18 @@ for (const [phone, size] of Object.entries({
   });
 }
 
-test('a small phone shows what opens at the end of the summary', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 568 });
-  await resume(page, 'finished', 5);
-  await page.getByText('Yalta Conference', { exact: true }).click();
+for (const [text, size] of Object.entries({ normal: '100%', large: '130%' })) {
+  test(`a small phone with ${text} text shows what opens in the summary`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await resume(page, 'finished', 5);
+    await page.addStyleTag({ content: `html { font-size: ${size}; }` });
 
-  await expect.poll(() => articleLinkOf(page).evaluate(isInSight)).toBe(true);
-});
+    for (const { title } of puzzle.rounds) {
+      await page.getByText(title, { exact: true }).click();
+      await expect.poll(() => articleLinkOf(page).evaluate(isInSight), title).toBe(true);
+    }
+  });
+}
 
 test('a new screen starts at its top', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
