@@ -65,7 +65,7 @@ function Game({ game, send }: GameProps) {
       ? practice.label
       : `Round ${currentRound(game).number} of ${RULES.roundsPerDay}`;
 
-  const heading = useFocusOnChange(`${game.phase} ${title}`);
+  const heading = useFreshStart(`${game.phase} ${title}`);
   const movePin = useCallback((at: LatLon) => send({ type: 'movePin', at }), [send]);
   const routes = useMemo(() => routesOf(game), [game]);
 
@@ -126,16 +126,18 @@ function routesOf(game: StartedGame): readonly Route[] {
 }
 
 /**
- * Moves the keyboard and screen readers to the heading of each new screen. Without this they are
- * left behind when the button they just pressed disappears. It does nothing when the page opens.
+ * Starts each new screen at its top, with the keyboard and screen readers at its heading. Without
+ * this they are left behind when the button they just pressed disappears. It does nothing when the
+ * page opens.
  */
-function useFocusOnChange(screen: string) {
+function useFreshStart(screen: string) {
   const heading = useRef<HTMLHeadingElement>(null);
   const shown = useRef(screen);
 
   useEffect(() => {
     if (shown.current === screen) return;
     shown.current = screen;
+    window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
   }, [screen]);
 

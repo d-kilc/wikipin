@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { buyClue, mapOf, pressMap, readPin, resume } from './play.ts';
+import { buyClue, cluesOf, goOn, mainHeadingOf, mapOf, pressMap, readPin, resume } from './play.ts';
 
 const SCREENS: Record<string, (page: Page) => Promise<unknown>> = {
   round: async (page) => {
@@ -39,12 +39,60 @@ for (const [name, open] of Object.entries(SCREENS)) {
   });
 }
 
-test('the main button is on screen without scrolling, even on a small phone', async ({ page }) => {
+/** Can the player see this whole element, or do the buttons or the edge of the page hide it? */
+const isInSight = (element: Element) => {
+  const { left, top, bottom } = element.getBoundingClientRect();
+  return [top + 1, bottom - 1].every((y) =>
+    element.contains(document.elementFromPoint(left + 1, y)),
+  );
+};
+
+for (const [phone, size] of Object.entries({
+  'a small phone': { width: 320, height: 568 },
+  'a phone on its side': { width: 740, height: 340 },
+})) {
+  test(`${phone} always shows the main button and the newest clue`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await page.goto('/');
+    await expect(cluesOf(page)).toHaveCount(3);
+
+    const mainButton = page.getByRole('button', { name: 'Place your pin' });
+    const check = async (clue: Locator) => {
+      expect(await clue.evaluate(isInSight), await clue.innerText()).toBe(true);
+      await expect(mainButton).toBeInViewport({ ratio: 1 });
+    };
+
+    for (const clue of await cluesOf(page).all()) await check(clue);
+    for (let i = 0; i < 3; i++) {
+      await buyClue(page);
+      await check(cluesOf(page).last());
+    }
+  });
+}
+
+test('a new screen starts at its top', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
+  await resume(page, 'revealed', 1);
+  await page.addStyleTag({ content: 'html { font-size: 150%; }' });
+  const scrollY = () => page.evaluate(() => window.scrollY);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  expect(await scrollY()).toBeGreaterThan(0);
+
+  await goOn(page, 'Next round');
+  await expect(mainHeadingOf(page)).toHaveText('Round 2 of 5');
+  expect(await scrollY()).toBe(0);
+});
+
+test('text beside the map scrolls below the title, and not through it', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 340 });
   await page.goto('/');
   for (let i = 0; i < 3; i++) await buyClue(page);
 
-  await expect(page.getByRole('button', { name: 'Place your pin' })).toBeInViewport({ ratio: 1 });
+  const isPanelBehind = (title: Element) => {
+    const { left, bottom } = title.getBoundingClientRect();
+    return document.elementFromPoint(left + 1, bottom - 1)?.closest('.panel') !== null;
+  };
+  expect(await mainHeadingOf(page).evaluate(isPanelBehind)).toBe(false);
 });
 
 test('the map shows the world in the right place', async ({ page }) => {

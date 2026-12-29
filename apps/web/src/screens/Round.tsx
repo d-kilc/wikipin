@@ -1,4 +1,5 @@
 import { type GameEvent, type Guessing, roundWorth, visibleClues } from '@wikiplace/core';
+import { useEffect, useRef } from 'react';
 import { formatPoints } from '../format.ts';
 import { Actions } from './Actions.tsx';
 
@@ -10,11 +11,17 @@ interface Props {
 /** The clues and the two things a player can do with them. */
 export function Round({ game, send }: Props) {
   const { now, afterNextClue } = roundWorth(game);
+  const clues = useRef<HTMLOListElement>(null);
+
+  // On a small screen, a new clue would be hidden behind the buttons.
+  useEffect(() => {
+    if (game.extraClues > 0) clues.current?.lastElementChild?.scrollIntoView();
+  }, [game.extraClues]);
 
   return (
     <div className="panel">
       {/* New clues are read out when they appear. */}
-      <ol className="clues" id="clues" aria-label="Clues" aria-live="polite">
+      <ol className="clues" id="clues" aria-label="Clues" aria-live="polite" ref={clues}>
         {visibleClues(game).map((clue) => (
           <li key={clue}>{clue}</li>
         ))}
