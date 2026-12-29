@@ -148,7 +148,7 @@ Buttons, zoom controls and hints have gently rounded corners (8px). Edges are th
 - **Plane:** white, 56 pixels on a phone and up to 89 on a big screen, but never longer than a third of its route.
 - **Real place:** a white ring. The plane stops just short of it.
 
-The camera first moves to show both places (0.9 seconds). Then the line draws itself while the plane flies along it (1.5 seconds), and the real place appears. With reduced motion, everything is simply there.
+The camera first moves to show both places, with enough around them to see where on Earth they are (0.9 seconds). Then the line draws itself while the plane flies along it (1.5 seconds), and the real place appears. With reduced motion, everything is simply there.
 
 ## Do's and Don'ts
 
