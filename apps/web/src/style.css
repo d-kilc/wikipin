@@ -282,7 +282,8 @@ header .name {
   }
 }
 
-.no-hints-left {
+/* Stands where a button would be. */
+.aside {
   color: var(--sky);
   text-align: center;
   text-wrap: balance;

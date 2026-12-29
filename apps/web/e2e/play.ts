@@ -1,10 +1,16 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
 import { type LatLon, type Puzzle, parsePuzzle } from '@wikiplace/core';
+import { TODAY } from './fixtures.ts';
 
-export const puzzle: Puzzle = parsePuzzle(
-  JSON.parse(readFileSync(new URL('../public/puzzles/practice-1.json', import.meta.url), 'utf8')),
-);
+const read = (name: string): Puzzle =>
+  parsePuzzle(
+    JSON.parse(readFileSync(new URL(`../public/puzzles/${name}.json`, import.meta.url), 'utf8')),
+  );
+
+/** Today's puzzle, and tomorrow's. */
+export const puzzle = read('practice-1');
+export const nextPuzzle = read('practice-2');
 
 export const mapOf = (page: Page) => page.getByRole('application', { name: 'World map' });
 export const pinOf = (page: Page) => page.getByRole('img', { name: /^Your pin/ });
@@ -115,13 +121,18 @@ export function saveOf(phase: 'revealed' | 'finished', rounds: number): string {
   return JSON.stringify({ version: 1, phase, guesses, current: null });
 }
 
-/** Opens the game as if the player had already come this far. */
-export async function resume(page: Page, phase: 'revealed' | 'finished', rounds: number) {
+/** Opens today's game, or the same puzzle as practice, as if the player had already come this far. */
+export async function resume(
+  page: Page,
+  phase: 'revealed' | 'finished',
+  rounds: number,
+  { inPractice = false } = {},
+) {
   await page.addInitScript(
-    (save) => localStorage.setItem('wikiplace:practice-1', save),
-    saveOf(phase, rounds),
+    ([name = '', save = '']) => localStorage.setItem(`wikiplace:${name}`, save),
+    [inPractice ? 'practice-1' : TODAY, saveOf(phase, rounds)],
   );
-  await page.goto('/');
+  await page.goto(inPractice ? '/?practice=1' : '/');
   await expect(mainHeadingOf(page)).toContainText(phase === 'revealed' ? 'away' : 'Thanks');
 }
 

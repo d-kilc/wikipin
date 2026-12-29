@@ -1,22 +1,23 @@
 import { type GameEvent, RULES, results, type StartedGame, totalPoints } from '@wikiplace/core';
 import type { RefObject } from 'react';
+import type { ChosenGame } from '../chooseGame.ts';
 import { formatDistance, formatPoints, pointsWord } from '../format.ts';
-import type { Practice } from '../practice.ts';
 import { shareText } from '../share.ts';
 import { AboutPlace } from './AboutPlace.tsx';
 import { Actions } from './Actions.tsx';
+import { NextGame } from './NextGame.tsx';
 import { ShareButton } from './ShareButton.tsx';
 
 interface Props {
   game: StartedGame;
   send: (event: GameEvent) => void;
   heading: RefObject<HTMLHeadingElement | null>;
-  practice: Practice;
+  chosen: ChosenGame;
 }
 
 /** The total, the five places to read more about, and the results to share. */
-export function Summary({ game, send, heading, practice }: Props) {
-  const link = new URL(practice.link, location.href).href;
+export function Summary({ game, send, heading, chosen }: Props) {
+  const link = new URL(chosen.link, location.href).href;
 
   return (
     <div className="panel">
@@ -49,15 +50,19 @@ export function Summary({ game, send, heading, practice }: Props) {
       </ol>
 
       <Actions>
-        <div className="choices">
-          <button className="button" type="button" onClick={() => send({ type: 'playAgain' })}>
-            Play again
-          </button>
-          <a className="button" href={practice.linkToNext}>
-            Next puzzle
-          </a>
-        </div>
-        <ShareButton text={shareText(game, practice.shortName, link)} />
+        {chosen.day === null ? (
+          <div className="choices">
+            <button className="button" type="button" onClick={() => send({ type: 'playAgain' })}>
+              Play again
+            </button>
+            <a className="button" href={chosen.linkToNext}>
+              Next puzzle
+            </a>
+          </div>
+        ) : (
+          <NextGame day={chosen.day} />
+        )}
+        <ShareButton text={shareText(game, chosen.title, link)} />
       </Actions>
     </div>
   );

@@ -26,7 +26,7 @@ test.describe('the results', () => {
     await resume(page, 'finished', 5);
     await page.getByRole('button', { name: 'Share results' }).tap();
 
-    await expect(page.locator('html')).toHaveAttribute('data-sent', /^Wikiplace practice 1: /);
+    await expect(page.locator('html')).toHaveAttribute('data-sent', /^Wikiplace December 29: /);
   });
 
   for (const [reason, error] of Object.entries({

@@ -56,7 +56,7 @@ test('the tutorial comes back until a pin is confirmed', async ({ page }) => {
 });
 
 test('someone with a finished game is not new', async ({ page }) => {
-  await resume(page, 'finished', 5);
+  await resume(page, 'finished', 5, { inPractice: true });
   await goOn(page, 'Play again');
 
   await expect(mainHeadingOf(page)).toHaveText('Round 1 of 5');

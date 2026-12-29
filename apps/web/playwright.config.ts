@@ -10,7 +10,8 @@ export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
   forbidOnly: isCI,
-  globalTimeout: 5 * 60 * 1000,
+  // Enough for all of them on a laptop. GitHub splits them over two computers.
+  globalTimeout: 10 * 60 * 1000,
   // No retries. A test that only passes sometimes is a bug to fix, not to hide.
   retries: 0,
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : 'list',

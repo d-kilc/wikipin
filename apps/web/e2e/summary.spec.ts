@@ -6,6 +6,7 @@ import {
   gapBetweenAnswers,
   mainHeadingOf,
   mapOf,
+  nextPuzzle,
   puzzle,
   resume,
 } from './play.ts';
@@ -43,20 +44,19 @@ test('opening an answer leaves the map where the player moved it', async ({ page
   expect(await gapBetweenAnswers(page)).toBe(zoomedIn);
 });
 
-test('the summary leads to the other practice puzzle', async ({ page }) => {
-  await resume(page, 'finished', 5);
+test('one practice puzzle leads to the other', async ({ page }) => {
+  await resume(page, 'finished', 5, { inPractice: true });
   await page.getByRole('link', { name: 'Next puzzle' }).click();
 
   await expect(mainHeadingOf(page)).toHaveText('Round 1 of 5');
-  await expect(cluesOf(page)).toHaveCount(3);
-  await expect(cluesOf(page)).not.toHaveText(puzzle.rounds[0]?.startingClues ?? []);
+  await expect(cluesOf(page)).toHaveText(nextPuzzle.rounds[0]?.startingClues ?? []);
 });
 
 // These replace the clipboard and the share menu, because the real ones belong to the computer that
 // runs the tests.
 test.describe('the results', () => {
   const RESULTS =
-    /^Wikiplace practice 1: \d,\d{3}\/5,000\n(🟩|🟨|🟥){5}\nhttp:\/\/localhost:4173\/\?practice=1$/u;
+    /^Wikiplace December 29: \d,\d{3}\/5,000\n(🟩|🟨|🟥){5}\nhttp:\/\/localhost:4173\/$/u;
   const sentFrom = (page: Page) => page.evaluate(() => document.documentElement.dataset.sent ?? '');
 
   test('can be copied', async ({ page }) => {

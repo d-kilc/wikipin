@@ -1,5 +1,13 @@
-import { describe, expect, it } from 'vitest';
-import { formatDistance, formatPlace, formatPoints, pointsWord, startSentence } from './format.ts';
+import { describe, expect, it, vi } from 'vitest';
+import {
+  formatDay,
+  formatDistance,
+  formatPlace,
+  formatPoints,
+  formatWait,
+  pointsWord,
+  startSentence,
+} from './format.ts';
 
 describe('formatDistance', () => {
   it.each([
@@ -37,4 +45,21 @@ it('says "point" for exactly one', () => {
 
 it('makes a sentence of a description', () => {
   expect(startSentence('ancient city near modern Naples')).toBe('Ancient city near modern Naples.');
+});
+
+it.each(['Pacific/Kiritimati', 'Pacific/Pago_Pago'])('names a date the same way in %s', (zone) => {
+  vi.stubEnv('TZ', zone);
+  expect(formatDay('2027-01-01')).toBe('January 1');
+  vi.unstubAllEnvs();
+});
+
+it.each([
+  ['12 hours', 12 * 60],
+  ['3 hours 12 minutes', 3 * 60 + 12],
+  ['1 hour 1 minute', 61],
+  ['59 minutes', 59],
+  ['12 minutes', 11.5],
+  ['1 minute', 0.01],
+])('says that it takes %s', (words, minutes) => {
+  expect(formatWait(minutes * 60_000)).toBe(words);
 });

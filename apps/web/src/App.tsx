@@ -1,27 +1,32 @@
 import {
   currentRound,
   type GameEvent,
+  isStarted,
   type LatLon,
   latestResult,
+  progressOf,
   type RoundResult,
   RULES,
   results,
   type StartedGame,
 } from '@wikiplace/core';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef } from 'react';
+import { chooseGame } from './chooseGame.ts';
 import { MapArea } from './map/MapArea.tsx';
 import type { Route } from './map/route.ts';
-import { choosePractice } from './practice.ts';
 import { Reveal } from './screens/Reveal.tsx';
 import { Round } from './screens/Round.tsx';
 import { Summary } from './screens/Summary.tsx';
 import { useFirstRound } from './useFirstRound.ts';
 import { useGame } from './useGame.ts';
+import { useNewDay } from './useNewDay.ts';
 
-const practice = choosePractice(location.search);
+/** Settled when the page opens. Whoever is still playing at midnight can finish. */
+const chosen = chooseGame(location.search, new Date());
 
 export function App() {
-  const [game, send] = useGame(practice.name);
+  const [game, send] = useGame(chosen);
+  useNewDay(chosen.day, !isStarted(game) || isUntouched(game));
 
   switch (game.phase) {
     case 'loading':
@@ -63,7 +68,7 @@ function Game({ game, send }: GameProps) {
   const isGuessing = game.phase === 'guessing';
   const title =
     game.phase === 'finished'
-      ? practice.label
+      ? chosen.title
       : `Round ${currentRound(game).number} of ${RULES.roundsPerDay}`;
 
   const heading = useFreshStart(`${game.phase} ${title}`);
@@ -101,7 +106,7 @@ function Game({ game, send }: GameProps) {
         )}
         {game.phase === 'revealed' && <Reveal game={game} send={send} heading={heading} />}
         {game.phase === 'finished' && (
-          <Summary game={game} send={send} heading={heading} practice={practice} />
+          <Summary game={game} send={send} heading={heading} chosen={chosen} />
         )}
       </main>
     </Frame>
@@ -119,6 +124,9 @@ function Frame({ title, children }: { title?: ReactNode; children: ReactNode }) 
     </>
   );
 }
+
+const isUntouched = (game: StartedGame) =>
+  game.phase === 'guessing' && progressOf(game) === 0 && !game.pin;
 
 /** Always the same list, because the map moves its camera whenever it gets a new one. */
 const NO_ROUTES: readonly Route[] = [];

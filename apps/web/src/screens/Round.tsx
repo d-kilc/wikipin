@@ -50,7 +50,7 @@ export function Round({ game, send, isFirstRound, goToMap }: Props) {
 
       <Actions>
         {afterNextClue === null ? (
-          <p className="no-hints-left">No more hints. The round is worth {formatPoints(now)}.</p>
+          <p className="aside">No more hints. The round is worth {formatPoints(now)}.</p>
         ) : (
           <button
             className="button"

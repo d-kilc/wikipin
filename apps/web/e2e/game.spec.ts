@@ -69,8 +69,12 @@ test('plays a whole game', async ({ page }) => {
     `${total.toLocaleString('en')} of 5,000 points`,
   );
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(5);
+});
 
+test('a practice puzzle can be played again', async ({ page }) => {
+  await resume(page, 'finished', 5, { inPractice: true });
   await goOn(page, 'Play again');
+
   await expect(mainHeadingOf(page)).toHaveText('Round 1 of 5');
   await expect(pinOf(page)).toBeHidden();
 });
@@ -129,7 +133,7 @@ test.describe('a double click presses only one button:', () => {
   });
 
   test('Play again', async ({ page }) => {
-    await resume(page, 'finished', 5);
+    await resume(page, 'finished', 5, { inPractice: true });
     await page.getByRole('button', { name: 'Play again' }).dblclick();
 
     await page.waitForTimeout(700);
