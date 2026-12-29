@@ -3,7 +3,7 @@ import './map.css';
 import type { LatLon } from '@wikiplace/core';
 import { Map as MapLibre, type MapMouseEvent, NavigationControl, setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Crosshair } from './Crosshair.tsx';
 import { showRoutes, showWorld, worldView } from './camera.ts';
 import { PlayerPin } from './PlayerPin.tsx';
@@ -27,9 +27,15 @@ export default function WorldMap({ pin, onPin, routes }: WorldMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MapLibre | null>(null);
 
+  const place = useEffectEvent(({ lngLat }: MapMouseEvent) => {
+    onPin?.({ lat: lngLat.lat, lon: lngLat.lng });
+  });
+
   useEffect(() => {
     if (!container.current) return;
     const created = createMap(container.current);
+    // The map listens from its first moment on. Starting after the next render would lose a press.
+    created.on('click', (event) => place(event));
     setMap(created);
     return () => {
       setMap(null);
@@ -55,20 +61,19 @@ export default function WorldMap({ pin, onPin, routes }: WorldMapProps) {
     };
   }, [map, routes]);
 
+  const canPin = onPin !== null;
   useEffect(() => {
-    if (!map || !onPin) return;
-    const place = ({ lngLat }: MapMouseEvent) => onPin({ lat: lngLat.lat, lon: lngLat.lng });
-    map.on('click', place);
+    if (!map || !canPin) return;
+    // The crosshair handles the keys instead.
     map.keyboard.disable();
     return () => {
-      map.off('click', place);
       map.keyboard.enable();
     };
-  }, [map, onPin]);
+  }, [map, canPin]);
 
   return (
     <>
-      <div className={onPin ? 'map-canvas can-pin' : 'map-canvas'} ref={container} />
+      <div className={canPin ? 'map-canvas can-pin' : 'map-canvas'} ref={container} />
       {map && <Routes map={map} routes={routes} />}
       {map && onPin && pin && <PlayerPin map={map} at={pin} onMove={onPin} />}
       {map && onPin && <Crosshair map={map} pin={pin} onPin={onPin} />}

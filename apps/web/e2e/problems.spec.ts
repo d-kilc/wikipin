@@ -1,5 +1,5 @@
 import { expect, MAP_SERVER, test } from './fixtures.ts';
-import { cluesOf, confirmPin, mainHeadingOf, mapOf, pressMap } from './play.ts';
+import { cluesOf, confirmPin, mainHeadingOf, mapOf, pinOf, pressMap } from './play.ts';
 
 const PUZZLE = '**/puzzles/practice-1.json';
 const MAP_CODE = '**/assets/WorldMap-*.js';
@@ -18,6 +18,26 @@ test('plays on when the browser blocks storage', async ({ page }) => {
 
   await page.reload();
   await expect(mainHeadingOf(page)).toHaveText('Round 1 of 5');
+});
+
+test('a press counts from the moment the map appears', async ({ page }) => {
+  // Presses the map in the same step that puts it on the page, before React can do anything else.
+  await page.addInitScript(() => {
+    new MutationObserver((_, observer) => {
+      const map = document.querySelector('[role="application"]');
+      if (!map) return;
+      observer.disconnect();
+
+      const { x, y, width, height } = map.getBoundingClientRect();
+      const middle = { bubbles: true, clientX: x + width / 2, clientY: y + height / 2 };
+      for (const type of ['mousedown', 'mouseup', 'click']) {
+        map.dispatchEvent(new MouseEvent(type, middle));
+      }
+    }).observe(document, { subtree: true, childList: true, attributeFilter: ['role'] });
+  });
+  await page.goto('/');
+
+  await expect(pinOf(page)).toBeVisible();
 });
 
 test.describe('when something fails', () => {
