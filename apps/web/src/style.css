@@ -194,10 +194,15 @@ header .name {
   font: inherit;
   font-size: 1.0625rem;
   line-height: 1.35;
-  text-align: left;
+  text-align: center;
   text-decoration: none;
   cursor: pointer;
   touch-action: manipulation; /* Two quick taps shouldn't zoom the page. */
+}
+
+/* Two lines are easier to read from the left. */
+.button:has(small) {
+  text-align: left;
 }
 
 .button small {
@@ -223,7 +228,6 @@ header .name {
   border-color: var(--yellow);
   font-size: 1.125rem;
   font-weight: 700;
-  text-align: center;
 }
 
 .main-button:hover {
