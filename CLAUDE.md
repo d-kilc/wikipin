@@ -25,6 +25,7 @@ It is a portfolio project, so the code, the repo history and the finished site a
 | --------------- | --------------------------------------------------------------------------------- |
 | `pnpm install`  | Installs everything, including the right Node version, and turns on the git hooks |
 | `pnpm dev`      | Starts the game at http://localhost:5173                                          |
+| `pnpm phone`    | Builds the game and serves it to a phone on the same Wi-Fi                        |
 | `pnpm check`    | Runs everything GitHub Actions runs, apart from the browser tests                 |
 | `pnpm test`     | Runs the unit tests again on every change                                         |
 | `pnpm test:e2e` | Runs the browser tests against the built site                                     |
@@ -32,13 +33,14 @@ It is a portfolio project, so the code, the repo history and the finished site a
 
 ## Layout
 
-| Folder            | What's in it                                                     |
-| ----------------- | ---------------------------------------------------------------- |
-| `apps/web/`       | The game: Vite and React. Browser tests are in `e2e/`.           |
-| `packages/core/`  | The rules: scoring, distance, dates, round states, puzzle format |
-| `tools/pipeline/` | The puzzle pipeline and review page, from Milestone 3            |
-| `infra/`          | The AWS setup in CDK, from Milestone 2                           |
-| `docs/`           | Brief, status, ideas and decisions                               |
+| Folder                 | What's in it                                                     |
+| ---------------------- | ---------------------------------------------------------------- |
+| `apps/web/`            | The game: Vite and React. Browser tests are in `e2e/`.           |
+| `packages/core/`       | The rules: scoring, distance, dates, round states, puzzle format |
+| `tools/world-picture/` | Makes the satellite picture under the map. Run it by hand.       |
+| `tools/pipeline/`      | The puzzle pipeline and review page, from Milestone 3            |
+| `infra/`               | The AWS setup in CDK, from Milestone 2                           |
+| `docs/`                | Brief, status, ideas and decisions                               |
 
 ## How we work
 
@@ -55,5 +57,6 @@ It is a portfolio project, so the code, the repo history and the finished site a
 ## Skills
 
 - `plan-eng-review` before Milestone 1, `code-review` before each merge, `qa` at the end of each milestone, and `security-review` before the first deployment and before launch.
-- `impeccable` for all interface design. It isn't in the repo. Install it with `npx impeccable@4.13.21 install --providers=claude --scope=project --no-hooks`.
+- `plan-eng-review` and `qa` come from [gstack](https://github.com/garrytan/gstack), which the owner installed for all projects.
+- `impeccable` for all interface design. Read `apps/web/PRODUCT.md` first. The skill isn't in the repo. Install it with `npx impeccable@4.13.21 install --providers=claude --scope=project --no-hooks`.
 - Don't start subagents unless the owner asks.

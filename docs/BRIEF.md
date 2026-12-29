@@ -8,9 +8,14 @@
 > 6. **Visitor counts:** never.
 > 7. **Portfolio focus:** full-stack, so the README gives equal weight to the game, the puzzle pipeline and the AWS setup.
 >
-> **Added the same day:** use the [Impeccable](https://github.com/pbakaus/impeccable) design skill to make a good-looking interface.
+> **Added the same day**
 >
-> **Still open:** the library card and filing cabinet themes in section 7 were tied to the old name.
+> - **Design skill:** use [Impeccable](https://github.com/pbakaus/impeccable) to make a good-looking interface.
+> - **Look:** the calm, dark map on the back of an airline seat, with a plane that flies from the pin to the real place. It replaces the library card and filing cabinet themes in section 7, which were tied to the old name.
+> - **Map:** a satellite picture with shores and borders drawn on top, instead of the plain shapes from `world-atlas` ([why](decisions/006-the-map.md)).
+> - **Players:** daily players come first and portfolio visitors second. The wording is plain: "212 km away. 911 points."
+>
+> **Still open:** section 7 asks for a light mode, and the chosen look is dark.
 
 ---
 

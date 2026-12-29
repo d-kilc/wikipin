@@ -4,7 +4,15 @@ A daily map game. You see the Wikipedia categories a place is filed under, and y
 
 For example, "Citadels", "Archaeoastronomy" and "1911 archaeological discoveries" all lead to Machu Picchu.
 
-**Status:** early development. The foundation is ready, but there is no game to play yet. [docs/STATUS.md](docs/STATUS.md) has the details.
+![The result of a round on a laptop. On a satellite map, a plane flies from the player's pin to the real place. Next to it: 731 km, 597 points, Terracotta Army.](docs/images/laptop-result.webp)
+
+<p>
+  <img src="docs/images/phone-round.webp" width="250" alt="A round on a phone: a world map without names, four clues, and buttons to show another clue or confirm the pin." />
+  <img src="docs/images/phone-result.webp" width="250" alt="The result on a phone: 713 km away, 603 points, with the flight from the pin to the Terracotta Army." />
+  <img src="docs/images/phone-total.webp" width="250" alt="The end of a game on a phone: 3,326 of 5,000 points, and the five places with their distances." />
+</p>
+
+**Status:** a prototype you can play on your own computer, with two practice puzzles. There are no daily puzzles and no website yet. [docs/STATUS.md](docs/STATUS.md) has the details.
 
 ## Run it
 
@@ -18,6 +26,8 @@ pnpm dev
 ```
 
 Then open http://localhost:5173.
+
+To play on a phone, run `pnpm phone` and open the "Network" address it prints. The phone has to be on the same Wi-Fi.
 
 ## Check it
 
@@ -34,14 +44,17 @@ GitHub Actions runs `pnpm check` and the browser tests on every pull request.
 
 ## Find your way around
 
-| Folder                           | What's in it                                        |
-| -------------------------------- | --------------------------------------------------- |
-| [`apps/web`](apps/web)           | The game, built with Vite and React                 |
-| [`packages/core`](packages/core) | The game's rules, with no browser code              |
-| [`docs`](docs)                   | The full brief, current status, ideas and decisions |
+| Folder                                       | What's in it                                        |
+| -------------------------------------------- | --------------------------------------------------- |
+| [`apps/web`](apps/web)                       | The game, built with Vite, React and MapLibre       |
+| [`packages/core`](packages/core)             | The game's rules, with no browser code              |
+| [`tools/world-picture`](tools/world-picture) | Makes the satellite picture under the map           |
+| [`docs`](docs)                               | The full brief, current status, ideas and decisions |
 
 ## Licence and credits
 
 The code is available under the [MIT licence](LICENSE).
 
 The clues are category names from Wikipedia, whose text is available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), so the puzzle files use that licence too. This project isn't affiliated with or endorsed by the Wikimedia Foundation.
+
+The satellite picture is made from Blue Marble by NASA Earth Observatory and from [Natural Earth](https://www.naturalearthdata.com/). The shores, rivers and borders come from [OpenFreeMap](https://openfreemap.org/) © [OpenMapTiles](https://www.openmaptiles.org/), with data from [OpenStreetMap](https://www.openstreetmap.org/copyright). The typeface is [B612](https://github.com/polarsys/b612), under the [SIL Open Font License](apps/web/src/fonts/OFL.txt).

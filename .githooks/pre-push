@@ -1,6 +1,5 @@
 #!/bin/sh
-# Changes reach main through pull requests. GitHub doesn't enforce that for free private repos,
-# so this hook does until the repo is public.
+# Changes reach main through pull requests. GitHub enforces that too, but this says so sooner.
 while read -r _local_ref _local_sha remote_ref _remote_sha; do
   if [ "$remote_ref" = refs/heads/main ]; then
     echo 'Not pushing: main only changes through pull requests.' >&2
