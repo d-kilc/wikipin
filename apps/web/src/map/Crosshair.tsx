@@ -50,7 +50,7 @@ export function Crosshair({ map, pin, onPin }: Props) {
 
     if (direction) {
       const step = event.shiftKey ? SMALL_STEP : STEP;
-      setAt(move(map, { x: from.x + direction.x * step, y: from.y + direction.y * step }));
+      setAt(keepInView(map, { x: from.x + direction.x * step, y: from.y + direction.y * step }));
     } else if (event.key === '+' || event.key === '=') {
       map.zoomTo(map.getZoom() + 1, { around: map.unproject([from.x, from.y]) });
     } else if (event.key === '-') {
@@ -109,18 +109,24 @@ function placeUnder(map: MapLibre, { x, y }: Point): LatLon {
   return { lat, lon: lng };
 }
 
+/** The other way round. The world repeats sideways, so this takes the copy nearest to the middle. */
+function pointOf(map: MapLibre, { lat, lon }: LatLon): Point {
+  const worlds = Math.round((map.getCenter().lng - lon) / 360);
+  return map.project([lon + worlds * 360, lat]);
+}
+
 /** Starts at the pin if it is in view, and otherwise in the middle. */
 function startingPoint(map: MapLibre, pin: LatLon | null): Point {
   const { clientWidth: width, clientHeight: height } = map.getContainer();
   if (pin) {
-    const { x, y } = map.project([pin.lon, pin.lat]);
+    const { x, y } = pointOf(map, pin);
     if (x >= 0 && x <= width && y >= 0 && y <= height) return { x, y };
   }
   return { x: width / 2, y: height / 2 };
 }
 
 /** Moves the map when the crosshair gets near its edge. Where the map can't move, the crosshair does. */
-function move(map: MapLibre, to: Point): Point {
+function keepInView(map: MapLibre, to: Point): Point {
   const { clientWidth: width, clientHeight: height } = map.getContainer();
   const inside = {
     x: Math.min(width - MARGIN, Math.max(MARGIN, to.x)),
@@ -129,11 +135,11 @@ function move(map: MapLibre, to: Point): Point {
   const wanted = { x: to.x - inside.x, y: to.y - inside.y };
   if (wanted.x === 0 && wanted.y === 0) return to;
 
-  const middle: [number, number] = [width / 2, height / 2];
-  const before = map.unproject(middle);
+  const middle = { x: width / 2, y: height / 2 };
+  const before = placeUnder(map, middle);
   map.panBy([wanted.x, wanted.y], { animate: false });
-  const after = map.project(before);
-  const moved = { x: middle[0] - after.x, y: middle[1] - after.y };
+  const after = pointOf(map, before);
+  const moved = { x: middle.x - after.x, y: middle.y - after.y };
 
   return {
     x: Math.min(width, Math.max(0, inside.x + wanted.x - moved.x)),

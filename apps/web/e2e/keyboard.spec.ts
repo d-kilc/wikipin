@@ -51,3 +51,33 @@ test('the arrow keys reach the far north without zooming in', async ({ page }) =
 
   expect((await readPin(page)).lat).toBeGreaterThan(75);
 });
+
+test('the crosshair keeps its pace across the date line', async ({ page }) => {
+  await page.goto('/');
+  await mapOf(page).focus();
+  const goEast = async (steps: number) => {
+    for (let i = 0; i < steps; i++) await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('Enter');
+    return (await readPin(page)).lon;
+  };
+
+  const first = await goEast(1);
+  const step = ((await goEast(10)) - first) / 10;
+  const expected = first + 30 * step - 360;
+  expect(Math.abs((await goEast(20)) - expected)).toBeLessThan(1);
+});
+
+test('the crosshair starts at the pin, even across the date line', async ({ page }) => {
+  await page.goto('/');
+  await mapOf(page).focus();
+  for (let i = 0; i < 15; i++) await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  const pin = await readPin(page);
+  expect(pin.lon).toBeLessThan(0);
+
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
+  await expect(mapOf(page)).toBeFocused();
+  await page.keyboard.press('Enter');
+  expect(await readPin(page)).toEqual(pin);
+});
