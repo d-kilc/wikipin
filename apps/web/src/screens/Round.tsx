@@ -2,7 +2,7 @@ import { type GameEvent, type Guessing, roundWorth, visibleClues } from '@wikipl
 import { useEffect, useRef, useState } from 'react';
 import { formatPoints } from '../format.ts';
 import { Actions } from './Actions.tsx';
-import { type Step, Tutorial } from './Tutorial.tsx';
+import { Tutorial } from './Tutorial.tsx';
 
 interface Props {
   game: Guessing;
@@ -16,8 +16,9 @@ interface Props {
 /** The clues and the two things a player can do with them. */
 export function Round({ game, send, isFirstRound, goToMap }: Props) {
   const { now, afterNextClue } = roundWorth(game);
-  const [hasRead, setRead] = useState(false);
-  const step = isFirstRound ? stepOf(game, hasRead) : null;
+  // Only a new player starts with the first step. A pin on the map always leads to the last one.
+  const [hasRead, setRead] = useState(!isFirstRound);
+  const step = game.pin ? 3 : hasRead ? 2 : 1;
   const clues = useRef<HTMLOListElement>(null);
   const seen = useRef(game.extraClues);
 
@@ -26,6 +27,13 @@ export function Round({ game, send, isFirstRound, goToMap }: Props) {
     if (game.extraClues > seen.current) clues.current?.lastElementChild?.scrollIntoView();
     seen.current = game.extraClues;
   }, [game.extraClues]);
+
+  // One button for all steps, so the keyboard keeps its place when the words on it change.
+  const mainButton = {
+    1: { words: 'Next', press: () => setRead(true) },
+    2: { words: 'Place your pin on the map', press: goToMap },
+    3: { words: 'Confirm pin', press: () => send({ type: 'confirm' }) },
+  }[step];
 
   return (
     <div className="panel">
@@ -38,7 +46,7 @@ export function Round({ game, send, isFirstRound, goToMap }: Props) {
         </ol>
       </section>
 
-      {step && <Tutorial step={step} worth={now} />}
+      {isFirstRound && <Tutorial step={step} worth={now} />}
 
       <Actions>
         {afterNextClue === null ? (
@@ -54,34 +62,14 @@ export function Round({ game, send, isFirstRound, goToMap }: Props) {
             <small>−{formatPoints(now - afterNextClue)} possible points</small>
           </button>
         )}
-        {step === 1 ? (
-          <button
-            className="button main-button"
-            type="button"
-            onClick={() => {
-              setRead(true);
-              goToMap();
-            }}
-          >
-            Next
-          </button>
-        ) : (
-          <button
-            className="button main-button"
-            type="button"
-            disabled={!game.pin}
-            onClick={() => send({ type: 'confirm' })}
-          >
-            {game.pin ? 'Confirm pin' : 'Place your pin on the map'}
-          </button>
-        )}
+        <button
+          className={step === 2 ? 'button main-button waiting' : 'button main-button'}
+          type="button"
+          onClick={mainButton.press}
+        >
+          {mainButton.words}
+        </button>
       </Actions>
     </div>
   );
-}
-
-/** Someone who goes straight to the map has understood the first two steps. */
-function stepOf(game: Guessing, hasRead: boolean): Step {
-  if (game.pin) return 3;
-  return hasRead ? 2 : 1;
 }

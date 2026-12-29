@@ -29,7 +29,6 @@ test('a new player is shown around in the first round, and never again', async (
   for (const [i, { title, reach }] of STEPS.entries()) {
     await reach(page);
     await expect(tutorialOf(page).getByRole('heading')).toHaveText(`${title} ${i + 1} of 3`);
-    await expect(page.locator('.crosshair'), 'only for the keyboard').toBeHidden();
   }
   await confirmPin(page);
   await expect(tutorialOf(page)).toBeHidden();
@@ -121,4 +120,23 @@ test('every step fits a small phone with double-size text', async ({ page }) => 
     );
     expect(overflow, title).toBe(0);
   }
+});
+
+test('large text stays in sight until the button leads to the map', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/');
+  await expect(mapOf(page)).toBeVisible();
+  await page.addStyleTag({ content: 'html { font-size: 150%; }' });
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+
+  const words = tutorialOf(page).getByRole('paragraph');
+  await expect.poll(() => words.evaluate(isInSight)).toBe(true);
+  await nextOf(page).click();
+  await expect(words).toContainText('Put your pin');
+  await expect.poll(() => words.evaluate(isInSight)).toBe(true);
+
+  await page.waitForTimeout(600);
+  await page.getByRole('button', { name: 'Place your pin on the map' }).click();
+  await expect(mapOf(page)).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.crosshair'), 'only for the keyboard').toBeHidden();
 });

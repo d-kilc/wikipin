@@ -139,7 +139,7 @@ Buttons, zoom controls and the note about keys on the map have gently rounded co
 
 ### Buttons
 
-- **Main button:** yellow with cabin-blue words, across the full width. There is one on each screen. Until there is a pin it is dark blue, and says what to do next: "Place your pin on the map".
+- **Main button:** yellow with cabin-blue words, across the full width. There is one on each screen. Until there is a pin it is dark blue, and says what to do next: "Place your pin on the map". Pressing it then takes the keyboard to the map, and scrolls there if large text has pushed the map out of sight.
 - **Quiet button:** only an outline, for what the player may do but doesn't have to. "Another Hint" is bold, with its price in red on a second line.
 - **Focus:** a yellow ring (3px) with a gap (3px).
 - **Double clicks:** the second press does nothing. The next screen has its main button in the same place, so it would skip a result.

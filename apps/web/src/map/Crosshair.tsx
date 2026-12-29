@@ -53,7 +53,7 @@ export function Crosshair({ map, pin, onPin }: Props) {
 
   const press = useEffectEvent((event: KeyboardEvent) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
-    // Held down, it is still the press that led here from the tutorial.
+    // Held down, it is still the press that led here from the main button.
     if (event.key === 'Enter' && event.repeat) return;
     const from = at ?? startingPoint(map, pin);
     const direction = DIRECTIONS[event.key];

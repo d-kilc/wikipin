@@ -1,4 +1,4 @@
-import { expect, test } from './fixtures.ts';
+import { expect, MAP_SERVER, test } from './fixtures.ts';
 import { cluesOf, mainHeadingOf, mapOf, pinOf, readPin } from './play.ts';
 
 test('can be played with only the keyboard', async ({ page }) => {
@@ -103,23 +103,44 @@ test('screen readers hear that the pin was placed', async ({ page }) => {
   await expect(page.getByRole('status')).toContainText('Pin placed');
 });
 
+test('"Place your pin on the map" leads there', async ({ page }) => {
+  await page.goto('/');
+  await expect(mapOf(page)).toBeVisible();
+  await page.getByRole('button', { name: 'Place your pin on the map' }).focus();
+
+  // Held down a little too long. The map mustn't take that for a pin.
+  await page.keyboard.down('Enter');
+  await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await expect(mapOf(page)).toBeFocused();
+  await expect(page.locator('.crosshair')).toBeVisible();
+  await expect(pinOf(page)).toBeHidden();
+
+  await page.keyboard.press('Enter');
+  await expect(pinOf(page)).toBeVisible();
+});
+
 test.describe('on the first visit', () => {
   test.use({ isFirstVisit: true });
 
-  test('"Next" leads to the map', async ({ page }) => {
+  test('"Next" keeps the keyboard, also while the map is loading', async ({ page }) => {
+    let loadMap = () => {};
+    const isTime = new Promise<void>((resolve) => {
+      loadMap = resolve;
+    });
+    await page.route(`${MAP_SERVER}/**`, async (route) => {
+      await isTime;
+      await route.fallback();
+    });
     await page.goto('/');
-    await expect(mapOf(page)).toBeVisible();
     await page.getByRole('button', { name: 'Next', exact: true }).focus();
-
-    // Held down a little too long. The map mustn't take that for a pin.
-    await page.keyboard.down('Enter');
-    await page.keyboard.down('Enter');
-    await page.keyboard.up('Enter');
-    await expect(mapOf(page)).toBeFocused();
-    await expect(page.locator('.crosshair')).toBeVisible();
-    await expect(pinOf(page)).toBeHidden();
-
     await page.keyboard.press('Enter');
-    await expect(pinOf(page)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Place your pin' })).toBeVisible();
+
+    loadMap();
+    await expect(mapOf(page)).toBeVisible();
+    await page.waitForTimeout(600);
+    await page.keyboard.press('Enter');
+    await expect(mapOf(page)).toBeFocused();
   });
 });

@@ -235,7 +235,8 @@ header .name {
   border-color: #f0bf1f;
 }
 
-.main-button:disabled {
+/* Until there is a pin. It says what to do, and leads the keyboard to the map. */
+.main-button.waiting {
   color: var(--sky);
   background: #12304f;
   border-color: #12304f;

@@ -1,6 +1,6 @@
 import { formatPoints } from '../format.ts';
 
-export type Step = 1 | 2 | 3;
+type Step = 1 | 2 | 3;
 
 interface Props {
   step: Step;
