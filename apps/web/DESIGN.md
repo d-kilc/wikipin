@@ -1,64 +1,63 @@
 ---
-
 name: Wikiplace
 description: The map on the back of an airline seat, and your guess is a flight.
 colors:
-cabin: "#071b33"
-white: "#ffffff"
-sky: "#9fc3e6"
-line: "#2b5178"
-yellow: "#ffd23f"
-yellow-hover: "#ffdd6b"
-yellow-pressed: "#f0bf1f"
-waiting: "#12304f"
+  cabin: "#071b33"
+  white: "#ffffff"
+  sky: "#9fc3e6"
+  line: "#2b5178"
+  yellow: "#ffd23f"
+  yellow-hover: "#ffdd6b"
+  yellow-pressed: "#f0bf1f"
+  waiting: "#12304f"
 typography:
-number:
-fontFamily: "B612, system-ui, sans-serif"
-fontSize: "2.625rem"
-fontWeight: 700
-lineHeight: 1
-title:
-fontFamily: "B612, system-ui, sans-serif"
-fontSize: "1.5625rem"
-fontWeight: 700
-lineHeight: 1.15
-clue:
-fontFamily: "B612, system-ui, sans-serif"
-fontSize: "1.25rem"
-fontWeight: 400
-lineHeight: 1.25
-body:
-fontFamily: "B612, system-ui, sans-serif"
-fontSize: "1rem"
-fontWeight: 400
-lineHeight: 1.4
-small:
-fontFamily: "B612, system-ui, sans-serif"
-fontSize: "0.9375rem"
-fontWeight: 400
-lineHeight: 1.3
+  number:
+    fontFamily: "B612, system-ui, sans-serif"
+    fontSize: "2.625rem"
+    fontWeight: 700
+    lineHeight: 1
+  title:
+    fontFamily: "B612, system-ui, sans-serif"
+    fontSize: "1.5625rem"
+    fontWeight: 700
+    lineHeight: 1.15
+  clue:
+    fontFamily: "B612, system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 400
+    lineHeight: 1.25
+  body:
+    fontFamily: "B612, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.4
+  small:
+    fontFamily: "B612, system-ui, sans-serif"
+    fontSize: "0.9375rem"
+    fontWeight: 400
+    lineHeight: 1.3
 rounded:
-control: "8px"
+  control: "8px"
 spacing:
-edge: "1.125rem"
+  edge: "1.125rem"
 components:
-main-button:
-backgroundColor: "{colors.yellow}"
-textColor: "{colors.cabin}"
-rounded: "{rounded.control}"
-height: "3.5rem"
-main-button-hover:
-backgroundColor: "{colors.yellow-hover}"
-main-button-pressed:
-backgroundColor: "{colors.yellow-pressed}"
-main-button-waiting:
-backgroundColor: "{colors.waiting}"
-textColor: "{colors.sky}"
-quiet-button:
-textColor: "{colors.white}"
-rounded: "{rounded.control}"
-padding: "0.6875rem 0.875rem"
-height: "3rem"
+  main-button:
+    backgroundColor: "{colors.yellow}"
+    textColor: "{colors.cabin}"
+    rounded: "{rounded.control}"
+    height: "3.5rem"
+  main-button-hover:
+    backgroundColor: "{colors.yellow-hover}"
+  main-button-pressed:
+    backgroundColor: "{colors.yellow-pressed}"
+  main-button-waiting:
+    backgroundColor: "{colors.waiting}"
+    textColor: "{colors.sky}"
+  quiet-button:
+    textColor: "{colors.white}"
+    rounded: "{rounded.control}"
+    padding: "0.6875rem 0.875rem"
+    height: "3rem"
 ---
 
 # Design System: Wikiplace
