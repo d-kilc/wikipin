@@ -97,7 +97,8 @@
 /* On a phone the pin can cover half a continent. Fingers tap, move and zoom the map behind it. */
 @media (pointer: coarse) {
   .player-pin {
-    pointer-events: none;
+    /* biome-ignore lint/complexity/noImportantStyles: MapLibre writes its own value onto the pin. */
+    pointer-events: none !important;
   }
 }
 
