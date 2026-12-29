@@ -25,7 +25,6 @@ Last updated: 2026-12-29
 
 ## Open questions
 
-- The brief asks for a light mode, and the chosen look is dark. Is one look enough?
 - Do "November 1932 in Oceania" (Emu War) and "History of the Sahara" (Timbuktu) give too much away as starting clues? The playtest should show it.
 - Is the AWS account new, and is it on the Free Tier? This has to be known before Milestone 2.
 - Which domain should the site use? It has to be chosen before Milestone 5.
