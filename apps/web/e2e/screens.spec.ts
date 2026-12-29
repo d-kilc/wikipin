@@ -50,6 +50,7 @@ const isInSight = (element: Element) => {
 for (const [phone, size] of Object.entries({
   'a small phone': { width: 320, height: 568 },
   'a phone on its side': { width: 740, height: 340 },
+  'a small phone on its side': { width: 568, height: 320 },
 })) {
   test(`${phone} always shows the main button and the newest clue`, async ({ page }) => {
     await page.setViewportSize(size);
