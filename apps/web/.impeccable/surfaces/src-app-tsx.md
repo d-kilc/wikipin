@@ -16,7 +16,7 @@ related_targets: []
 ## Direction contract
 
 - **THESIS:** The screen on the back of an airline seat during a long flight: one big, dim map with hardly anything on it, and your guess is a flight. It refuses the usual quiz app of cards and progress bars, and the usual dark dashboard.
-- **OWN-WORLD:** A satellite world at cabin brightness, with mountains, deserts and a sea that gets lighter where it is shallow. The deepest sea and the panel are the same navy (#071b33), so the map runs into the text. White B612, the typeface drawn for Airbus cockpits. Yellow (#ffd23f) belongs to the player: the pin, the route and the main button. A white plane, far too big for the map.
+- **OWN-WORLD:** A flat, dark world that stays sharp however close you get, with quiet borders and no names. The sea and the panel are the same navy (#071b33), so the map runs into the text. White B612, the typeface drawn for Airbus cockpits. Yellow (#ffd23f) belongs to the player: the pin, the route and the main button. A white plane, far too big for the map.
 - **STORY:** Read three clues, tap the map, confirm. A plane flies from the pin to the real place, and the distance is the headline, in km and miles. After five flights the map shows all five routes.
 - **FIRST VIEWPORT:** Phone, 390 by 844: the map fills the top two thirds and runs under the name of the game and "Round 3 of 5". Below it are three clues at 20 pixels, then "Show another clue" with its price as a quiet outlined button, then "Confirm pin" across the full width in yellow, in reach of a thumb. Laptop: the map on the left and a 420 pixel panel on the right.
 - **FORM:** In-flight map, number 2 on my list of seven, chosen by the owner over the assigned number 3. seed:40e2554b366e2086

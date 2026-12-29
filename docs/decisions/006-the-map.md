@@ -1,42 +1,25 @@
-# 6. A world map of our own
+# 6. The map comes from OpenFreeMap
 
-2026-12-28. Replaces `world-atlas`, which the brief names.
+2026-12-29. Replaces our own satellite picture, and `world-atlas`, which the brief names.
 
-**What we chose.** MapLibre draws the map from two sets of small files that belong to the site. [tools/world-picture](../../tools/world-picture) makes both from free sources:
-
-- **A satellite picture**, from NASA's Blue Marble and Natural Earth's relief, cut into 85 images (3.0 MB together).
-- **Sharp lines on top**, which are Natural Earth's shores, lakes, rivers and borders, cut into 341 vector tiles (1.6 MB together).
-
-There are no names anywhere, because they would give the answers away.
+**What we chose.** MapLibre draws the world from the vector tiles of [OpenFreeMap](https://openfreemap.org), which are made from OpenStreetMap. [Our own style](../../apps/web/src/map/style.ts) picks what to show: land, water, rivers, borders and, up close, the main roads. There are no names anywhere, because they would give the answers away.
 
 **Why**
 
-- The picture gives the game its look: the map on the back of an airline seat, chosen by the owner from three sketches.
-- The lines make it accurate. Up close the picture is blurred, and the shores have to be right.
-- The map needs no other company's server, which would also see the players' IP addresses.
-
-**OpenFreeMap for the lines** was our first version, and it worked well. It is free and needs no account. But its tiles hold much more than we draw, which made the game heavy. We measured a game of five rounds with two zooms a round, compressed as a server sends it:
-
-|                         | Phone   | Laptop  |
-| ----------------------- | ------- | ------- |
-| OpenFreeMap's lines     | 12.0 MB | 20.8 MB |
-| Our own lines           | 0.2 MB  | 0.6 MB  |
-| The picture, either way | 1.3 MB  | 2.0 MB  |
-
-At the zooms that the game allows, the two look the same. Only a few rivers and the choice of dashed borders differ.
+- **It is sharp at every zoom.** Our first map was a satellite picture with lines on top. To load quickly the picture had to be small, so it was a blur as soon as anyone zoomed in. The owner asked for the setup of their other maps, which is this one.
+- **There is more to see up close.** Small islands and lakes are there, and roads show where the cities are.
+- **There is less to look after.** Our own map needed a tool of a thousand lines and 426 files. Now the map is one style.
 
 **What it costs us**
 
-- **A tool to look after.** We run it by hand, and only when the map should change.
-- **Shapes can go wrong.** MapLibre cuts the sea into triangles, and one bad corner in a simplified coast can draw a stripe of sea across a country. So the tool draws every tile as big as it gets on the screen, compares it with the real coast, and uses more detail where the two differ.
-- **Zoom ends at 6.** The picture gets too blurry after that. One pixel is then about a kilometre, and a pin within 25 km gets full points.
+- **Weight.** The tiles hold much more than we draw. The first view is only 0.1 MB, but a game of five rounds with two zooms a round loads about 9 MB on a phone and 25 MB on a laptop. With our own map it was 1.5 MB and 2.6 MB. Browsers keep the tiles, but the server gives them new addresses about once a week.
+- **Another server.** It sees the IP addresses of our players. If it is down or very slow when the page opens, the game says so and offers a reload. The whole world loads first, so a closer tile that is missing later only costs detail. OpenFreeMap is free and lives on donations, so it could end one day. Everything it uses is open, so we could then serve the tiles ourselves.
+- **Its terms.** There is no limit on views and no account. The credit has to stay in sight, and programs may not collect its tiles. So the browser tests never contact it. They use one small tile of their own, `apps/web/e2e/world.pbf`, which is cut from Natural Earth's public domain shapes.
+
+**Borders.** OpenStreetMap draws borders where they run on the ground and marks the disputed ones, which we show as dashes. The game takes no position on them. Borders at sea are left out, unless they are disputed. Without the one between Crimea and Russia, the map would only show the one between Crimea and Ukraine, and take a side.
 
 **What else we considered**
 
-- **`world-atlas`.** Its shapes are joined across the date line, which draws stripes over a flat map. In its low-detail coast, Yalta is in the sea. The owner didn't like the look either.
+- **OpenFreeMap's ready-made styles.** They all show names.
 - **Mapbox.** It needs an account and a key, and costs money above a free limit.
-- **Lines without a picture.** A flat map in two colours was light, but looked like any other web map.
-
-**Credits and borders.** NASA asks for the credit "NASA Earth Observatory", and for no hint that it endorses us ([its rules](https://www.nasa.gov/nasa-brand-center/images-and-media/)). Natural Earth is in the public domain. It draws borders where they run on the ground and marks the disputed ones, which we show as dashes. The game takes no position on them.
-
-Borders at sea are left out, except for the two that are disputed. Without the one between Crimea and Russia, the map would only show the one between Crimea and Ukraine, and take a side.
+- **`world-atlas`.** Its shapes are joined across the date line, which draws stripes over a flat map. In its low-detail coast, Yalta is in the sea.

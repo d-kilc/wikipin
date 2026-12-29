@@ -33,14 +33,13 @@ It is a portfolio project, so the code, the repo history and the finished site a
 
 ## Layout
 
-| Folder                 | What's in it                                                     |
-| ---------------------- | ---------------------------------------------------------------- |
-| `apps/web/`            | The game: Vite and React. Browser tests are in `e2e/`.           |
-| `packages/core/`       | The rules: scoring, distance, dates, round states, puzzle format |
-| `tools/world-picture/` | Makes the map: the picture and its lines. Run it by hand.        |
-| `tools/pipeline/`      | The puzzle pipeline and review page, from Milestone 3            |
-| `infra/`               | The AWS setup in CDK, from Milestone 2                           |
-| `docs/`                | Brief, status, ideas and decisions                               |
+| Folder            | What's in it                                                     |
+| ----------------- | ---------------------------------------------------------------- |
+| `apps/web/`       | The game: Vite and React. Browser tests are in `e2e/`.           |
+| `packages/core/`  | The rules: scoring, distance, dates, round states, puzzle format |
+| `tools/pipeline/` | The puzzle pipeline and review page, from Milestone 3            |
+| `infra/`          | The AWS setup in CDK, from Milestone 2                           |
+| `docs/`           | Brief, status, ideas and decisions                               |
 
 ## How we work
 
@@ -48,7 +47,7 @@ It is a portfolio project, so the code, the repo history and the finished site a
 - **Commits:** one logical change each, in the Conventional Commits style (`feat:`, `fix:`, `test:`). Every commit passes `pnpm check`.
 - **Pull requests:** short branches. Say what changed, why, and how it was tested, with screenshots for visual changes.
 - **Tests first** for scoring, distance, dates, round states, leak detection and the CloudFront Function. Fix the cause of a failure. Never skip, weaken or delete a test to get a pass.
-- **Browser tests** import `test` from `e2e/fixtures.ts`, which also fails on requests to other sites and on page errors.
+- **Browser tests** import `test` from `e2e/fixtures.ts`, which also fails on requests to other sites and on page errors. It answers for the map server, which tests must never contact.
 - **Imports** include the file extension (`./rules.ts`), because Node runs these files as they are.
 - **Visual changes:** look at them in a browser, at phone and desktop sizes, before saying they work.
 - **Look up current documentation** for MapLibre, CDK, CloudFront and GitHub Actions. All of them changed in 2026.

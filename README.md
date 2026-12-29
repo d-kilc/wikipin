@@ -4,7 +4,7 @@ A daily map game. You see the Wikipedia categories a place is filed under, and y
 
 For example, "Citadels", "Archaeoastronomy" and "1911 archaeological discoveries" all lead to Machu Picchu.
 
-![The result of a round on a laptop. On a satellite map, a plane flies from the player's pin to the real place. Next to it: 731 km, 597 points, Terracotta Army.](docs/images/laptop-result.webp)
+![The result of a round on a laptop. On a dark map without names, a plane flies from the player's pin to the real place. Next to it: 405 km, 827 points, Pompeii.](docs/images/laptop-result.webp)
 
 <p>
   <img src="docs/images/phone-round.webp" width="250" alt="A round on a phone: a world map without names, four clues, and buttons to show another clue or confirm the pin." />
@@ -44,12 +44,11 @@ GitHub Actions runs `pnpm check` and the browser tests on every pull request.
 
 ## Find your way around
 
-| Folder                                       | What's in it                                        |
-| -------------------------------------------- | --------------------------------------------------- |
-| [`apps/web`](apps/web)                       | The game, built with Vite, React and MapLibre       |
-| [`packages/core`](packages/core)             | The game's rules, with no browser code              |
-| [`tools/world-picture`](tools/world-picture) | Makes the map: the satellite picture and its lines  |
-| [`docs`](docs)                               | The full brief, current status, ideas and decisions |
+| Folder                           | What's in it                                        |
+| -------------------------------- | --------------------------------------------------- |
+| [`apps/web`](apps/web)           | The game, built with Vite, React and MapLibre       |
+| [`packages/core`](packages/core) | The game's rules, with no browser code              |
+| [`docs`](docs)                   | The full brief, current status, ideas and decisions |
 
 ## Licence and credits
 
@@ -57,4 +56,4 @@ The code is available under the [MIT licence](LICENSE).
 
 The clues are category names from Wikipedia, whose text is available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), so the puzzle files use that licence too. This project isn't affiliated with or endorsed by the Wikimedia Foundation.
 
-The map is made from Blue Marble by NASA Earth Observatory and from [Natural Earth](https://www.naturalearthdata.com/). The typeface is [B612](https://github.com/polarsys/b612), under the [SIL Open Font License](apps/web/src/fonts/OFL.txt).
+The map comes from [OpenFreeMap](https://openfreemap.org), © [OpenMapTiles](https://www.openmaptiles.org/), with data from [OpenStreetMap](https://www.openstreetmap.org/copyright). The one in the browser tests is made from [Natural Earth](https://www.naturalearthdata.com/). The typeface is [B612](https://github.com/polarsys/b612), under the [SIL Open Font License](apps/web/src/fonts/OFL.txt).

@@ -5,7 +5,7 @@
   font-size: 0.75rem;
 }
 
-/* The map fades into the panel below it, and the credits stay readable on the polar ice. */
+/* The map fades into the panel below it, and the credits stay readable on land. */
 .maplibregl-canvas-container::after {
   content: "";
   position: absolute;
@@ -13,6 +13,18 @@
   height: 4rem;
   background: linear-gradient(transparent, rgb(7 27 51 / 0.75) 45%, var(--cabin));
   pointer-events: none;
+}
+
+/* The map appears all at once, instead of as a blue square that gets its seas one by one. */
+.loading ~ .map-canvas {
+  visibility: hidden;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .map-canvas {
+    transition: opacity 0.3s;
+  }
 }
 
 .can-pin .maplibregl-canvas-container.maplibregl-interactive {
@@ -51,6 +63,7 @@
 .maplibregl-ctrl-bottom-right > .maplibregl-ctrl-group {
   margin: 0 0.625rem 0.25rem;
   background: rgb(7 27 51 / 0.82);
+  border: 1.5px solid var(--line);
   border-radius: 8px;
   box-shadow: none;
 }
@@ -143,6 +156,11 @@
   overflow: hidden;
   pointer-events: none;
   container-type: inline-size;
+}
+
+/* Nothing takes off before the map is there. */
+.loading ~ .routes {
+  display: none;
 }
 
 .flight {

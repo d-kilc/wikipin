@@ -1,77 +1,80 @@
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl';
 
-/** A line that gets a little wider as you zoom in. */
-const width = (far: number, near: number): ExpressionSpecification => [
-  'interpolate',
-  ['linear'],
-  ['zoom'],
-  0,
-  far,
-  6,
-  near,
-];
+/** The page's own colours, so the sea runs into the panel. */
+const SEA = '#071b33';
+const LAND = '#2b5178';
 
-const BORDER = '#f3efd9';
-const WATER = '#103a63';
+const field = (name: string): ExpressionSpecification => ['get', name];
+
+/** A width in pixels that grows as you zoom in. */
+const width = (...stops: [zoom: number, pixels: number][]) =>
+  ['interpolate', ['exponential', 1.5], ['zoom'], ...stops.flat()] as ExpressionSpecification;
+
+const isNational: ExpressionSpecification = ['==', field('admin_level'), 2];
+const isRegional: ExpressionSpecification = ['==', field('admin_level'), 4];
+const isOnLand: ExpressionSpecification = ['!=', field('maritime'), 1];
+const isDisputed: ExpressionSpecification = ['==', field('disputed'), 1];
+
+const nationalBorder = { 'line-color': '#8db2d6', 'line-width': width([0, 0.6], [3, 1.1], [8, 2]) };
 
 /**
- * The map on the back of an airline seat, without a single name.
+ * A flat, dark map without a single name, because a name would give the answer away.
  *
- * It is a picture of the world with sharp lines on top. tools/world-picture makes both.
+ * OpenFreeMap serves the shapes, as vectors that stay sharp at every zoom.
  */
-export const mapStyle = (origin: string): StyleSpecification => ({
+export const mapStyle: StyleSpecification = {
   version: 8,
-  sources: {
-    picture: {
-      type: 'raster',
-      tiles: [`${origin}/world/{z}/{x}/{y}.webp`],
-      tileSize: 512,
-      maxzoom: 3,
-      attribution:
-        '<a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/" target="_blank">NASA Earth Observatory</a>',
-    },
-    lines: { type: 'vector', tiles: [`${origin}/lines/{z}/{x}/{y}.pbf`], maxzoom: 4 },
-  },
+  sources: { world: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' } },
   layers: [
-    { id: 'background', type: 'background', paint: { 'background-color': '#0a2443' } },
-    { id: 'picture', type: 'raster', source: 'picture' },
+    { id: 'land', type: 'background', paint: { 'background-color': LAND } },
     {
-      // Seen from afar, the picture shows how deep the sea is. Close up its shores are blurred, so
-      // sharp ones take over.
       id: 'water',
       type: 'fill',
-      source: 'lines',
+      source: 'world',
       'source-layer': 'water',
-      paint: {
-        'fill-color': WATER,
-        'fill-opacity': ['interpolate', ['linear'], ['zoom'], 2.4, 0, 3.4, 0.86],
-      },
+      paint: { 'fill-color': SEA },
     },
     {
       id: 'rivers',
       type: 'line',
-      source: 'lines',
-      'source-layer': 'rivers',
-      paint: { 'line-color': '#2b5b86', 'line-width': width(0.4, 1.4) },
+      source: 'world',
+      'source-layer': 'waterway',
+      filter: ['==', field('class'), 'river'],
+      paint: { 'line-color': SEA, 'line-width': width([3, 0.8], [8, 1.8], [10, 2.4]) },
     },
     {
-      id: 'borders',
+      id: 'roads',
       type: 'line',
-      source: 'lines',
-      'source-layer': 'borders',
-      paint: { 'line-color': BORDER, 'line-width': width(0.6, 1.5), 'line-opacity': 0.75 },
+      source: 'world',
+      'source-layer': 'transportation',
+      minzoom: 7,
+      filter: ['match', field('class'), ['motorway', 'trunk', 'primary'], true, false],
+      paint: { 'line-color': '#41688f', 'line-width': width([7, 0.6], [10, 1.8]) },
     },
     {
-      id: 'disputed-borders',
+      id: 'regions',
       type: 'line',
-      source: 'lines',
-      'source-layer': 'disputed',
-      paint: {
-        'line-color': BORDER,
-        'line-width': width(0.6, 1.5),
-        'line-opacity': 0.75,
-        'line-dasharray': [3, 2],
-      },
+      source: 'world',
+      'source-layer': 'boundary',
+      minzoom: 3,
+      filter: ['all', isRegional, isOnLand],
+      paint: { 'line-color': '#4a7199', 'line-width': width([3, 0.8], [8, 1.6]) },
+    },
+    {
+      id: 'countries',
+      type: 'line',
+      source: 'world',
+      'source-layer': 'boundary',
+      filter: ['all', isNational, isOnLand, ['!', isDisputed]],
+      paint: nationalBorder,
+    },
+    {
+      id: 'disputed',
+      type: 'line',
+      source: 'world',
+      'source-layer': 'boundary',
+      filter: ['all', isNational, isDisputed],
+      paint: { ...nationalBorder, 'line-dasharray': [3, 2] },
     },
   ],
-});
+};

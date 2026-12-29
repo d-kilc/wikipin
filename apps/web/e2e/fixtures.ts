@@ -1,4 +1,18 @@
+import { readFileSync } from 'node:fs';
 import { test as base, expect } from '@playwright/test';
+
+export const MAP_SERVER = 'https://tiles.openfreemap.org';
+
+/** What the real server says about itself, except that one tile holds the whole world. */
+export const MAP_SOURCE = {
+  tilejson: '3.0.0',
+  tiles: [`${MAP_SERVER}/{z}/{x}/{y}.pbf`],
+  maxzoom: 0,
+  attribution:
+    '<a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+};
+/** Rough coasts and borders from Natural Earth, which is in the public domain. */
+const WORLD = readFileSync(new URL('./world.pbf', import.meta.url));
 
 interface Fixtures {
   /** Matches the errors that a test causes on purpose. */
@@ -9,6 +23,9 @@ interface Fixtures {
 /**
  * Use this `test` instead of Playwright's own. After every test it also checks that the page
  * contacted no other site, Wikipedia included, and logged no errors.
+ *
+ * The map comes from OpenFreeMap, which doesn't want programs to collect its tiles. So tests never
+ * reach it, and get a small world of their own.
  */
 export const test = base.extend<Fixtures>({
   expectedErrors: [undefined, { option: true }],
@@ -18,9 +35,18 @@ export const test = base.extend<Fixtures>({
       const otherSites: string[] = [];
       const errors: string[] = [];
 
+      await context.route(`${MAP_SERVER}/**`, (route) => {
+        const headers = { 'access-control-allow-origin': '*' };
+        return route.request().url() === `${MAP_SERVER}/planet`
+          ? route.fulfill({ json: MAP_SOURCE, headers })
+          : route.fulfill({ body: WORLD, headers });
+      });
+
       context.on('request', (request) => {
         const { protocol, origin } = new URL(request.url());
-        if (protocol.startsWith('http') && origin !== baseURL) otherSites.push(request.url());
+        if (protocol.startsWith('http') && origin !== baseURL && origin !== MAP_SERVER) {
+          otherSites.push(request.url());
+        }
       });
       context.on('weberror', (error) => errors.push(error.error().message));
       context.on('console', (message) => {

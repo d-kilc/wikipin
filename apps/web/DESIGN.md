@@ -74,13 +74,13 @@ It must not feel like a school quiz, a library, an app template, or a screen cro
 
 **Key Characteristics:**
 
-- One map and one panel, in one navy. The map runs into the words.
+- One map and one panel, in one navy. The sea runs into the words.
 - One accent, yellow, which belongs to the player.
 - One moment of motion: the flight from the pin to the real place.
 
 ## Colors
 
-A satellite picture at the brightness of a dark cabin, with white words and a single yellow.
+Flat blues at the brightness of a dark cabin, with white words and a single yellow.
 
 ### Primary
 
@@ -88,16 +88,18 @@ A satellite picture at the brightness of a dark cabin, with white words and a si
 
 ### Neutral
 
-- **Cabin** (#071b33): the page, the panel and the deepest sea.
+- **Cabin** (#071b33): the page, the panel, the sea and the rivers.
 - **White** (#ffffff): words, the plane and the real place.
 - **Sky** (#9fc3e6): the small words next to something bigger, and the edge of a quiet button under the mouse.
-- **Line** (#2b5178): the edges of quiet buttons and the lines between rows.
+- **Line** (#2b5178): the land, the edges of quiet buttons and the lines between rows.
+
+The map has three more blues, all between Line and Sky: for the borders of countries, for the borders of regions, and for roads. Its shapes are in [src/map/style.ts](src/map/style.ts).
 
 ### Named Rules
 
 **The Yellow Rule.** Yellow means "yours". The answer is never yellow.
 
-**The No Names Rule.** The map shows shores, rivers and borders, and never a name. A name would give the answer away.
+**The No Names Rule.** The map shows shores, rivers, borders and roads, and never a name. A name would give the answer away.
 
 ## Typography
 
@@ -120,7 +122,7 @@ A phone held sideways has the map and the panel side by side too, with smaller t
 
 ## Elevation & Depth
 
-There are no shadows. Depth comes from the mountains in the picture. Two soft shades keep words readable on the map: one behind the name of the game, and one where the map fades into the panel.
+There are no shadows, and the map is flat. Two soft shades keep words readable on it: one behind the name of the game, and one where the map fades into the panel.
 
 ## Shapes
 
@@ -142,18 +144,18 @@ Buttons, zoom controls and hints have gently rounded corners (8px). Edges are th
 
 ### The flight
 
-- **Route:** the shortest way over the globe, in yellow on a dark edge, so it shows on ice and desert alike.
+- **Route:** the shortest way over the globe, in yellow on a dark edge, so it shows on land and sea alike.
 - **Plane:** white, 56 pixels on a phone and up to 89 on a big screen, but never longer than a third of its route.
 - **Real place:** a white ring. The plane stops just short of it.
 
-The camera first moves to show both places (0.9 seconds). Then the line draws itself while the plane flies along it (1.5 seconds), and the real place appears. With reduced motion, everything is simply there.
+The camera first moves to show both places, with enough around them to see where on Earth they are (0.9 seconds). Then the line draws itself while the plane flies along it (1.5 seconds), and the real place appears. With reduced motion, everything is simply there.
 
 ## Do's and Don'ts
 
 ### Do:
 
 - **Do** put the distance first in a result: "713 km", then "443 miles away".
-- **Do** check every new colour on both ice and deep sea.
+- **Do** check every new colour on both land and sea.
 - **Do** leave the map empty. If something can go in the panel, it belongs there.
 
 ### Don't:

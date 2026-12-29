@@ -1,5 +1,15 @@
-import { expect, test } from './fixtures.ts';
-import { cluesOf, confirmPin, mainHeadingOf, mapOf, pinOf, pressMap } from './play.ts';
+import { expect, MAP_SERVER, MAP_SOURCE, test } from './fixtures.ts';
+import {
+  cluesOf,
+  confirmPin,
+  goOn,
+  mainHeadingOf,
+  mapOf,
+  pinOf,
+  pressMap,
+  resume,
+  seaBetween,
+} from './play.ts';
 
 const PUZZLE = '**/puzzles/practice-1.json';
 const MAP_CODE = '**/assets/WorldMap-*.js';
@@ -60,11 +70,56 @@ test.describe('when something fails', () => {
     await expect(page.getByRole('alert')).toContainText('The puzzle didn’t load');
   });
 
-  test('the map can be used without its borders', async ({ page }) => {
-    await page.route('**/lines/**', (route) => route.abort());
-    await page.goto('/');
-    await pressMap(page, 0.6, 0.5);
+  for (const [what, address] of Object.entries({
+    'the map server': `${MAP_SERVER}/**`,
+    'a part of the first map': `${MAP_SERVER}/0/0/0.pbf`,
+  })) {
+    test(`a reload brings the map back when ${what} was missing`, async ({ page }) => {
+      await page.route(address, (route) => route.abort());
+      await page.goto('/');
+      await expect(page.getByRole('alert')).toContainText('The map didn’t load.');
 
+      await page.unroute(address);
+      await page.getByRole('button', { name: 'Reload the page' }).click();
+      await pressMap(page, 0.6, 0.5);
+      await confirmPin(page);
+    });
+  }
+
+  test('a map that never comes can be reloaded after a while', async ({ page }) => {
+    await page.route(`${MAP_SERVER}/**`, () => {});
+    await page.goto('/');
+    const reload = page.getByRole('button', { name: 'Reload the page' });
+    await expect(page.getByText('Loading the map')).toBeVisible();
+    await expect(reload).toBeHidden();
+
+    // CSS counts the seconds, so this skips them.
+    await page.evaluate(() => {
+      for (const animation of document.getAnimations()) animation.finish();
+    });
+    await page.unroute(`${MAP_SERVER}/**`);
+    await reload.click();
+    await expect(mapOf(page)).toBeVisible();
+  });
+
+  test('the world stands in for closer parts that are missing', async ({ page }) => {
+    await page.route(`${MAP_SERVER}/planet`, (route) =>
+      route.fulfill({
+        json: { ...MAP_SOURCE, maxzoom: 14 },
+        headers: { 'access-control-allow-origin': '*' },
+      }),
+    );
+    // Only the tile of the whole world, 0/0/0, still comes.
+    await page.route(/[1-9]\d*\/\d+\/\d+\.pbf$/, (route) => route.abort());
+    const missing = page.waitForEvent('requestfailed');
+    await resume(page, 'revealed', 1);
+    await missing;
+    // The camera needs a second to get to the flight.
+    await page.waitForTimeout(1000);
+    expect(await seaBetween(page, 0, 1)).toBeGreaterThan(0.2);
+
+    await goOn(page, 'Next round');
+    await pressMap(page, 0.6, 0.5);
     await confirmPin(page);
   });
 });
