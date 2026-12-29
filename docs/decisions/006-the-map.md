@@ -2,7 +2,7 @@
 
 2026-12-28. Replaces `world-atlas`, which the brief names.
 
-**What we chose.** MapLibre draws the map in two layers. The bottom one is a satellite picture that belongs to the site: [tools/world-picture](../../tools/world-picture) makes it from NASA's Blue Marble and Natural Earth's relief, and cuts it into 85 small files (3.1 MB together). On top come sharp shores, rivers and borders from OpenFreeMap. There are no names anywhere, because they would give the answers away.
+**What we chose.** MapLibre draws the map in two layers. The bottom one is a satellite picture that belongs to the site: [tools/world-picture](../../tools/world-picture) makes it from NASA's Blue Marble and Natural Earth's relief, and cuts it into 85 small files (3.0 MB together). On top come sharp shores, rivers and borders from OpenFreeMap. There are no names anywhere, because they would give the answers away.
 
 **Why**
 

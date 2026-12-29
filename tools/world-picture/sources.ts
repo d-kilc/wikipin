@@ -70,23 +70,23 @@ export async function readRelief(): Promise<Buffer> {
   return execFileSync('unzip', ['-p', zip, 'SR_50M.tif'], { maxBuffer: 100_000_000 });
 }
 
-/** The outer ring of every polygon in a GeoJSON file, as [longitude, latitude] pairs. */
-export async function readOutlines(name: SourceName & `${string}.geojson`): Promise<Ring[]> {
+/** Every area in a GeoJSON file. */
+export async function readAreas(name: SourceName & `${string}.geojson`): Promise<Area[]> {
   const { features } = JSON.parse((await readSource(name)).toString()) as FeatureCollection;
 
   return features.flatMap(({ geometry }) =>
-    geometry.type === 'Polygon'
-      ? geometry.coordinates.slice(0, 1)
-      : geometry.coordinates.flatMap((polygon) => polygon.slice(0, 1)),
+    geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates,
   );
 }
 
-export type Ring = [lon: number, lat: number][];
+type Ring = [lon: number, lat: number][];
+/** The outline of an area, then those of the holes in it, such as the islands in a lake. */
+export type Area = Ring[];
 
 interface FeatureCollection {
   features: {
     geometry:
-      | { type: 'Polygon'; coordinates: Ring[] }
-      | { type: 'MultiPolygon'; coordinates: Ring[][] };
+      | { type: 'Polygon'; coordinates: Area }
+      | { type: 'MultiPolygon'; coordinates: Area[] };
   }[];
 }

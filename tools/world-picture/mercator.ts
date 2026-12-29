@@ -1,6 +1,6 @@
 import sharp from 'sharp';
 import { at, limit, SIZE } from './pixels.ts';
-import type { Ring } from './sources.ts';
+import type { Area } from './sources.ts';
 
 /** The latitude at the top edge of a row of pixels. */
 export function latitudeOf(row: number): number {
@@ -44,8 +44,8 @@ export async function loadBent(file: Buffer, channels: 1 | 3): Promise<Buffer> {
 
 /** How the outlines are drawn. Lakes go over the land, so they always win. */
 interface Outlines {
-  land: Ring[];
-  lakes: Ring[];
+  land: Area[];
+  lakes: Area[];
   /** Pushes every shore this many pixels outwards, and keeps tiny islands at least twice as wide. */
   widenLand?: number;
 }
@@ -55,10 +55,10 @@ export async function drawMask({ land, lakes, widenLand = 0 }: Outlines): Promis
   const mask = Buffer.alloc(SIZE * SIZE * 3);
   const part = SIZE / 4;
   const shapes = [
-    ...land.map((ring) => toShape(ring, '#f00', widenLand)),
-    ...lakes.map((ring) => toShape(ring, '#0f0', 0)),
+    ...land.map((area) => toShape(area, '#f00', widenLand)),
+    ...lakes.map((area) => toShape(area, '#0f0', 0)),
     // Widening the land narrows the lakes by the same amount.
-    ...(widenLand ? lakes.map((ring) => toShape(ring, 'none', widenLand, '#f00')) : []),
+    ...(widenLand ? lakes.map((area) => toShape(area, 'none', widenLand, '#f00')) : []),
   ];
 
   for (let top = 0; top < SIZE; top += part) {
@@ -87,17 +87,19 @@ export async function drawMask({ land, lakes, widenLand = 0 }: Outlines): Promis
   return mask;
 }
 
-function toShape(ring: Ring, fill: string, widen: number, stroke = fill) {
-  const points = ring.map(([lon, lat]) => {
-    const sine = Math.sin((limit(lat, -85.1, 85.1) * Math.PI) / 180);
-    return {
-      x: ((lon + 180) / 360) * SIZE,
-      y: (0.5 - Math.log((1 + sine) / (1 - sine)) / (4 * Math.PI)) * SIZE,
-    };
-  });
+function toShape(area: Area, fill: string, widen: number, stroke = fill) {
+  const outlines = area.map((ring) =>
+    ring.map(([lon, lat]) => {
+      const sine = Math.sin((limit(lat, -85.1, 85.1) * Math.PI) / 180);
+      return {
+        x: ((lon + 180) / 360) * SIZE,
+        y: (0.5 - Math.log((1 + sine) / (1 - sine)) / (4 * Math.PI)) * SIZE,
+      };
+    }),
+  );
 
   const box = { left: SIZE, top: SIZE, right: 0, bottom: 0 };
-  for (const { x, y } of points) {
+  for (const { x, y } of outlines.flat()) {
     box.left = Math.min(box.left, x - widen);
     box.right = Math.max(box.right, x + widen);
     box.top = Math.min(box.top, y - widen);
@@ -107,6 +109,8 @@ function toShape(ring: Ring, fill: string, widen: number, stroke = fill) {
   const outline = widen
     ? ` stroke="${stroke}" stroke-width="${2 * widen}" stroke-linejoin="round"`
     : '';
-  const path = points.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
-  return { box, svg: `<path fill="${fill}"${outline} d="M${path}z"/>` };
+  const path = outlines
+    .map((points) => `M${points.map(({ x, y }) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' ')}z`)
+    .join('');
+  return { box, svg: `<path fill="${fill}" fill-rule="evenodd"${outline} d="${path}"/>` };
 }

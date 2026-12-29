@@ -9,7 +9,7 @@
 import { mkdir, rm } from 'node:fs/promises';
 import { drawMask, latitudeOf, loadBent } from './mercator.ts';
 import { at, type Colour, limit, mix, raw, SIZE } from './pixels.ts';
-import { readOutlines, readRelief, readSource } from './sources.ts';
+import { readAreas, readRelief, readSource } from './sources.ts';
 
 const OUTPUT = new URL('../../apps/web/public/world/', import.meta.url);
 
@@ -25,8 +25,9 @@ const SEA: readonly Colour[] = [
   [30, 80, 121],
 ];
 const LAKE: Colour = [16, 58, 99];
-/** For islands too far from any other land to borrow a colour from. */
+/** For islands too far from any other land to borrow a colour from, and for those near the poles. */
 const LONELY_ISLAND: Colour = [88, 92, 58];
+const ICY_ISLAND: Colour = [167, 180, 189];
 
 /** How far land reaches under the sea in the deepest zoom. See `closeUp` below. */
 const HIDDEN_SHORE = 2;
@@ -40,11 +41,8 @@ const sunlight = Float32Array.from({ length: 256 }, (_, shade) =>
 console.log('Reading the sources');
 const marble = await loadBent(await readSource('blue-marble.jpg'), 3);
 const relief = await loadBent(await readRelief(), 1);
-const lakes = await readOutlines('lakes.geojson');
-const land = [
-  ...(await readOutlines('land.geojson')),
-  ...(await readOutlines('small-islands.geojson')),
-];
+const lakes = await readAreas('lakes.geojson');
+const land = [...(await readAreas('land.geojson')), ...(await readAreas('small-islands.geojson'))];
 
 console.log('Drawing the shores');
 const shores = await drawMask({ land, lakes });
@@ -66,16 +64,15 @@ const closeUp = Buffer.allocUnsafe(SIZE * SIZE * 3);
 
 for (let pixel = 0; pixel < SIZE * SIZE; pixel += 1) {
   const sea = seaColours[at(depth, pixel)] as number[];
-  const isInland = at(inland, pixel * 4 + 3) > 0;
+  const trust = at(inland, pixel * 4 + 3) / 255;
   const light = at(sunlight, at(relief, pixel));
 
   for (let channel = 0; channel < 3; channel += 1) {
     const i = pixel * 3 + channel;
     const water = at(sea, channel);
     const lake = at(LAKE, channel);
-    const ground = isInland
-      ? at(inland, pixel * 4 + channel)
-      : limit(at(nearestLand, i) * light, 0, 255);
+    const borrowed = limit(at(nearestLand, i) * light, 0, 255);
+    const ground = mix(borrowed, at(inland, pixel * 4 + channel), trust);
 
     const withLand = mix(water, ground, at(shores, pixel * 3) / 255);
     world[i] = mix(withLand, lake, at(shores, pixel * 3 + 1) / 255);
@@ -92,12 +89,13 @@ for (let zoom = DEEPEST_ZOOM - 1; zoom >= 0; zoom -= 1) bytes += await cut(world
 console.log(`Done: ${(bytes / 1e6).toFixed(1)} MB`);
 
 /**
- * Blue Marble at cabin brightness, with Natural Earth's mountains. The fourth channel is 0 at the
- * shores, where Blue Marble's colours are already mixed with water.
+ * Blue Marble at cabin brightness, with Natural Earth's mountains. The fourth channel says how far
+ * to trust its colours, from 0 to 255. They are no use where they are mixed with water.
  */
 async function colourInland(): Promise<Buffer> {
   // Not a mistake: sharp's "dilate" grows the dark parts, so the land shrinks by a pixel.
   const awayFromSea = await raw(shores, SIZE, 3).extractChannel(0).dilate(1).raw().toBuffer();
+  const water = await findWaterOnLand(awayFromSea);
 
   // Forests are almost black in Blue Marble, and deserts almost white. This brings them closer.
   const evenOut = Float32Array.from({ length: 256 }, (_, v) => 255 * (v / 255) ** 0.7 * 0.68 + 8);
@@ -116,9 +114,29 @@ async function colourInland(): Promise<Buffer> {
     coloured[pixel * 4] = limit(saturate(red) * (1 - 0.07 * snow), 0, 255);
     coloured[pixel * 4 + 1] = limit(saturate(green), 0, 255);
     coloured[pixel * 4 + 2] = limit(saturate(blue) * (1 + 0.05 * snow), 0, 255);
-    coloured[pixel * 4 + 3] = at(awayFromSea, pixel) === 255 ? 255 : 0;
+    coloured[pixel * 4 + 3] = at(awayFromSea, pixel) === 255 ? 255 - at(water, pixel) : 0;
   }
   return coloured;
+}
+
+/**
+ * Marks where Blue Marble has the colours of the sea on what is land, from 0 to 255. Its shores are
+ * less exact in the far north. It is also from 2004, and the Aral Sea has shrunk a lot since then.
+ */
+async function findWaterOnLand(land: Buffer): Promise<Uint8Array> {
+  const water = Buffer.allocUnsafe(SIZE * SIZE);
+  for (let pixel = 0; pixel < SIZE * SIZE; pixel += 1) {
+    const red = at(marble, pixel * 3);
+    const green = at(marble, pixel * 3 + 1);
+    const blue = at(marble, pixel * 3 + 2);
+    // Ice is blue too, but much brighter. And no forest is as green as a shallow sea.
+    const isSea = (blue > red + 40 && red < 90) || green > red + 42;
+    water[pixel] = isSea && at(land, pixel) === 255 ? 255 : 0;
+  }
+
+  // The colours next to it are mixed with water, so it fades out over a few pixels.
+  const around = await raw(water, SIZE, 1).blur(3).extractChannel(0).raw().toBuffer();
+  return water.map((here, pixel) => Math.max(here, limit(at(around, pixel) * 6, 0, 255)));
 }
 
 /**
@@ -127,7 +145,12 @@ async function colourInland(): Promise<Buffer> {
  */
 async function spreadOverSea(coloured: Buffer): Promise<Buffer> {
   let size = 8;
-  let spread = Buffer.from(Array.from({ length: size * size }, () => LONELY_ISLAND).flat());
+  const isPolar = (row: number) => row === 0 || row === size - 1;
+  let spread = Buffer.from(
+    Array.from({ length: size * size }, (_, block) =>
+      isPolar(Math.floor(block / size)) ? ICY_ISLAND : LONELY_ISLAND,
+    ).flat(),
+  );
 
   while (size < SIZE / 8) {
     const blurred = await raw(spread, size, 3)
