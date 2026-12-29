@@ -1,6 +1,6 @@
 import type { LatLon } from '@wikiplace/core';
 import type { Map as MapLibre } from 'maplibre-gl';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { formatPlace } from '../format.ts';
 import { CrosshairShape } from './shapes.tsx';
 
@@ -37,10 +37,18 @@ const DIRECTIONS: Partial<Record<string, Point>> = {
 export function Crosshair({ map, pin, onPin }: Props) {
   const [at, setAt] = useState<Point | null>(null);
   const [message, setMessage] = useState('');
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  const moveTo = (point: Point) => {
+    setAt(point);
+    // Screen readers hear where the crosshair is, once it has stopped for a moment.
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setMessage(formatPlace(placeUnder(map, point))), 500);
+  };
 
   const show = useEffectEvent(() => {
     // Clicking the map also gives it focus, but a mouse doesn't need a crosshair.
-    if (map.getCanvas().matches(':focus-visible')) setAt(startingPoint(map, pin));
+    if (map.getCanvas().matches(':focus-visible')) moveTo(startingPoint(map, pin));
   });
 
   const press = useEffectEvent((event: KeyboardEvent) => {
@@ -50,7 +58,7 @@ export function Crosshair({ map, pin, onPin }: Props) {
 
     if (direction) {
       const step = event.shiftKey ? SMALL_STEP : STEP;
-      setAt(keepInView(map, { x: from.x + direction.x * step, y: from.y + direction.y * step }));
+      moveTo(keepInView(map, { x: from.x + direction.x * step, y: from.y + direction.y * step }));
     } else if (event.key === '+' || event.key === '=') {
       map.zoomTo(map.getZoom() + 1, { around: map.unproject([from.x, from.y]) });
     } else if (event.key === '-') {
@@ -59,6 +67,7 @@ export function Crosshair({ map, pin, onPin }: Props) {
       const place = placeUnder(map, from);
       setAt(from);
       onPin(place);
+      clearTimeout(timer.current);
       setMessage(`Pin placed: ${formatPlace(place)}`);
     } else {
       return;
@@ -68,7 +77,10 @@ export function Crosshair({ map, pin, onPin }: Props) {
 
   useEffect(() => {
     const canvas = map.getCanvas();
-    const hide = () => setAt(null);
+    const hide = () => {
+      setAt(null);
+      clearTimeout(timer.current);
+    };
 
     canvas.addEventListener('focus', show);
     canvas.addEventListener('blur', hide);
@@ -77,15 +89,9 @@ export function Crosshair({ map, pin, onPin }: Props) {
       canvas.removeEventListener('focus', show);
       canvas.removeEventListener('blur', hide);
       canvas.removeEventListener('keydown', press);
+      clearTimeout(timer.current);
     };
   }, [map]);
-
-  // Screen readers hear where the crosshair is, once it has stopped for a moment.
-  useEffect(() => {
-    if (!at) return;
-    const timer = setTimeout(() => setMessage(formatPlace(placeUnder(map, at))), 500);
-    return () => clearTimeout(timer);
-  }, [map, at]);
 
   return (
     <>

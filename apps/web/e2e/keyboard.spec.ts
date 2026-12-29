@@ -81,3 +81,13 @@ test('the crosshair starts at the pin, even across the date line', async ({ page
   await page.keyboard.press('Enter');
   expect(await readPin(page)).toEqual(pin);
 });
+
+test('screen readers hear that the pin was placed', async ({ page }) => {
+  await page.goto('/');
+  await mapOf(page).focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+
+  await page.waitForTimeout(700);
+  await expect(page.getByRole('status')).toContainText('Pin placed');
+});
