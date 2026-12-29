@@ -4,7 +4,7 @@ A daily map game. You see the Wikipedia categories a place is filed under, and y
 
 For example, "Citadels", "Archaeoastronomy" and "1911 archaeological discoveries" all lead to Machu Picchu.
 
-![The result of a round on a laptop. On a satellite map, a plane flies from the player's pin to the real place. Next to it: 731 km, 597 points, Terracotta Army.](docs/images/laptop-result.webp)
+![The result of a round on a laptop. On a dark map without names, a plane flies from the player's pin to the real place. Next to it: 405 km, 827 points, Pompeii.](docs/images/laptop-result.webp)
 
 <p>
   <img src="docs/images/phone-round.webp" width="250" alt="A round on a phone: a world map without names, four clues, and buttons to show another clue or confirm the pin." />
