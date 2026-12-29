@@ -65,8 +65,11 @@
   border-top-color: var(--line);
 }
 
-.maplibregl-ctrl-group button .maplibregl-ctrl-icon {
-  filter: invert(1);
+/* White instead of black. When someone's own colours replace ours, MapLibre has icons to match. */
+@media (forced-colors: none) {
+  .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+    filter: invert(1);
+  }
 }
 
 /* ---------- The player's pin ---------- */
