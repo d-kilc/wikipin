@@ -112,7 +112,7 @@ A satellite picture at the brightness of a dark cabin, with white words and a si
 
 ## Layout
 
-On a phone the map is on top and the panel below it. On a wide screen the panel is on the right (20rem to 26.25rem wide). It starts below the title and fades out there, so scrolled text never runs through the title. The margins are 1.125rem on a phone and 1.5rem beside the map.
+On a phone the map is on top and the panel below it. On a wide screen the panel is on the right (20rem to 26.25rem wide). It starts below the title and fades out there, so scrolled text never runs through the title. The margins are 1.125rem on a phone and 1.5rem on a wide screen.
 
 A phone held sideways has the map and the panel side by side too, with smaller text and tighter buttons. Three clues and both buttons then fit on a screen 320 pixels high.
 
