@@ -11,7 +11,7 @@ related_targets: []
 - **Mode:** Operate
 - **Audience:** daily players on a phone, for 3 to 5 minutes. Portfolio visitors come second.
 - **Job:** read the clues, pin a place, see how far off it was
-- **Constraints:** no names on the map, map credits always visible, first screen under 100 KB of JavaScript, playable by keyboard
+- **Constraints:** one dark look (also on devices in light mode), no names on the map, map credits always visible, first screen under 100 KB of JavaScript, playable by keyboard
 
 ## Direction contract
 
@@ -25,7 +25,3 @@ related_targets: []
 ## Signature moment
 
 On Confirm the camera pulls back to show both places, the route draws itself, and the plane flies along it and stops just short of the real place. With reduced motion everything is simply there.
-
-## Open
-
-- A light version for people who use their device in light mode. The brief asks for one, and the owner picked a dark look.

@@ -138,12 +138,11 @@ test('the map shows the world in the right place', async ({ page }) => {
   expect(Math.abs(lon - 12)).toBeLessThan(1);
 });
 
-test('the map credits everyone whose data it shows', async ({ page }) => {
+test('the map credits NASA for its picture', async ({ page }) => {
   await page.goto('/');
 
-  for (const name of ['NASA Earth Observatory', 'OpenFreeMap', 'OpenMapTiles', 'OpenStreetMap']) {
-    await expect(page.getByRole('link', { name })).toBeInViewport({ ratio: 1 });
-  }
+  const credit = page.getByRole('link', { name: 'NASA Earth Observatory' });
+  await expect(credit).toBeInViewport({ ratio: 1 });
 });
 
 test('nothing moves for people who prefer less motion', async ({ page }) => {

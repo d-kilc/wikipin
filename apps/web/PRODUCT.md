@@ -58,4 +58,4 @@ The clues are real category names: vague, odd and true, such as "Penguin colonie
 
 ## Accessibility & Inclusion
 
-WCAG 2.2 AA. The whole game works with a keyboard and with a screen reader, colour is never the only signal, and reduced motion is respected. There is one look so far, a dark one. The brief also asks for a light one.
+WCAG 2.2 AA. The whole game works with a keyboard and with a screen reader, colour is never the only signal, and reduced motion is respected. There is one look, a dark one, also on devices in light mode.

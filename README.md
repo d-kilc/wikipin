@@ -48,7 +48,7 @@ GitHub Actions runs `pnpm check` and the browser tests on every pull request.
 | -------------------------------------------- | --------------------------------------------------- |
 | [`apps/web`](apps/web)                       | The game, built with Vite, React and MapLibre       |
 | [`packages/core`](packages/core)             | The game's rules, with no browser code              |
-| [`tools/world-picture`](tools/world-picture) | Makes the satellite picture under the map           |
+| [`tools/world-picture`](tools/world-picture) | Makes the map: the satellite picture and its lines  |
 | [`docs`](docs)                               | The full brief, current status, ideas and decisions |
 
 ## Licence and credits
@@ -57,4 +57,4 @@ The code is available under the [MIT licence](LICENSE).
 
 The clues are category names from Wikipedia, whose text is available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), so the puzzle files use that licence too. This project isn't affiliated with or endorsed by the Wikimedia Foundation.
 
-The satellite picture is made from Blue Marble by NASA Earth Observatory and from [Natural Earth](https://www.naturalearthdata.com/). The shores, rivers and borders come from [OpenFreeMap](https://openfreemap.org/) © [OpenMapTiles](https://www.openmaptiles.org/), with data from [OpenStreetMap](https://www.openstreetmap.org/copyright). The typeface is [B612](https://github.com/polarsys/b612), under the [SIL Open Font License](apps/web/src/fonts/OFL.txt).
+The map is made from Blue Marble by NASA Earth Observatory and from [Natural Earth](https://www.naturalearthdata.com/). The typeface is [B612](https://github.com/polarsys/b612), under the [SIL Open Font License](apps/web/src/fonts/OFL.txt).
