@@ -1,0 +1,157 @@
+---
+
+name: Wikiplace
+description: The map on the back of an airline seat, and your guess is a flight.
+colors:
+cabin: "#071b33"
+white: "#ffffff"
+sky: "#9fc3e6"
+line: "#2b5178"
+yellow: "#ffd23f"
+yellow-hover: "#ffdd6b"
+yellow-pressed: "#f0bf1f"
+waiting: "#12304f"
+typography:
+number:
+fontFamily: "B612, system-ui, sans-serif"
+fontSize: "2.625rem"
+fontWeight: 700
+lineHeight: 1
+title:
+fontFamily: "B612, system-ui, sans-serif"
+fontSize: "1.5625rem"
+fontWeight: 700
+lineHeight: 1.15
+clue:
+fontFamily: "B612, system-ui, sans-serif"
+fontSize: "1.25rem"
+fontWeight: 400
+lineHeight: 1.25
+body:
+fontFamily: "B612, system-ui, sans-serif"
+fontSize: "1rem"
+fontWeight: 400
+lineHeight: 1.4
+small:
+fontFamily: "B612, system-ui, sans-serif"
+fontSize: "0.9375rem"
+fontWeight: 400
+lineHeight: 1.3
+rounded:
+control: "8px"
+spacing:
+edge: "1.125rem"
+components:
+main-button:
+backgroundColor: "{colors.yellow}"
+textColor: "{colors.cabin}"
+rounded: "{rounded.control}"
+height: "3.5rem"
+main-button-hover:
+backgroundColor: "{colors.yellow-hover}"
+main-button-pressed:
+backgroundColor: "{colors.yellow-pressed}"
+main-button-waiting:
+backgroundColor: "{colors.waiting}"
+textColor: "{colors.sky}"
+quiet-button:
+textColor: "{colors.white}"
+rounded: "{rounded.control}"
+padding: "0.6875rem 0.875rem"
+height: "3rem"
+---
+
+# Design System: Wikiplace
+
+This describes what is built. [PRODUCT.md](PRODUCT.md) says who it is for, and the values live in [src/style.css](src/style.css) and [src/map/map.css](src/map/map.css).
+
+## Overview
+
+**Creative North Star: "The seat-back map"**
+
+It is the screen on the back of an airline seat, late in a long flight: one big, dim map with hardly anything on it. The player's guess is a flight, and the plane is far too big for the map. The owner chose this from three sketches.
+
+It must not feel like a school quiz, a library, an app template, or a screen crowded with panels and numbers.
+
+**Key Characteristics:**
+
+- One map and one panel, in one navy. The map runs into the words.
+- One accent, yellow, which belongs to the player.
+- One moment of motion: the flight from the pin to the real place.
+
+## Colors
+
+A satellite picture at the brightness of a dark cabin, with white words and a single yellow.
+
+### Primary
+
+- **Yellow** (#ffd23f): the player's pin, route and next step. It also marks keyboard focus, selected text and a clue that was just bought.
+
+### Neutral
+
+- **Cabin** (#071b33): the page, the panel and the deepest sea.
+- **White** (#ffffff): words, the plane and the real place.
+- **Sky** (#9fc3e6): the small words next to something bigger, and the edge of a quiet button under the mouse.
+- **Line** (#2b5178): the edges of quiet buttons and the lines between rows.
+
+### Named Rules
+
+**The Yellow Rule.** Yellow means "yours". The answer is never yellow.
+
+**The No Names Rule.** The map shows shores, rivers and borders, and never a name. A name would give the answer away.
+
+## Typography
+
+**Font:** B612, which was drawn for the screens in Airbus cockpits. The site serves it itself, in regular and bold.
+
+### Hierarchy
+
+- **Number** (bold, 2.625rem on a phone and 3.5rem on a wide screen; the total is a little bigger): distance and points. Digits all have the same width.
+- **Title** (bold, 1.5625rem): the name of the place, once it is known.
+- **Clue** (regular, 1.25rem on a phone and 1.5625rem on a wide screen): the clues are the biggest words in a round.
+- **Body** (regular, 1rem) and **Small** (regular, 0.9375rem, in sky blue).
+
+## Layout
+
+On a phone the map is on top and the panel below it. On a wide screen, or a phone held sideways, the panel moves to the right (20rem to 26.25rem wide). The margins are 1.125rem on a phone and 1.5rem beside the map.
+
+**The Same Place Rule.** The main button is at the bottom of the panel on every screen, within reach of a thumb. It stays in sight while the rest scrolls.
+
+## Elevation & Depth
+
+There are no shadows. Depth comes from the mountains in the picture. Two soft shades keep words readable on the map: one behind the name of the game, and one where the map fades into the panel.
+
+## Shapes
+
+Buttons, zoom controls and hints have gently rounded corners (8px). Edges are thin (1.5px). There are no cards, boxes or badges.
+
+## Components
+
+### Buttons
+
+- **Main button:** yellow with cabin-blue words, across the full width. There is one on each screen. Until there is a pin it is dark blue, and says what to do next: "Place your pin on the map".
+- **Quiet button:** only an outline, for what the player may do but doesn't have to. If something has a price, a second line gives it before the press.
+- **Focus:** a yellow ring (3px) with a gap (3px).
+
+### The flight
+
+- **Pin:** yellow, 30 by 40 pixels, with a bigger invisible area so that a finger can grab it.
+- **Route:** the shortest way over the globe, in yellow on a dark edge, so it shows on ice and desert alike.
+- **Plane:** white, 56 pixels on a phone and up to 89 on a big screen, but never longer than a third of its route.
+- **Real place:** a white ring. The plane stops just short of it.
+
+The camera first moves to show both places (0.9 seconds). Then the line draws itself while the plane flies along it (1.5 seconds), and the real place appears. With reduced motion, everything is simply there.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** put the distance first in a result: "713 km", then "443 miles away".
+- **Do** check every new colour on both ice and deep sea.
+- **Do** leave the map empty. If something can go in the panel, it belongs there.
+
+### Don't:
+
+- **Don't** add a second accent colour, or use yellow for decoration.
+- **Don't** add cards, progress bars, badges or shadows.
+- **Don't** add motion that competes with the flight.

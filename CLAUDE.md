@@ -58,5 +58,5 @@ It is a portfolio project, so the code, the repo history and the finished site a
 
 - `plan-eng-review` before Milestone 1, `code-review` before each merge, `qa` at the end of each milestone, and `security-review` before the first deployment and before launch.
 - `plan-eng-review` and `qa` come from [gstack](https://github.com/garrytan/gstack), which the owner installed for all projects.
-- `impeccable` for all interface design. Read `apps/web/PRODUCT.md` first. The skill isn't in the repo. Install it with `npx impeccable@4.13.21 install --providers=claude --scope=project --no-hooks`.
+- `impeccable` for all interface design. Read `apps/web/PRODUCT.md` and `apps/web/DESIGN.md` first. The skill isn't in the repo. Install it with `npx impeccable@4.13.21 install --providers=claude --scope=project --no-hooks`.
 - Don't start subagents unless the owner asks.
