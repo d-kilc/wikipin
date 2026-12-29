@@ -15,6 +15,7 @@
 - Every saved guess has its place's Wikidata ID. If a puzzle changes, an old save no longer fits, and the game starts fresh instead of scoring a guess against the wrong place.
 - A save is checked like any outside data. A damaged one also starts a fresh game.
 - Browsers can block storage. Then the game still works, but a refresh starts it over.
+- A second entry, `wikiplace:has-played`, only says that someone has confirmed a pin in this browser. Without it, the first round has a tutorial. It isn't written any earlier, so someone who left before their first guess still gets the tutorial next time.
 
 **What else we considered**
 

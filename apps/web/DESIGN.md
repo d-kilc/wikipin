@@ -85,7 +85,7 @@ Flat blues at the brightness of a dark cabin, with white words, a single yellow,
 
 ### Primary
 
-- **Yellow** (#ffd23f): the player's pin, route and next step. It also marks keyboard focus, selected text and a clue that was just bought.
+- **Yellow** (#ffd23f): the player's pin, route and next step, which includes the titles of the tutorial. It also marks keyboard focus, selected text and a clue that was just bought.
 
 ### Secondary
 
@@ -143,6 +143,16 @@ Buttons, zoom controls and the note about keys on the map have gently rounded co
 - **Quiet button:** only an outline, for what the player may do but doesn't have to. "Another Hint" is bold, with its price in red on a second line.
 - **Focus:** a yellow ring (3px) with a gap (3px).
 - **Double clicks:** the second press does nothing. The next screen has its main button in the same place, so it would skip a result.
+
+### The tutorial
+
+New players are shown around in their first real round, in three steps: "Read the clues", "Pin the place" and "Confirm your pin". Each is a yellow title, "1 of 3" in sky blue, and one or two sentences in the small size.
+
+- **It belongs to the panel** and uses the real buttons. A pop-up would cover what it explains.
+- **The light leads.** While the player reads the clues, the map is dark and the hint button is faded. "Next" lights them both.
+- **It stands by what it explains:** the first step under the clues, the other two above the buttons. On a phone that is the same place, so nothing there moves from step to step.
+- **Nobody has to wait for it.** A pin on the map leads straight to the last step.
+- **On a low screen,** such as a phone held sideways, the last two steps are only a title.
 
 ### Rows that open
 
