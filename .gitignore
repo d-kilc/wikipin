@@ -22,6 +22,9 @@ test-results/
 .claude/skills/impeccable/
 .claude/agents/impeccable-*.md
 
+# Sources of the world picture, downloaded by tools/world-picture
+/tools/world-picture/downloads/
+
 # impeccable-ignore-start
 # Ephemeral output, runtime state, and per-dev overrides.
 # The **/ prefix covers .impeccable at the repo root or in a nested workspace.
