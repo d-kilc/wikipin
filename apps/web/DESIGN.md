@@ -3,6 +3,7 @@ name: Wikiplace
 description: The map on the back of an airline seat, and your guess is a flight.
 colors:
   cabin: "#071b33"
+  night: "#04101f"
   white: "#ffffff"
   sky: "#9fc3e6"
   line: "#2b5178"
@@ -75,7 +76,7 @@ It must not feel like a school quiz, a library, an app template, or a screen cro
 
 **Key Characteristics:**
 
-- One map and one panel, in one navy. The sea runs into the words.
+- One map and one panel. The map fades into the panel, at the bottom on a phone and at the side on a wide screen.
 - One accent, yellow, which belongs to the player. The only other colour is the red of a hint's price.
 - One moment of motion: the flight from the pin to the real place.
 
@@ -93,7 +94,8 @@ Flat blues at the brightness of a dark cabin, with white words, a single yellow,
 
 ### Neutral
 
-- **Cabin** (#071b33): the page, the panel, the sea and the rivers.
+- **Cabin** (#071b33): the page, the sea and the rivers, and on a phone the panel.
+- **Night** (#04101f): the panel on a wide screen. There the sea often reaches the panel, and in the same colour nobody could see where the map ends.
 - **White** (#ffffff): words, the plane and the real place.
 - **Sky** (#9fc3e6): the small words next to something bigger, and the edge of a quiet button under the mouse.
 - **Line** (#2b5178): the land, the edges of quiet buttons and the lines between rows.
@@ -129,7 +131,7 @@ A phone held sideways has the map and the panel side by side too, with smaller t
 
 ## Elevation & Depth
 
-There are no shadows, and the map is flat. The names on it have a thin dark edge, so they stay readable where they cross a border or a coast. Two soft shades keep words readable on it: one behind the name of the game, and one where the map fades into the panel.
+There are no shadows, and the map is flat. The names on it have a thin dark edge, so they stay readable where they cross a border or a coast. Two soft shades keep words readable on it: one behind the name of the game, and one at the bottom, behind the credits. On a wide screen a third one, 5rem wide, leads into the panel. The pin stays bright on all of them.
 
 ## Shapes
 

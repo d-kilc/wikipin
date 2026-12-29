@@ -15,7 +15,8 @@
 }
 
 :root {
-  --cabin: #071b33; /* Also the sea, so the map runs into the panel. */
+  --cabin: #071b33; /* Also the sea, so on a phone the map runs into the panel. */
+  --panel: var(--cabin);
   --white: #ffffff;
   --sky: #9fc3e6;
   --line: #2b5178; /* Also the land. */
@@ -105,8 +106,16 @@ header {
   justify-content: space-between;
   gap: 0 1rem;
   padding: max(0.875rem, env(safe-area-inset-top)) var(--right) 2rem var(--left);
-  background: linear-gradient(rgb(7 27 51 / 0.9), rgb(7 27 51 / 0.65) 45%, transparent);
   pointer-events: none;
+}
+
+/* Keeps the words readable on the map. */
+header::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(rgb(7 27 51 / 0.9), rgb(7 27 51 / 0.65) 45%, transparent);
 }
 
 header > * {
@@ -201,7 +210,7 @@ header .name {
   .actions {
     position: sticky;
     bottom: 0;
-    background: var(--cabin);
+    background: var(--panel);
   }
 
   .actions::before {
@@ -209,7 +218,7 @@ header .name {
     position: absolute;
     inset: auto 0 100%;
     height: 1.125rem;
-    background: linear-gradient(transparent, var(--cabin));
+    background: linear-gradient(transparent, var(--panel));
     pointer-events: none;
   }
 }
@@ -492,6 +501,7 @@ summary:hover::before {
   position: relative;
   container-type: inline-size;
   overflow: hidden;
+  background: var(--cabin);
 }
 
 /* Two classes, because MapLibre's own styles load later and would win against one. */
@@ -586,6 +596,7 @@ summary:hover::before {
 /* ---------- How to play ---------- */
 
 .how-to-play {
+  --panel: var(--cabin);
   width: min(26rem, 100% - 2 * var(--edge));
   max-height: calc(100dvh - 2 * var(--edge));
   padding: 0;
@@ -639,17 +650,30 @@ summary:hover::before {
 @media (min-width: 900px), (orientation: landscape) and (min-width: 560px) {
   :root {
     --edge: 1.5rem;
+    --panel: #04101f; /* Darker than the sea, or nobody could see where the map ends. */
+    --fade: 5rem; /* From the map to the panel. */
   }
 
   .game {
     grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--panel-width);
     height: 100dvh;
+    background: var(--panel);
   }
 
-  /* The shade behind the name of the game is only for the map. */
-  header:has(+ .game) {
-    background-repeat: no-repeat;
-    background-size: calc(100% - var(--panel-width)) 100%;
+  /* The shade behind the name of the game is only for the map, and ends as softly as the map does. */
+  header:has(+ .game)::before {
+    right: var(--panel-width);
+    mask-image: linear-gradient(to left, transparent, #000 var(--fade));
+  }
+
+  .map::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 0 auto;
+    width: var(--fade);
+    background: linear-gradient(to right, transparent, var(--panel));
+    pointer-events: none;
   }
 
   /* It starts below the title and fades out there, so scrolled text doesn't run through the title. */
