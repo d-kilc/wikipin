@@ -5,6 +5,7 @@
   "scripts": {
     "build": "vite build",
     "dev": "vite",
+    "phone": "vite build && vite preview --host",
     "preview": "vite preview",
     "test:e2e": "playwright test"
   },
