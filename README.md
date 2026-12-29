@@ -9,7 +9,7 @@ For example, "Citadels", "Archaeoastronomy" and "1911 archaeological discoveries
 <p>
   <img src="docs/images/phone-round.webp" width="250" alt="A round on a phone: a world map without names, four clues with dots between them, a button for another hint that costs 150 points, and a button to confirm the pin." />
   <img src="docs/images/phone-result.webp" width="250" alt="The result on a phone: 689 km away, 610 points, with the flight from the pin to the Terracotta Army." />
-  <img src="docs/images/phone-total.webp" width="250" alt="The end of a game on a phone: Thanks for Playing, 3,325 of 5,000 points, and the five places. Pompeii is open and links to its Wikipedia article. Below them is a button to share the results." />
+  <img src="docs/images/phone-total.webp" width="250" alt="The end of the game of December 29 on a phone: Thanks for Playing, 3,344 of 5,000 points, and the five places. Pompeii is open and links to its Wikipedia article. Below them it says that the next game comes in 8 hours 42 minutes, above a button to share the results." />
 </p>
 
 New players are shown around in their first round:
