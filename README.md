@@ -7,9 +7,9 @@ For example, "Citadels", "Archaeoastronomy" and "1911 archaeological discoveries
 ![The result of a round on a laptop. On a dark map without names, a plane flies from the player's pin to the real place. Next to it: 405 km, 827 points, Pompeii.](docs/images/laptop-result.webp)
 
 <p>
-  <img src="docs/images/phone-round.webp" width="250" alt="A round on a phone: a world map without names, four clues, and buttons to show another clue or confirm the pin." />
-  <img src="docs/images/phone-result.webp" width="250" alt="The result on a phone: 713 km away, 603 points, with the flight from the pin to the Terracotta Army." />
-  <img src="docs/images/phone-total.webp" width="250" alt="The end of a game on a phone: 3,326 of 5,000 points, and the five places with their distances." />
+  <img src="docs/images/phone-round.webp" width="250" alt="A round on a phone: a world map without names, four clues with dots between them, a button for another hint that costs 150 points, and a button to confirm the pin." />
+  <img src="docs/images/phone-result.webp" width="250" alt="The result on a phone: 689 km away, 610 points, with the flight from the pin to the Terracotta Army." />
+  <img src="docs/images/phone-total.webp" width="250" alt="The end of a game on a phone: Thanks for Playing, 3,325 of 5,000 points, and the five places. Pompeii is open and links to its Wikipedia article. Below them is a button to share the results." />
 </p>
 
 **Status:** a prototype you can play on your own computer, with two practice puzzles. There are no daily puzzles and no website yet. [docs/STATUS.md](docs/STATUS.md) has the details.
