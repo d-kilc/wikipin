@@ -24,6 +24,8 @@ export const isInSight = (element: Element) =>
 
 /** Clicks or taps the map. `across` and `down` go from 0 to 1. */
 export async function pressMap(page: Page, across: number, down: number, times: 1 | 2 = 1) {
+  // Large text can push it out of sight.
+  await mapOf(page).scrollIntoViewIfNeeded();
   const box = await mapOf(page).boundingBox();
   if (!box) throw new Error('The map is not on the page');
   const [x, y] = [box.x + box.width * across, box.y + box.height * down];
