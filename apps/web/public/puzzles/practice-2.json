@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 1,
+  "number": 2,
+  "rounds": [
+    {
+      "id": "Q676203",
+      "title": "Machu Picchu",
+      "description": "15th-century Inca citadel in the Peruvian Andes and UNESCO World Heritage Site",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Machu_Picchu",
+      "lat": -13.16333,
+      "lon": -72.54556,
+      "startingClues": ["Citadels", "Archaeoastronomy", "1911 archaeological discoveries"],
+      "extraClues": ["Populated places established in the 1450s", "Inca", "Ruins in Peru"]
+    },
+    {
+      "id": "Q486",
+      "title": "Chernobyl disaster",
+      "description": "1986 nuclear accident in the Soviet Union",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Chernobyl_disaster",
+      "lat": 51.38972,
+      "lon": 30.09917,
+      "startingClues": [
+        "Civilian nuclear power accidents",
+        "INES Level 7 accidents",
+        "Radiation accidents and incidents"
+      ],
+      "extraClues": ["April 1986 in Europe", "Soviet cover-ups", "1986 in Ukraine"]
+    },
+    {
+      "id": "Q9427",
+      "title": "Timbuktu",
+      "description": "city in Mali",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Timbuktu",
+      "lat": 16.77583,
+      "lon": -3.00944,
+      "startingClues": [
+        "Ancient cities",
+        "World Heritage Sites in Danger",
+        "History of the Sahara"
+      ],
+      "extraClues": [
+        "Communities on the Niger River",
+        "Songhai Empire",
+        "World Heritage Sites in Mali"
+      ]
+    },
+    {
+      "id": "Q14665",
+      "title": "Emu War",
+      "description": "1932 nuisance wildlife management campaign in Australia",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Emu_War",
+      "lat": -31.02711,
+      "lon": 118.48622,
+      "startingClues": [
+        "Pest control campaigns",
+        "1932 in military history",
+        "November 1932 in Oceania"
+      ],
+      "extraClues": [
+        "Australian humour",
+        "Non-combat military operations involving Australia",
+        "Agriculture in Western Australia"
+      ]
+    },
+    {
+      "id": "Q125953",
+      "title": "Tunguska event",
+      "description": "powerful explosion that occurred near the Podkamennaya Tunguska River",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Tunguska_event",
+      "lat": 60.90305556,
+      "lon": 101.90972222,
+      "startingClues": [
+        "Unsolved problems in physics",
+        "1908 explosions",
+        "20th-century astronomical events"
+      ],
+      "extraClues": ["Meteorite falls", "June 1908 in Asia", "Natural disasters in Siberia"]
+    }
+  ]
+}

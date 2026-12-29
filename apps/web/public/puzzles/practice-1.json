@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "number": 1,
+  "rounds": [
+    {
+      "id": "Q43332",
+      "title": "Pompeii",
+      "description": "ancient Roman city near modern Naples, Italy",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Pompeii",
+      "lat": 40.75,
+      "lon": 14.48611,
+      "startingClues": [
+        "Natural disaster ghost towns",
+        "1748 archaeological discoveries",
+        "Populated places established in the 7th century BC"
+      ],
+      "extraClues": ["79 disestablishments", "Latin cities", "Ruins in Italy"]
+    },
+    {
+      "id": "Q47672",
+      "title": "Terracotta Army",
+      "description": "collection of ancient Chinese military statues",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Terracotta_Army",
+      "lat": 34.385,
+      "lon": 109.273056,
+      "startingClues": [
+        "Infantry units and formations",
+        "Funerary art",
+        "1974 archaeological discoveries"
+      ],
+      "extraClues": ["Sculptures of horses", "Qin dynasty", "Museums in Xi'an"]
+    },
+    {
+      "id": "Q192493",
+      "title": "Robben Island",
+      "description": "island in Table Bay, South Africa",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Robben_Island",
+      "lat": -33.805,
+      "lon": 18.37,
+      "startingClues": ["Penguin colonies", "Nature reserves", "Prison islands"],
+      "extraClues": ["South African heritage sites", "Nelson Mandela", "Suburbs of Cape Town"]
+    },
+    {
+      "id": "Q164815",
+      "title": "Woodstock",
+      "description": "1969 music festival in New York, United States",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Woodstock",
+      "lat": 41.70138889,
+      "lon": -74.88027778,
+      "startingClues": ["Commemorative stamps", "Media franchises", "Free festivals"],
+      "extraClues": ["Hippie movement", "Catskills", "1969 in New York (state)"]
+    },
+    {
+      "id": "Q161227",
+      "title": "Yalta Conference",
+      "description": "1945 WWII Allied discussion of post-war reorganization",
+      "wikipediaUrl": "https://en.wikipedia.org/wiki/Yalta_Conference",
+      "lat": 44.46778,
+      "lon": 34.14333,
+      "startingClues": [
+        "1945 in international relations",
+        "Joseph Stalin",
+        "Presidency of Franklin D. Roosevelt"
+      ],
+      "extraClues": [
+        "Allied occupation of Europe",
+        "February 1945 in Europe",
+        "Crimea in World War II"
+      ]
+    }
+  ]
+}
