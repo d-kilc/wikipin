@@ -1,4 +1,4 @@
-import { expect, MAP_SERVER, test } from './fixtures.ts';
+import { expect, test } from './fixtures.ts';
 import { cluesOf, confirmPin, mainHeadingOf, mapOf, pinOf, pressMap } from './play.ts';
 
 const PUZZLE = '**/puzzles/practice-1.json';
@@ -61,7 +61,7 @@ test.describe('when something fails', () => {
   });
 
   test('the map can be used without its borders', async ({ page }) => {
-    await page.route(`${MAP_SERVER}/**`, (route) => route.abort());
+    await page.route('**/lines/**', (route) => route.abort());
     await page.goto('/');
     await pressMap(page, 0.6, 0.5);
 

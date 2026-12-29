@@ -37,7 +37,7 @@ It is a portfolio project, so the code, the repo history and the finished site a
 | ---------------------- | ---------------------------------------------------------------- |
 | `apps/web/`            | The game: Vite and React. Browser tests are in `e2e/`.           |
 | `packages/core/`       | The rules: scoring, distance, dates, round states, puzzle format |
-| `tools/world-picture/` | Makes the satellite picture under the map. Run it by hand.       |
+| `tools/world-picture/` | Makes the map: the picture and its lines. Run it by hand.        |
 | `tools/pipeline/`      | The puzzle pipeline and review page, from Milestone 3            |
 | `infra/`               | The AWS setup in CDK, from Milestone 2                           |
 | `docs/`                | Brief, status, ideas and decisions                               |

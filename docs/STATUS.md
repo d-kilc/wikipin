@@ -1,6 +1,6 @@
 # Status
 
-Last updated: 2026-12-28
+Last updated: 2026-12-29
 
 **Milestone 1, a playable prototype, is built.** It is done once the owner has finished a game on a laptop and on a phone. Milestone 2, the AWS setup, comes next.
 
@@ -12,6 +12,7 @@ Last updated: 2026-12-28
 - A refresh brings the player back to the exact same round.
 - It fits phones held upright or sideways, and text twice the usual size.
 - If the puzzle or the map doesn't load, the game says so and offers another try.
+- The map comes with the site, so the game contacts no other server. A game loads about 1.5 MB of map on a phone.
 - `pnpm check` runs linting, type checks, unit tests, the build with its size limit, and the secret scan.
 - `pnpm test:e2e` plays whole games in Chrome, Firefox and Safari's engine, at phone and desktop sizes.
 - GitHub Actions runs all of that on every pull request, and GitHub protects `main`. See [decision 5](decisions/005-go-public-early.md).
@@ -24,7 +25,6 @@ Last updated: 2026-12-28
 
 ## Open questions
 
-- Should the map's lines come from Natural Earth instead of OpenFreeMap? The owner can compare the two. With Natural Earth, a game loads 1.5 MB on a phone instead of 13 MB, and nothing comes from another company's server.
 - The brief asks for a light mode, and the chosen look is dark. Is one look enough?
 - Do "November 1932 in Oceania" (Emu War) and "History of the Sahara" (Timbuktu) give too much away as starting clues? The playtest should show it.
 - Is the AWS account new, and is it on the Free Tier? This has to be known before Milestone 2.
@@ -33,7 +33,6 @@ Last updated: 2026-12-28
 ## Known problems
 
 - Edge and real phones haven't been tested.
-- The map is heavy: about 13 MB for a game on a phone. [Decision 6](decisions/006-the-map.md) says why.
 - Getting from the map to "Confirm pin" takes about eight presses of the Tab key.
 - When the last clue is bought, its button disappears and the keyboard focus is lost. The next press of Tab still goes to "Confirm pin".
 - With the game open in two tabs, the tab that saved last wins.

@@ -1,7 +1,5 @@
 import type { ExpressionSpecification, StyleSpecification } from 'maplibre-gl';
 
-const field = (name: string): ExpressionSpecification => ['get', name];
-
 /** A line that gets a little wider as you zoom in. */
 const width = (far: number, near: number): ExpressionSpecification => [
   'interpolate',
@@ -13,18 +11,13 @@ const width = (far: number, near: number): ExpressionSpecification => [
   near,
 ];
 
-const national: ExpressionSpecification = ['==', field('admin_level'), 2];
-const onLand: ExpressionSpecification = ['!=', field('maritime'), 1];
-const isDisputed: ExpressionSpecification = ['==', field('disputed'), 1];
-
 const BORDER = '#f3efd9';
 const WATER = '#103a63';
 
 /**
  * The map on the back of an airline seat, without a single name.
  *
- * It is a picture of the world with sharp lines on top. The picture is our own: tools/world-picture
- * makes it. The lines come from OpenFreeMap, whose tiles hold far more than we draw.
+ * It is a picture of the world with sharp lines on top. tools/world-picture makes both.
  */
 export const mapStyle = (origin: string): StyleSpecification => ({
   version: 8,
@@ -37,7 +30,7 @@ export const mapStyle = (origin: string): StyleSpecification => ({
       attribution:
         '<a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/" target="_blank">NASA Earth Observatory</a>',
     },
-    lines: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
+    lines: { type: 'vector', tiles: [`${origin}/lines/{z}/{x}/{y}.pbf`], maxzoom: 4 },
   },
   layers: [
     { id: 'background', type: 'background', paint: { 'background-color': '#0a2443' } },
@@ -49,7 +42,6 @@ export const mapStyle = (origin: string): StyleSpecification => ({
       type: 'fill',
       source: 'lines',
       'source-layer': 'water',
-      filter: ['!=', field('brunnel'), 'tunnel'],
       paint: {
         'fill-color': WATER,
         'fill-opacity': ['interpolate', ['linear'], ['zoom'], 2.4, 0, 3.4, 0.86],
@@ -59,24 +51,21 @@ export const mapStyle = (origin: string): StyleSpecification => ({
       id: 'rivers',
       type: 'line',
       source: 'lines',
-      'source-layer': 'waterway',
-      filter: ['==', field('class'), 'river'],
+      'source-layer': 'rivers',
       paint: { 'line-color': '#2b5b86', 'line-width': width(0.4, 1.4) },
     },
     {
       id: 'borders',
       type: 'line',
       source: 'lines',
-      'source-layer': 'boundary',
-      filter: ['all', national, onLand, ['!', isDisputed]],
+      'source-layer': 'borders',
       paint: { 'line-color': BORDER, 'line-width': width(0.6, 1.5), 'line-opacity': 0.75 },
     },
     {
       id: 'disputed-borders',
       type: 'line',
       source: 'lines',
-      'source-layer': 'boundary',
-      filter: ['all', national, onLand, isDisputed],
+      'source-layer': 'disputed',
       paint: {
         'line-color': BORDER,
         'line-width': width(0.6, 1.5),
