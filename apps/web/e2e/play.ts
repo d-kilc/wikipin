@@ -16,6 +16,12 @@ export const mainHeadingOf = (page: Page) => page.getByRole('heading', { level: 
 export const articleLinkOf = (page: Page) =>
   page.getByRole('link', { name: 'Read more on Wikipedia' });
 
+/** Can the player see every line of this, or do the buttons or the edge of the page hide one? */
+export const isInSight = (element: Element) =>
+  Array.from(element.getClientRects()).every(({ left, top, bottom }) =>
+    [top + 1, bottom - 1].every((y) => element.contains(document.elementFromPoint(left + 1, y))),
+  );
+
 /** Clicks or taps the map. `across` and `down` go from 0 to 1. */
 export async function pressMap(page: Page, across: number, down: number, times: 1 | 2 = 1) {
   const box = await mapOf(page).boundingBox();
