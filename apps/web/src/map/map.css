@@ -105,6 +105,7 @@
 
 .crosshair {
   position: absolute;
+  z-index: 1; /* Above the pin, to see exactly where it would go next. */
   top: -24px;
   left: -24px;
   pointer-events: none;
