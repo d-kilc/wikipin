@@ -21,3 +21,22 @@ export function writeSave(puzzleName: string, game: StartedGame): void {
     // Nothing to do.
   }
 }
+
+const HAS_PLAYED = 'wikiplace:has-played';
+
+/** Whether someone has confirmed a pin in this browser before. Nothing about them is kept. */
+export function hasPlayed(): boolean {
+  try {
+    return localStorage.getItem(HAS_PLAYED) !== null;
+  } catch {
+    return false;
+  }
+}
+
+export function rememberPlayer(): void {
+  try {
+    localStorage.setItem(HAS_PLAYED, 'yes');
+  } catch {
+    // They get the tutorial again next time.
+  }
+}

@@ -15,6 +15,7 @@ import { choosePractice } from './practice.ts';
 import { Reveal } from './screens/Reveal.tsx';
 import { Round } from './screens/Round.tsx';
 import { Summary } from './screens/Summary.tsx';
+import { useFirstRound } from './useFirstRound.ts';
 import { useGame } from './useGame.ts';
 
 const practice = choosePractice(location.search);
@@ -66,6 +67,8 @@ function Game({ game, send }: GameProps) {
       : `Round ${currentRound(game).number} of ${RULES.roundsPerDay}`;
 
   const heading = useFreshStart(`${game.phase} ${title}`);
+  const isFirstRound = useFirstRound(game);
+  const map = useRef<HTMLDivElement>(null);
   const movePin = useCallback((at: LatLon) => send({ type: 'movePin', at }), [send]);
   const routes = useMemo(() => routesOf(game), [game]);
 
@@ -83,11 +86,19 @@ function Game({ game, send }: GameProps) {
     >
       <main className="game">
         <MapArea
+          ref={map}
           pin={isGuessing ? game.pin : null}
           onPin={isGuessing ? movePin : null}
           routes={routes}
         />
-        {game.phase === 'guessing' && <Round game={game} send={send} />}
+        {game.phase === 'guessing' && (
+          <Round
+            game={game}
+            send={send}
+            isFirstRound={isFirstRound}
+            goToMap={() => map.current?.querySelector('canvas')?.focus()}
+          />
+        )}
         {game.phase === 'revealed' && <Reveal game={game} send={send} heading={heading} />}
         {game.phase === 'finished' && (
           <Summary game={game} send={send} heading={heading} practice={practice} />

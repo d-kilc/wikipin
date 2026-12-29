@@ -21,8 +21,14 @@
   opacity: 0;
 }
 
+/* Dark until a new player has read the clues. The credits stay as bright as ever. */
+.game:has([data-step="1"]) .maplibregl-canvas-container {
+  opacity: 0.45;
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  .map-canvas {
+  .map-canvas,
+  .maplibregl-canvas-container {
     transition: opacity 0.3s;
   }
 }

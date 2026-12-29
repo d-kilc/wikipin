@@ -120,8 +120,9 @@ header .name {
 }
 
 .game {
+  --lowest-map: 13rem;
   display: grid;
-  grid-template-rows: minmax(13rem, 1fr) auto;
+  grid-template-rows: minmax(var(--lowest-map), 1fr) auto;
   min-height: 100dvh;
 }
 
@@ -484,6 +485,68 @@ summary:hover::before {
   from,
   to {
     visibility: hidden;
+  }
+}
+
+/* ---------- The tutorial ---------- */
+
+.tutorial {
+  display: grid;
+  gap: 0.125rem;
+}
+
+/* The first step stands with the clues, and the others with the buttons. */
+.tutorial:not([data-step="1"]) {
+  margin-top: auto;
+}
+
+.tutorial:not([data-step="1"]) + .actions {
+  margin-top: 0;
+}
+
+.tutorial h2 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.625rem;
+  color: var(--yellow);
+  font-size: 1.0625rem;
+}
+
+.tutorial h2 span {
+  flex: none;
+  color: var(--sky);
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.tutorial p {
+  font-size: 0.9375rem;
+}
+
+/* The first step is only about the clues, so the hint button waits. The map does too: see map.css. */
+[data-step="1"] + .actions .button:disabled {
+  border-color: var(--line);
+  opacity: 0.45;
+  cursor: default;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tutorial + .actions .button {
+    transition: opacity 0.3s;
+  }
+}
+
+/* On a small phone, the words need some of the map's room. */
+.game:has(.tutorial) {
+  --lowest-map: 10rem;
+}
+
+/* A low screen only has room for the words of the first step, and only without the hint button. */
+@media (max-height: 30rem) {
+  .tutorial:not([data-step="1"]) p,
+  [data-step="1"] + .actions .button:disabled {
+    display: none;
   }
 }
 

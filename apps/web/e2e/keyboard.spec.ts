@@ -102,3 +102,24 @@ test('screen readers hear that the pin was placed', async ({ page }) => {
   await page.waitForTimeout(700);
   await expect(page.getByRole('status')).toContainText('Pin placed');
 });
+
+test.describe('on the first visit', () => {
+  test.use({ isFirstVisit: true });
+
+  test('"Next" leads to the map', async ({ page }) => {
+    await page.goto('/');
+    await expect(mapOf(page)).toBeVisible();
+    await page.getByRole('button', { name: 'Next', exact: true }).focus();
+
+    // Held down a little too long. The map mustn't take that for a pin.
+    await page.keyboard.down('Enter');
+    await page.keyboard.down('Enter');
+    await page.keyboard.up('Enter');
+    await expect(mapOf(page)).toBeFocused();
+    await expect(page.locator('.crosshair')).toBeVisible();
+    await expect(pinOf(page)).toBeHidden();
+
+    await page.keyboard.press('Enter');
+    await expect(pinOf(page)).toBeVisible();
+  });
+});
