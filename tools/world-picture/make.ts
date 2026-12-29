@@ -29,7 +29,13 @@ const LAKE: Colour = [16, 58, 99];
 const LONELY_ISLAND: Colour = [88, 92, 58];
 
 /** How far land reaches under the sea in the deepest zoom. See `closeUp` below. */
-const HIDDEN_SHORE = 3;
+const HIDDEN_SHORE = 2;
+
+/** The shade of flat ground in the relief. Lighter slopes face the sun, darker ones face away. */
+const FLAT = 206;
+const sunlight = Float32Array.from({ length: 256 }, (_, shade) =>
+  limit((shade / FLAT) ** 1.25, 0.5, 1.4),
+);
 
 console.log('Reading the sources');
 const marble = await loadBent(await readSource('blue-marble.jpg'), 3);
@@ -45,8 +51,8 @@ const shores = await drawMask({ land, lakes });
 const hiddenShores = await drawMask({ land, lakes, widenLand: HIDDEN_SHORE });
 
 console.log('Colouring');
-const ground = await colourLand();
-const nearestGround = await spreadOverSea(ground);
+const inland = await colourInland();
+const nearestLand = await spreadOverSea(inland);
 const depth = await seaDepth();
 const seaColours = Array.from({ length: 256 }, (_, shallowness) => seaColour(shallowness));
 
@@ -60,19 +66,21 @@ const closeUp = Buffer.allocUnsafe(SIZE * SIZE * 3);
 
 for (let pixel = 0; pixel < SIZE * SIZE; pixel += 1) {
   const sea = seaColours[at(depth, pixel)] as number[];
-  const isInland = at(ground, pixel * 4 + 3) > 0;
+  const isInland = at(inland, pixel * 4 + 3) > 0;
+  const light = at(sunlight, at(relief, pixel));
 
   for (let channel = 0; channel < 3; channel += 1) {
     const i = pixel * 3 + channel;
     const water = at(sea, channel);
     const lake = at(LAKE, channel);
-    const own = at(ground, pixel * 4 + channel);
-    const borrowed = isInland ? own : sampleNearestGround(pixel, channel);
+    const ground = isInland
+      ? at(inland, pixel * 4 + channel)
+      : limit(at(nearestLand, i) * light, 0, 255);
 
-    const withLand = mix(water, own, at(shores, pixel * 3) / 255);
+    const withLand = mix(water, ground, at(shores, pixel * 3) / 255);
     world[i] = mix(withLand, lake, at(shores, pixel * 3 + 1) / 255);
 
-    const withHiddenShore = mix(water, borrowed, at(hiddenShores, pixel * 3) / 255);
+    const withHiddenShore = mix(water, ground, at(hiddenShores, pixel * 3) / 255);
     closeUp[i] = mix(withHiddenShore, lake, at(hiddenShores, pixel * 3 + 1) / 255);
   }
 }
@@ -84,19 +92,15 @@ for (let zoom = DEEPEST_ZOOM - 1; zoom >= 0; zoom -= 1) bytes += await cut(world
 console.log(`Done: ${(bytes / 1e6).toFixed(1)} MB`);
 
 /**
- * Blue Marble at cabin brightness, with Natural Earth's mountains. The fourth channel is 0 near
+ * Blue Marble at cabin brightness, with Natural Earth's mountains. The fourth channel is 0 at the
  * shores, where Blue Marble's colours are already mixed with water.
  */
-async function colourLand(): Promise<Buffer> {
-  const inland = await raw(shores, SIZE, 3).extractChannel(0).erode(2).raw().toBuffer();
+async function colourInland(): Promise<Buffer> {
+  // Not a mistake: sharp's "dilate" grows the dark parts, so the land shrinks by a pixel.
+  const awayFromSea = await raw(shores, SIZE, 3).extractChannel(0).dilate(1).raw().toBuffer();
 
   // Forests are almost black in Blue Marble, and deserts almost white. This brings them closer.
   const evenOut = Float32Array.from({ length: 256 }, (_, v) => 255 * (v / 255) ** 0.7 * 0.68 + 8);
-  /** The shade of flat ground. Lighter ones face the sun and darker ones face away from it. */
-  const flat = 206;
-  const sunlight = Float32Array.from({ length: 256 }, (_, v) =>
-    limit((v / flat) ** 1.25, 0.5, 1.4),
-  );
 
   const coloured = Buffer.allocUnsafe(SIZE * SIZE * 4);
   for (let pixel = 0; pixel < SIZE * SIZE; pixel += 1) {
@@ -112,13 +116,13 @@ async function colourLand(): Promise<Buffer> {
     coloured[pixel * 4] = limit(saturate(red) * (1 - 0.07 * snow), 0, 255);
     coloured[pixel * 4 + 1] = limit(saturate(green), 0, 255);
     coloured[pixel * 4 + 2] = limit(saturate(blue) * (1 + 0.05 * snow), 0, 255);
-    coloured[pixel * 4 + 3] = at(inland, pixel) === 255 ? 255 : 0;
+    coloured[pixel * 4 + 3] = at(awayFromSea, pixel) === 255 ? 255 : 0;
   }
   return coloured;
 }
 
 /**
- * A small picture without any sea: every pixel has the colour of the land around it. It starts from
+ * A blurred world without any sea: every pixel has the colour of the land around it. It starts from
  * a few big blocks that all contain land, then adds finer and finer land where there is any.
  */
 async function spreadOverSea(coloured: Buffer): Promise<Buffer> {
@@ -140,13 +144,7 @@ async function spreadOverSea(coloured: Buffer): Promise<Buffer> {
       spread[i] = mix(at(blurred, i), at(finer, pixel * 4 + (i % 3)), landShare);
     }
   }
-  return spread;
-}
-
-function sampleNearestGround(pixel: number, channel: number): number {
-  const row = Math.floor(pixel / SIZE / 8);
-  const column = Math.floor((pixel % SIZE) / 8);
-  return at(nearestGround, (row * (SIZE / 8) + column) * 3 + channel);
+  return raw(spread, size, 3).resize(SIZE, SIZE, { kernel: 'cubic' }).raw().toBuffer();
 }
 
 /** How shallow the sea is, from 0 to 255. Blue Marble shows that in its blue channel. */
