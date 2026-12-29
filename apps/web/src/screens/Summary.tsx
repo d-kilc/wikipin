@@ -1,6 +1,7 @@
 import { type GameEvent, RULES, results, type StartedGame, totalPoints } from '@wikiplace/core';
 import type { RefObject } from 'react';
 import { formatDistance, formatPoints, pointsWord } from '../format.ts';
+import { AboutPlace } from './AboutPlace.tsx';
 import { Actions } from './Actions.tsx';
 
 interface Props {
@@ -10,7 +11,7 @@ interface Props {
   linkToNext: string;
 }
 
-/** The total and the five rounds it comes from. */
+/** The total, and the five places to read more about. */
 export function Summary({ game, send, heading, linkToNext }: Props) {
   return (
     <div className="panel">
@@ -27,11 +28,17 @@ export function Summary({ game, send, heading, linkToNext }: Props) {
       <ol className="rounds">
         {results(game).map(({ place, distanceKm, points }) => (
           <li key={place.id}>
-            <strong>{place.title}</strong> <span>{formatDistance(distanceKm).km}</span>{' '}
-            <b>
-              {formatPoints(points)}
-              <span className="visually-hidden"> {pointsWord(points)}</span>
-            </b>
+            {/* The shared name keeps only one of them open. */}
+            <details name="rounds" onToggle={(event) => keepInSight(event.currentTarget)}>
+              <summary>
+                <strong>{place.title}</strong> <span>{formatDistance(distanceKm).km}</span>{' '}
+                <b>
+                  {formatPoints(points)}
+                  <span className="visually-hidden"> {pointsWord(points)}</span>
+                </b>
+              </summary>
+              <AboutPlace place={place} />
+            </details>
           </li>
         ))}
       </ol>
@@ -46,4 +53,9 @@ export function Summary({ game, send, heading, linkToNext }: Props) {
       </Actions>
     </div>
   );
+}
+
+/** On a small screen, what just opened could be hidden behind the buttons. */
+function keepInSight(details: HTMLDetailsElement) {
+  if (details.open) details.scrollIntoView({ block: 'nearest' });
 }

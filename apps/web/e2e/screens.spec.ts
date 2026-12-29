@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import {
+  articleLinkOf,
   buyClue,
   cluesOf,
   goOn,
@@ -78,6 +79,14 @@ for (const [phone, size] of Object.entries({
     }
   });
 }
+
+test('a small phone shows what opens at the end of the summary', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await resume(page, 'finished', 5);
+  await page.getByText('Yalta Conference', { exact: true }).click();
+
+  await expect.poll(() => articleLinkOf(page).evaluate(isInSight)).toBe(true);
+});
 
 test('a new screen starts at its top', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });

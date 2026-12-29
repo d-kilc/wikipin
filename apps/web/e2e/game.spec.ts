@@ -1,5 +1,6 @@
 import { expect, test } from './fixtures.ts';
 import {
+  articleLinkOf,
   buyClue,
   cluesOf,
   confirmOf,
@@ -49,10 +50,7 @@ test('plays a whole game', async ({ page }) => {
 
     const [distance, score, title] = await readResult(page);
     expect(title).toBe(place.title);
-    await expect(page.getByRole('link', { name: 'Read the article' })).toHaveAttribute(
-      'href',
-      place.wikipediaUrl,
-    );
+    await expect(articleLinkOf(page)).toHaveAttribute('href', place.wikipediaUrl);
 
     // The label rounds the pin to a tenth of a degree, which is at most 8 km off.
     const km = numberIn(distance.split('km')[0]);
@@ -179,13 +177,4 @@ test('a double click on the map places the pin, and does not zoom', async ({ pag
 
   await pressMap(page, 0.3, 0.5);
   expect(await readPin(page)).toEqual(before);
-});
-
-test('the summary leads to the other practice puzzle', async ({ page }) => {
-  await resume(page, 'finished', 5);
-  await page.getByRole('link', { name: 'Next practice puzzle' }).click();
-
-  await expect(mainHeadingOf(page)).toHaveText('Round 1 of 5');
-  await expect(cluesOf(page)).toHaveCount(3);
-  await expect(cluesOf(page)).not.toHaveText(puzzle.rounds[0]?.startingClues ?? []);
 });

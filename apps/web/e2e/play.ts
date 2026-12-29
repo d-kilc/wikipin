@@ -13,6 +13,9 @@ export const cluesOf = (page: Page) =>
 export const confirmOf = (page: Page) => page.getByRole('button', { name: 'Confirm pin' });
 export const mainHeadingOf = (page: Page) => page.getByRole('heading', { level: 1 });
 
+export const articleLinkOf = (page: Page) =>
+  page.getByRole('link', { name: 'Read more on Wikipedia' });
+
 /** Clicks or taps the map. `across` and `down` go from 0 to 1. */
 export async function pressMap(page: Page, across: number, down: number, times: 1 | 2 = 1) {
   const box = await mapOf(page).boundingBox();

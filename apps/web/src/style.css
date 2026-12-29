@@ -286,6 +286,50 @@ header .name {
   text-wrap: balance;
 }
 
+/* On a line of its own, so that it is easy to hit and never breaks in two. */
+.about a {
+  display: block;
+  width: fit-content;
+  padding-block: 0.1875rem;
+}
+
+/* ---------- Rows that open ---------- */
+
+summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.625rem;
+  background: var(--sky);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  translate: 0 -0.0625rem;
+}
+
+summary:hover::before {
+  background: var(--white);
+}
+
+[open] > summary::before {
+  rotate: 90deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  summary::before {
+    transition: rotate 0.15s ease-out;
+  }
+}
+
 /* ---------- Big numbers with small words under them ---------- */
 
 .result strong,
@@ -336,7 +380,6 @@ header .name {
 
 .answer summary {
   width: fit-content;
-  cursor: pointer;
 }
 
 .answer .clues {
@@ -354,14 +397,20 @@ header .name {
   list-style: none;
 }
 
-/* A long name, or large text, puts the numbers on a line of their own. */
 .rounds li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.875rem;
-  padding: 0.6875rem 0;
   border-top: 1.5px solid var(--line);
+}
+
+/* Leaves room for the buttons below it. */
+.rounds details {
+  scroll-margin-bottom: 10rem;
+}
+
+/* A long name, or large text, puts the numbers on a line of their own. */
+.rounds summary {
+  flex-wrap: wrap;
+  gap: 0 0.625rem;
+  padding: 0.6875rem 0;
 }
 
 .rounds strong {
@@ -370,10 +419,14 @@ header .name {
   line-height: 1.2;
 }
 
-.rounds li > span {
+.rounds strong + span {
   margin-left: auto;
   color: var(--sky);
   overflow-wrap: normal;
+}
+
+.rounds .about {
+  padding: 0 0 0.75rem 1.125rem;
 }
 
 .rounds b {

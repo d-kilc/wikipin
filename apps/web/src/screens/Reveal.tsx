@@ -1,6 +1,7 @@
 import { currentRound, type GameEvent, latestResult, type Revealed } from '@wikiplace/core';
 import type { RefObject } from 'react';
-import { formatDistance, formatPoints, pointsWord, startSentence } from '../format.ts';
+import { formatDistance, formatPoints, pointsWord } from '../format.ts';
+import { AboutPlace } from './AboutPlace.tsx';
 import { Actions } from './Actions.tsx';
 
 interface Props {
@@ -27,12 +28,7 @@ export function Reveal({ game, send, heading }: Props) {
 
       <section className="answer">
         <h2>{place.title}</h2>
-        <p>
-          {startSentence(place.description)}{' '}
-          <a href={place.wikipediaUrl} target="_blank" rel="noreferrer">
-            Read the article
-          </a>
-        </p>
+        <AboutPlace place={place} />
         <details>
           <summary>All six clues</summary>
           <ol className="clues">
