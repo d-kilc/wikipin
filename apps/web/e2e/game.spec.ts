@@ -39,6 +39,7 @@ test('plays a whole game', async ({ page }) => {
     if (!place) throw new Error('The practice puzzle is too short');
 
     await expect(mainHeadingOf(page)).toHaveText(`Round ${i + 1} of 5`);
+    await expect(mainHeadingOf(page)).toHaveAccessibleDescription(/, /);
     await expect(cluesOf(page)).toHaveText(place.startingClues);
 
     for (let i = 0; i < extraClues; i++) await buyClue(page);

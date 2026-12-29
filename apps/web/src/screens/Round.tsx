@@ -22,12 +22,14 @@ export function Round({ game, send }: Props) {
 
   return (
     <div className="panel">
-      {/* New clues are read out when they appear. */}
-      <ol className="clues" id="clues" aria-label="Clues" aria-live="polite" ref={clues}>
-        {visibleClues(game).map((clue) => (
-          <li key={clue}>{clue}</li>
-        ))}
-      </ol>
+      <section aria-label="Clues">
+        {/* New clues are read out when they appear, and the first ones after the heading. */}
+        <ol className="clues" id="clues" aria-live="polite" ref={clues}>
+          {visibleClues(game).map((clue) => (
+            <li key={clue}>{clue}</li>
+          ))}
+        </ol>
+      </section>
 
       <Actions>
         {afterNextClue === null ? (

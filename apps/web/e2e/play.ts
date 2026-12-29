@@ -9,7 +9,7 @@ export const puzzle: Puzzle = parsePuzzle(
 export const mapOf = (page: Page) => page.getByRole('application', { name: 'World map' });
 export const pinOf = (page: Page) => page.getByRole('img', { name: /^Your pin/ });
 export const cluesOf = (page: Page) =>
-  page.getByRole('list', { name: 'Clues' }).getByRole('listitem');
+  page.getByRole('region', { name: 'Clues' }).getByRole('listitem');
 export const confirmOf = (page: Page) => page.getByRole('button', { name: 'Confirm pin' });
 export const mainHeadingOf = (page: Page) => page.getByRole('heading', { level: 1 });
 
