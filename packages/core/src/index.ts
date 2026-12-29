@@ -1,3 +1,4 @@
+export { dayNumber, dayOf, endOfDay } from './day.ts';
 export {
   currentRound,
   type Game,
