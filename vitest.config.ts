@@ -5,6 +5,7 @@ export default defineConfig({
     projects: [
       { test: { name: 'core', root: './packages/core', include: ['src/**/*.test.ts'] } },
       { test: { name: 'web', root: './apps/web', include: ['{src,vite}/**/*.test.{ts,tsx}'] } },
+      { test: { name: 'world-picture', root: './tools/world-picture', include: ['*.test.ts'] } },
     ],
   },
 });

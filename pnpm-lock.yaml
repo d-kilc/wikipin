@@ -69,9 +69,21 @@ importers:
 
   tools/world-picture:
     devDependencies:
+      '@maplibre/geojson-vt':
+        specifier: 7.1.1
+        version: 7.1.1
+      '@maplibre/vt-pbf':
+        specifier: 4.3.5
+        version: 4.3.5
       '@types/node':
         specifier: 24.19.5
         version: 24.19.5
+      clipper2-ts:
+        specifier: 3.0.1
+        version: 3.0.1
+      earcut:
+        specifier: 3.3.0
+        version: 3.3.0
       sharp:
         specifier: 0.35.6
         version: 0.35.6(@types/node@24.19.5)
@@ -662,6 +674,10 @@ packages:
   chai@6.3.0:
     resolution: {integrity: sha512-XWAtwJ6OHO+tj0EKCs0Y2UamnyOxseZWltU4x2U2wh8g4AigdjwvtUjvLP2tqkA/avxHEtzxNaqGq/YGNwckKg==}
     engines: {node: '>=18'}
+
+  clipper2-ts@3.0.1:
+    resolution: {integrity: sha512-rNtb8/Qa9UXYM2PYaVrWSvpdwyVC30b0/cDjHv5/TbXtV/gf9L7NAuPELjMjqRgtfTErJGqYCZS1m95qyPh5ew==}
+    engines: {node: '>=14.0.0'}
 
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
@@ -1536,6 +1552,8 @@ snapshots:
       require-from-string: 2.0.2
 
   chai@6.3.0: {}
+
+  clipper2-ts@3.0.1: {}
 
   csstype@3.2.4: {}
 

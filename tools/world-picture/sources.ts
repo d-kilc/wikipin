@@ -7,8 +7,8 @@ const NATURAL_EARTH =
   'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson';
 
 /**
- * Everything the world picture is made from. Natural Earth is in the public domain. NASA lets anyone
- * use Blue Marble, and asks for the credit "NASA Earth Observatory", which the map shows.
+ * Everything the map is made from. Natural Earth is in the public domain. NASA lets anyone use Blue
+ * Marble, and asks for the credit "NASA Earth Observatory", which the map shows.
  */
 const SOURCES = {
   /** NASA's Blue Marble for July 2004: land colours and sea depth. */
@@ -31,6 +31,14 @@ const SOURCES = {
   'lakes.geojson': {
     url: `${NATURAL_EARTH}/ne_10m_lakes.geojson`,
     sha256: '2d036f53dedec578001c5c30c2959ee7d4eebc1306900fa4367c49929ec8f2d9',
+  },
+  'rivers.geojson': {
+    url: `${NATURAL_EARTH}/ne_10m_rivers_lake_centerlines.geojson`,
+    sha256: 'bb854a900ecbd3b408df46d5e16e3e0f974ba55993f9d8b5c26e855273c0905a',
+  },
+  'borders.geojson': {
+    url: `${NATURAL_EARTH}/ne_10m_admin_0_boundary_lines_land.geojson`,
+    sha256: '74d9c16229c095fde65943a9919e337682f044bcebccb120764f38edf3b70f4a',
   },
 } as const;
 
@@ -70,23 +78,32 @@ export async function readRelief(): Promise<Buffer> {
   return execFileSync('unzip', ['-p', zip, 'SR_50M.tif'], { maxBuffer: 100_000_000 });
 }
 
-/** Every area in a GeoJSON file. */
-export async function readAreas(name: SourceName & `${string}.geojson`): Promise<Area[]> {
-  const { features } = JSON.parse((await readSource(name)).toString()) as FeatureCollection;
+type GeoJsonName = SourceName & `${string}.geojson`;
 
-  return features.flatMap(({ geometry }) =>
-    geometry.type === 'Polygon' ? [geometry.coordinates] : geometry.coordinates,
-  );
+/** Every shape in a GeoJSON file. */
+export async function readFeatures(name: GeoJsonName): Promise<Feature[]> {
+  return JSON.parse((await readSource(name)).toString()).features;
 }
 
-type Ring = [lon: number, lat: number][];
-/** The outline of an area, then those of the holes in it, such as the islands in a lake. */
-export type Area = Ring[];
+/** Every area in a GeoJSON file. */
+export async function readAreas(name: GeoJsonName): Promise<Area[]> {
+  return (await readFeatures(name)).flatMap(({ geometry }) => {
+    if (geometry.type === 'Polygon') return [geometry.coordinates];
+    if (geometry.type === 'MultiPolygon') return geometry.coordinates;
+    return [];
+  });
+}
 
-interface FeatureCollection {
-  features: {
-    geometry:
-      | { type: 'Polygon'; coordinates: Area }
-      | { type: 'MultiPolygon'; coordinates: Area[] };
-  }[];
+export type Line = [lon: number, lat: number][];
+/** The outline of an area, then those of the holes in it, such as the islands in a lake. */
+export type Area = Line[];
+
+export interface Feature {
+  type: 'Feature';
+  properties: Record<string, unknown>;
+  geometry:
+    | { type: 'LineString'; coordinates: Line }
+    | { type: 'MultiLineString'; coordinates: Line[] }
+    | { type: 'Polygon'; coordinates: Area }
+    | { type: 'MultiPolygon'; coordinates: Area[] };
 }

@@ -2,9 +2,9 @@
  * Makes the picture of the world that lies under the game's map, cut into 85 square tiles:
  * apps/web/public/world/{zoom}/{x}/{y}.webp
  *
- * Run it by hand with `pnpm --filter @wikiplace/world-picture start`. It takes about a minute, 4 GB
- * of memory and 50 MB of downloads, and needs the `unzip` command. Running it again gives the same
- * picture. docs/decisions/006-the-map.md explains why the map needs one.
+ * Run it by hand with `pnpm --filter @wikiplace/world-picture picture`. It takes about a minute,
+ * 4 GB of memory and 50 MB of downloads, and needs the `unzip` command. Running it again gives the
+ * same picture. docs/decisions/006-the-map.md explains why the map needs one.
  */
 import { mkdir, rm } from 'node:fs/promises';
 import { drawMask, latitudeOf, loadBent } from './mercator.ts';
