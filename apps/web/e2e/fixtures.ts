@@ -4,7 +4,7 @@ import { test as base, expect } from '@playwright/test';
 export const MAP_SERVER = 'https://tiles.openfreemap.org';
 
 /** What the real server says about itself, except that one tile holds the whole world. */
-const MAP_SOURCE = {
+export const MAP_SOURCE = {
   tilejson: '3.0.0',
   tiles: [`${MAP_SERVER}/{z}/{x}/{y}.pbf`],
   maxzoom: 0,

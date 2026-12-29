@@ -1,7 +1,17 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { buyClue, cluesOf, goOn, mainHeadingOf, mapOf, pressMap, readPin, resume } from './play.ts';
+import {
+  buyClue,
+  cluesOf,
+  goOn,
+  mainHeadingOf,
+  mapOf,
+  pressMap,
+  readPin,
+  resume,
+  seaBetween,
+} from './play.ts';
 
 const SCREENS: Record<string, (page: Page) => Promise<unknown>> = {
   round: async (page) => {
@@ -109,28 +119,9 @@ test('text beside the map scrolls below the title, and not through it', async ({
 });
 
 test('the map shows the world in the right place', async ({ page }) => {
-  /** The colour in the middle of the map, or this far to the left of it. */
-  const colourAt = async (left: number) => {
-    const box = await mapOf(page).boundingBox();
-    if (!box) throw new Error('The map is not on the page');
-    const x = box.x + box.width * (0.5 - left);
-    const y = box.y + box.height / 2;
-    const picture = await page.screenshot({ clip: { x, y, width: 1, height: 1 } });
-
-    return page.evaluate(async (data) => {
-      const image = new Image();
-      image.src = `data:image/png;base64,${data}`;
-      await image.decode();
-      const context = document.createElement('canvas').getContext('2d');
-      context?.drawImage(image, 0, 0);
-      const [, , blue = 0] = context?.getImageData(0, 0, 1, 1).data ?? [];
-      return blue > 80 ? 'land' : 'sea';
-    }, picture.toString('base64'));
-  };
-
   await page.goto('/');
-  await expect.poll(() => colourAt(0), 'the Sahara').toBe('land');
-  await expect.poll(() => colourAt(0.2), 'the Atlantic').toBe('sea');
+  await expect.poll(() => seaBetween(page, 0.5, 0.5), 'the Sahara').toBe(0);
+  await expect.poll(() => seaBetween(page, 0.3, 0.3), 'the Atlantic').toBe(1);
 
   await pressMap(page, 0.5, 0.5);
   const { lat, lon } = await readPin(page);

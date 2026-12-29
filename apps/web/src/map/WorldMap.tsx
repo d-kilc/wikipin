@@ -26,12 +26,14 @@ export interface WorldMapProps {
   onPin: ((at: LatLon) => void) | null;
   /** What to show instead of an open round. The camera moves whenever this list is a new one. */
   routes: readonly Route[];
-  /** Called once the whole map is there. If that fails, this component throws. */
+  /** Whether `onLoad` has been called. */
+  isLoaded: boolean;
+  /** Called once the whole world can be seen. If that fails, this component throws. */
   onLoad: () => void;
 }
 
 /** Everything that needs MapLibre. It is big, so `MapArea` loads this file after the clues. */
-export default function WorldMap({ pin, onPin, routes, onLoad }: WorldMapProps) {
+export default function WorldMap({ pin, onPin, routes, isLoaded, onLoad }: WorldMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MapLibre | null>(null);
   const [error, setError] = useState<Error | null>(null);
@@ -51,7 +53,7 @@ export default function WorldMap({ pin, onPin, routes, onLoad }: WorldMapProps) 
     const fail = ({ error }: ErrorEvent) => setError(new Error(error.message));
     created.on('error', fail);
     created.on('load', () => {
-      // From now on, a part that doesn't load only costs detail. The rough shapes are still there.
+      // From now on, a part that doesn't load only costs detail.
       created.off('error', fail);
       finishLoading();
     });
@@ -64,7 +66,9 @@ export default function WorldMap({ pin, onPin, routes, onLoad }: WorldMapProps) 
   }, []);
 
   useEffect(() => {
-    if (!map) return;
+    // The world comes first, also when the page opens on a result. MapLibre shows it wherever
+    // something closer is missing. Without it, a missing sea would look like land.
+    if (!map || !isLoaded) return;
     // The panel beside the map may just have changed its size.
     map.resize();
     if (routes.length === 0) {
@@ -79,7 +83,7 @@ export default function WorldMap({ pin, onPin, routes, onLoad }: WorldMapProps) 
     return () => {
       map.off('resize', show);
     };
-  }, [map, routes]);
+  }, [map, isLoaded, routes]);
 
   const canPin = onPin !== null;
   useEffect(() => {

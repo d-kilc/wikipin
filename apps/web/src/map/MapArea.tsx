@@ -4,15 +4,20 @@ import type { WorldMapProps } from './WorldMap.tsx';
 const WorldMap = lazy(() => import('./WorldMap.tsx'));
 
 /** The place for the map. It is on the first screen, and the map itself loads after that. */
-export function MapArea(props: Omit<WorldMapProps, 'onLoad'>) {
+export function MapArea(props: Omit<WorldMapProps, 'isLoaded' | 'onLoad'>) {
   const [isLoaded, setLoaded] = useState(false);
 
   return (
     <div className="map">
       <MapBoundary>
-        {!isLoaded && <p className="map-note loading">Loading the map</p>}
+        {!isLoaded && (
+          <div className="map-note loading">
+            <p>Loading the map</p>
+            <ReloadButton />
+          </div>
+        )}
         <Suspense>
-          <WorldMap {...props} onLoad={() => setLoaded(true)} />
+          <WorldMap {...props} isLoaded={isLoaded} onLoad={() => setLoaded(true)} />
         </Suspense>
       </MapBoundary>
     </div>
@@ -35,7 +40,6 @@ class MapBoundary extends Component<{ children: ReactNode }, { failed: boolean }
 function MapProblem() {
   const canDraw = document.createElement('canvas').getContext('webgl2') !== null;
 
-  // Browsers remember a failed download, so only a new page can try again. The round is saved.
   return (
     <div className="map-note" role="alert">
       {canDraw ? (
@@ -43,9 +47,16 @@ function MapProblem() {
       ) : (
         <p>This browser can’t draw the map, because WebGL 2 is missing or turned off.</p>
       )}
-      <button className="button" type="button" onClick={() => location.reload()}>
-        Reload the page
-      </button>
+      <ReloadButton />
     </div>
+  );
+}
+
+/** Browsers remember a failed download, so only a new page can try again. The round is saved. */
+function ReloadButton() {
+  return (
+    <button className="button" type="button" onClick={() => location.reload()}>
+      Reload the page
+    </button>
   );
 }

@@ -393,6 +393,18 @@ header .name {
   color: var(--sky);
 }
 
+/* A way out if the map never comes. It stays hidden for the first ten seconds. */
+.loading .button {
+  animation: hide 10s;
+}
+
+@keyframes hide {
+  from,
+  to {
+    visibility: hidden;
+  }
+}
+
 /* ---------- Wide screens: the map on the left, the words on the right ---------- */
 
 @media (min-width: 900px), (orientation: landscape) and (min-width: 560px) {

@@ -25,6 +25,30 @@ export async function pressMap(page: Page, across: number, down: number, times: 
   await expect(pinOf(page)).toBeVisible();
 }
 
+/** How much of the map's middle line is sea, between two points on it. All go from 0 to 1. */
+export async function seaBetween(page: Page, from: number, to: number): Promise<number> {
+  const box = await mapOf(page).boundingBox();
+  if (!box) throw new Error('The map is not on the page');
+  const line = {
+    x: box.x + box.width * from,
+    y: box.y + box.height / 2,
+    width: Math.max(1, box.width * (to - from)),
+    height: 1,
+  };
+  const picture = await page.screenshot({ clip: line });
+
+  return page.evaluate(async (data) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${data}`;
+    await image.decode();
+    const context = document.createElement('canvas').getContext('2d');
+    context?.drawImage(image, 0, 0);
+    const pixels = context?.getImageData(0, 0, image.width, 1).data ?? [];
+    const blues = Array.from(pixels).filter((_, i) => i % 4 === 2);
+    return blues.filter((blue) => blue < 80).length / blues.length;
+  }, picture.toString('base64'));
+}
+
 /** Reads where the pin is from the label that screen readers use. */
 export async function readPin(page: Page): Promise<LatLon> {
   const label = (await pinOf(page).getAttribute('aria-label')) ?? '';

@@ -1,5 +1,15 @@
-import { expect, MAP_SERVER, test } from './fixtures.ts';
-import { cluesOf, confirmPin, mainHeadingOf, mapOf, pinOf, pressMap } from './play.ts';
+import { expect, MAP_SERVER, MAP_SOURCE, test } from './fixtures.ts';
+import {
+  cluesOf,
+  confirmPin,
+  goOn,
+  mainHeadingOf,
+  mapOf,
+  pinOf,
+  pressMap,
+  resume,
+  seaBetween,
+} from './play.ts';
 
 const PUZZLE = '**/puzzles/practice-1.json';
 const MAP_CODE = '**/assets/WorldMap-*.js';
@@ -76,19 +86,39 @@ test.describe('when something fails', () => {
     });
   }
 
-  test('the game goes on when a later part of the map is missing', async ({ page }) => {
-    // As on the real server: closer views need tiles of their own.
-    await page.route(`${MAP_SERVER}/planet`, async (route) => {
-      const json = { tilejson: '3.0.0', tiles: [`${MAP_SERVER}/{z}/{x}/{y}.pbf`], maxzoom: 14 };
-      await route.fulfill({ json, headers: { 'access-control-allow-origin': '*' } });
-    });
+  test('a map that never comes can be reloaded after a while', async ({ page }) => {
+    await page.route(`${MAP_SERVER}/**`, () => {});
     await page.goto('/');
-    await expect(mapOf(page)).toBeVisible();
+    const reload = page.getByRole('button', { name: 'Reload the page' });
+    await expect(page.getByText('Loading the map')).toBeVisible();
+    await expect(reload).toBeHidden();
 
-    await page.route(`${MAP_SERVER}/**`, (route) => route.abort());
+    // CSS counts the seconds, so this skips them.
+    await page.evaluate(() => {
+      for (const animation of document.getAnimations()) animation.finish();
+    });
+    await page.unroute(`${MAP_SERVER}/**`);
+    await reload.click();
+    await expect(mapOf(page)).toBeVisible();
+  });
+
+  test('the world stands in for closer parts that are missing', async ({ page }) => {
+    await page.route(`${MAP_SERVER}/planet`, (route) =>
+      route.fulfill({
+        json: { ...MAP_SOURCE, maxzoom: 14 },
+        headers: { 'access-control-allow-origin': '*' },
+      }),
+    );
+    // Only the tile of the whole world, 0/0/0, still comes.
+    await page.route(/[1-9]\d*\/\d+\/\d+\.pbf$/, (route) => route.abort());
     const missing = page.waitForEvent('requestfailed');
-    for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Zoom in' }).click();
+    await resume(page, 'revealed', 1);
     await missing;
+    // The camera needs a second to get to the flight.
+    await page.waitForTimeout(1000);
+    expect(await seaBetween(page, 0, 1)).toBeGreaterThan(0.1);
+
+    await goOn(page, 'Next round');
     await pressMap(page, 0.6, 0.5);
     await confirmPin(page);
   });
