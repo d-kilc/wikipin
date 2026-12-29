@@ -28,6 +28,7 @@ Last updated: 2026-12-29
 - **Milestone 2:** the AWS setup and a live site. Before it goes live, the page has to credit Wikipedia and say that we aren't affiliated with the Wikimedia Foundation. The About page that will do this only comes in Milestone 4.
 - **Milestone 3:** the puzzle pipeline and real daily puzzles.
 - **Milestone 4:** stats, and the full accessibility and speed targets.
+- **After the launch:** a server for streaks and averages that can't get lost. The [plan](ideas/streaks-and-averages.md) says what it needs and what it would cost.
 
 ## Open questions
 
@@ -37,6 +38,7 @@ Last updated: 2026-12-29
 
 ## Known problems
 
+- Everything a player has done is saved in their browser. Another browser, cleared data, or seven days without a visit in Safari starts them over, and so does moving the site to another address. [Decision 8](decisions/008-one-game-a-day.md) explains why that is fine for now.
 - Edge and real phones haven't been tested.
 - Getting from the map to "Confirm pin" takes about eight presses of the Tab key.
 - When the last clue is bought, its button disappears and the keyboard focus is lost. The next press of Tab still goes to "Confirm pin".
