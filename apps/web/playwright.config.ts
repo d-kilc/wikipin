@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 const url = 'http://localhost:4173';
 const isCI = Boolean(process.env.CI);
+const noKeyboard = '**/keyboard.spec.ts';
 
 export default defineConfig({
   testDir: './e2e',
@@ -17,8 +18,8 @@ export default defineConfig({
   projects: [
     { name: 'desktop-chrome', use: devices['Desktop Chrome'] },
     { name: 'desktop-firefox', use: devices['Desktop Firefox'] },
-    { name: 'phone-chrome', use: devices['Pixel 7'] },
-    { name: 'phone-safari', use: devices['iPhone 15'] },
+    { name: 'phone-chrome', use: devices['Pixel 7'], testIgnore: noKeyboard },
+    { name: 'phone-safari', use: devices['iPhone 15'], testIgnore: noKeyboard },
   ],
 
   // Test the built site, which is what players get, and never one left over from earlier.
