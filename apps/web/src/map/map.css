@@ -86,6 +86,7 @@
 }
 
 .player-pin {
+  z-index: 1; /* Above the fade at the bottom, which is only for the map. */
   cursor: grab;
 }
 
