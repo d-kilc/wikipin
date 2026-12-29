@@ -136,6 +136,25 @@ test.describe('a double click presses only one button:', () => {
   });
 });
 
+test('two different buttons can be pressed right after each other', async ({ page }) => {
+  await page.goto('/');
+  await pressMap(page, 0.6, 0.5);
+  await page.getByRole('button', { name: 'Show another clue' }).click();
+  await confirmOf(page).click();
+  await expect(mainHeadingOf(page)).toContainText('away');
+});
+
+test('a button that is pressed again and again keeps working', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Show another clue' }).evaluate(async (button) => {
+    for (let i = 0; i < 4; i++) {
+      (button as HTMLElement).click();
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  });
+  expect(await cluesOf(page).count()).toBeGreaterThan(4);
+});
+
 test('the pin can be moved before it is confirmed', async ({ page }) => {
   await page.goto('/');
   await pressMap(page, 0.3, 0.5);

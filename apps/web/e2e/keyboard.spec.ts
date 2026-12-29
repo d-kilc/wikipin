@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts';
-import { mainHeadingOf, mapOf, pinOf, readPin } from './play.ts';
+import { cluesOf, mainHeadingOf, mapOf, pinOf, readPin } from './play.ts';
 
 test('can be played with only the keyboard', async ({ page }) => {
   await page.goto('/');
@@ -41,6 +41,17 @@ test('can be played with only the keyboard', async ({ page }) => {
 
   await expect(mainHeadingOf(page)).toContainText('of 5,000 points');
   await expect(mainHeadingOf(page)).toBeFocused();
+});
+
+test('holding Enter presses a button only once', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Show another clue' }).focus();
+  for (let i = 0; i < 20; i++) {
+    await page.keyboard.down('Enter');
+    await page.waitForTimeout(60);
+  }
+  await page.keyboard.up('Enter');
+  await expect(cluesOf(page)).toHaveCount(4);
 });
 
 test('the arrow keys reach the far north without zooming in', async ({ page }) => {

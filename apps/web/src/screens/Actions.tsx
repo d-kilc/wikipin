@@ -1,27 +1,37 @@
-import type { MouseEvent, ReactNode } from 'react';
+import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 
 /** Two presses this close together are one double click. */
 const DOUBLE_CLICK_MS = 500;
 
-/** On whichever screen it was. The second press often lands on the next one. */
-let lastPress = Number.NEGATIVE_INFINITY;
+/** The last press that counted, on whichever screen it was. */
+let last: { button: Element | null; at: number } = { button: null, at: Number.NEGATIVE_INFINITY };
 
 /**
  * The buttons at the bottom of a screen. They are in the same place on every screen, so a double
  * click could skip a result, or buy a clue that nobody asked for. That's why its second press is
- * ignored.
+ * ignored, and so is a key that is held down.
  */
 export function Actions({ children }: { children: ReactNode }) {
-  const ignoreDoubleClick = (event: MouseEvent) => {
-    if (event.timeStamp - lastPress < DOUBLE_CLICK_MS) {
+  const ignoreDoubleClick = (event: MouseEvent<HTMLElement>) => {
+    const button = (event.target as Element).closest('button, a');
+    if (!button) return;
+
+    // While the last button is still there, pressing a different one is a choice, however quick.
+    const isChoice = last.button !== button && last.button?.isConnected;
+    if (isChoice || event.timeStamp - last.at >= DOUBLE_CLICK_MS) {
+      last = { button, at: event.timeStamp };
+    } else {
       event.preventDefault();
       event.stopPropagation();
     }
-    lastPress = event.timeStamp;
+  };
+
+  const ignoreHeldKey = (event: KeyboardEvent) => {
+    if (event.key === 'Enter' && event.repeat) event.preventDefault();
   };
 
   return (
-    <div className="actions" onClickCapture={ignoreDoubleClick}>
+    <div className="actions" onClickCapture={ignoreDoubleClick} onKeyDownCapture={ignoreHeldKey}>
       {children}
     </div>
   );
