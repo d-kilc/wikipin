@@ -123,8 +123,8 @@ describe('reduce', () => {
     expect(play(fresh, ...fourRounds, ...oneRound, { type: 'playAgain' })).toEqual(fresh);
   });
 
-  it('never scores more rounds than there are, whatever happens in whatever order', () => {
-    fc.assert(
+  it('never scores more rounds than there are, whatever happens in whatever order', async () => {
+    await fc.assert(
       fc.property(fc.array(fc.constantFrom(...events), { maxLength: 80 }), (anyEvents) => {
         const game = play({ phase: 'loading' }, ...anyEvents);
         if (game.phase === 'loading' || game.phase === 'error') return;

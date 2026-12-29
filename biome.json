@@ -8,6 +8,7 @@
   "linter": {
     "rules": {
       "correctness": { "useImportExtensions": "error" },
+      "nursery": { "noFloatingPromises": "error" },
       "suspicious": { "noFocusedTests": "error", "noSkippedTests": "error" }
     }
   }

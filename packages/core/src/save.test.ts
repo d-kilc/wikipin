@@ -33,8 +33,8 @@ const anyEvent: fc.Arbitrary<GameEvent> = fc.oneof(
 );
 
 describe('saving a game', () => {
-  it('brings back exactly the same game, wherever it was left', () => {
-    fc.assert(
+  it('brings back exactly the same game, wherever it was left', async () => {
+    await fc.assert(
       fc.property(fc.array(anyEvent, { maxLength: 60 }), (events) => {
         const game = play(...events);
         // JSON has no -0, and to the game it is the same as 0.
