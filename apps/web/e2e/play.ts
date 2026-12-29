@@ -107,14 +107,19 @@ export async function confirmPin(page: Page) {
 export const goOn = (page: Page, button: 'Next round' | 'See your total' | 'Play again') =>
   press(page, button);
 
-/** Opens the game as if the player had already guessed this often, always at 40° north, 30° east. */
-export async function resume(page: Page, phase: 'revealed' | 'finished', rounds: number) {
+/** What the browser has saved once the player has guessed this often, always at 40° north, 30° east. */
+export function saveOf(phase: 'revealed' | 'finished', rounds: number): string {
   const guesses = puzzle.rounds
     .slice(0, rounds)
     .map(({ id }) => ({ id, lat: 40, lon: 30, extraClues: 0 }));
+  return JSON.stringify({ version: 1, phase, guesses, current: null });
+}
+
+/** Opens the game as if the player had already come this far. */
+export async function resume(page: Page, phase: 'revealed' | 'finished', rounds: number) {
   await page.addInitScript(
     (save) => localStorage.setItem('wikiplace:practice-1', save),
-    JSON.stringify({ version: 1, phase, guesses, current: null }),
+    saveOf(phase, rounds),
   );
   await page.goto('/');
   await expect(mainHeadingOf(page)).toContainText(phase === 'revealed' ? 'away' : 'Thanks');

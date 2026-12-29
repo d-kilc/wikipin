@@ -1,5 +1,5 @@
-import { type Game, reduce, restore } from '@wikiplace/core';
-import { useEffect, useReducer } from 'react';
+import { type Game, isStarted, reduce, restore } from '@wikiplace/core';
+import { useEffect, useEffectEvent, useReducer } from 'react';
 import { loadPuzzle } from './loadPuzzle.ts';
 import { readSave, writeSave } from './storage.ts';
 
@@ -21,8 +21,23 @@ export function useGame(puzzleName: string) {
   }, [game.phase, puzzleName]);
 
   useEffect(() => {
-    if (game.phase !== 'loading' && game.phase !== 'error') writeSave(puzzleName, game);
+    if (isStarted(game)) writeSave(puzzleName, game);
   }, [game, puzzleName]);
+
+  const catchUp = useEffectEvent(() => {
+    if (!isStarted(game)) return;
+    send({ type: 'playedElsewhere', game: restore(game.puzzle, readSave(puzzleName)) });
+  });
+
+  useEffect(() => {
+    // The browser says when another tab saves something, but not to a tab that it has put to sleep.
+    window.addEventListener('storage', catchUp);
+    document.addEventListener('visibilitychange', catchUp);
+    return () => {
+      window.removeEventListener('storage', catchUp);
+      document.removeEventListener('visibilitychange', catchUp);
+    };
+  }, []);
 
   return [game, send] as const;
 }

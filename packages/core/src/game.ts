@@ -50,12 +50,32 @@ export type GameEvent =
   | { readonly type: 'buyClue' }
   | { readonly type: 'confirm' }
   | { readonly type: 'next' }
-  | { readonly type: 'playAgain' };
+  | { readonly type: 'playAgain' }
+  /** The same game, as another tab left it. */
+  | { readonly type: 'playedElsewhere'; readonly game: StartedGame };
 
 const ONE_MORE_CLUE = { 0: 1, 1: 2, 2: 3, 3: null } as const;
 
 export function startGame(puzzle: Puzzle): Guessing {
   return nextRound(puzzle, []);
+}
+
+export function isStarted(game: Game): game is StartedGame {
+  return game.phase !== 'loading' && game.phase !== 'error';
+}
+
+/** How far a game is, in rounds. Everything that can't be taken back makes this higher. */
+export function progressOf(game: StartedGame): number {
+  const confirmed = game.guesses.length;
+
+  switch (game.phase) {
+    case 'guessing':
+      return confirmed + game.extraClues / 10;
+    case 'revealed':
+      return confirmed - 0.5;
+    case 'finished':
+      return confirmed;
+  }
 }
 
 /**
@@ -100,6 +120,10 @@ export function reduce(game: Game, event: GameEvent): Game {
 
     case 'playAgain':
       return game.phase === 'finished' ? startGame(game.puzzle) : game;
+
+    // Otherwise a round could be played again in a tab that was left behind.
+    case 'playedElsewhere':
+      return isStarted(game) && progressOf(event.game) > progressOf(game) ? event.game : game;
   }
 }
 
