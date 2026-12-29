@@ -3,8 +3,8 @@ import { useLayoutEffect, useRef } from 'react';
 import { type Path, pathOf, type Route } from './route.ts';
 import { PinShape, PlaneShape, TargetShape } from './shapes.tsx';
 
-/** On a shorter route than this, in pixels, the plane would hide everything else. */
-const ROOM_FOR_A_PLANE = 110;
+/** On a shorter route than this, in pixels, there is no room for a plane. */
+const ROOM_FOR_A_PLANE = 75;
 
 interface Props {
   map: MapLibre;
@@ -71,6 +71,7 @@ function drawFlight(map: MapLibre, path: Path, element: HTMLElement) {
 
   const length = points.reduce((sum, point, i) => sum + point.dist(points[i - 1] ?? point), 0);
   element.toggleAttribute('data-short', length < ROOM_FOR_A_PLANE);
+  element.style.setProperty('--length', `${length}px`);
   element.style.setProperty('--start', `${start.x}px ${start.y}px`);
   element.style.setProperty('--end', `${end.x}px ${end.y}px`);
   element.style.setProperty('--path', `path("${line}")`);

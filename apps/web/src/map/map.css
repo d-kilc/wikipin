@@ -131,9 +131,12 @@
   inset: 0;
   overflow: hidden;
   pointer-events: none;
+  container-type: inline-size;
 }
 
 .flight {
+  /* Far too big for the map, as on a real flight. But it leaves room for a short route. */
+  --plane: min(var(--length) / 3, 44px + 3cqw);
   --flying-time: 1.5s;
   --take-off: 0.7s;
   --pace: cubic-bezier(0.5, 0, 0.2, 1);
@@ -195,12 +198,14 @@
   position: absolute;
   top: 0;
   left: 0;
+  width: var(--plane);
+  height: var(--plane);
   fill: var(--white);
   stroke: var(--cabin);
-  stroke-width: 0.8;
+  stroke-width: 0.7;
   offset-path: var(--path);
-  /* It stops just short, so the real place stays in view. */
-  offset-distance: calc(100% - 34px);
+  /* Its middle stops here, so its nose stops just short of the real place. */
+  offset-distance: calc(100% - var(--plane) * 0.44 - 18px);
 }
 
 .flight[data-short] .plane {
