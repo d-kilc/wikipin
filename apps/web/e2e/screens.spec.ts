@@ -83,6 +83,18 @@ test('a new screen starts at its top', async ({ page }) => {
   expect(await scrollY()).toBe(0);
 });
 
+test('a reload leaves a small phone at the map', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/');
+  for (let i = 0; i < 3; i++) await buyClue(page);
+  await page.evaluate(() => window.scrollTo(0, 0));
+
+  await page.reload();
+  await expect(cluesOf(page)).toHaveCount(6);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
+
 test('text beside the map scrolls below the title, and not through it', async ({ page }) => {
   await page.setViewportSize({ width: 740, height: 340 });
   await page.goto('/');

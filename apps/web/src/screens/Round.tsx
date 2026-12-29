@@ -12,10 +12,12 @@ interface Props {
 export function Round({ game, send }: Props) {
   const { now, afterNextClue } = roundWorth(game);
   const clues = useRef<HTMLOListElement>(null);
+  const seen = useRef(game.extraClues);
 
   // On a small screen, a new clue would be hidden behind the buttons.
   useEffect(() => {
-    if (game.extraClues > 0) clues.current?.lastElementChild?.scrollIntoView();
+    if (game.extraClues > seen.current) clues.current?.lastElementChild?.scrollIntoView();
+    seen.current = game.extraClues;
   }, [game.extraClues]);
 
   return (
