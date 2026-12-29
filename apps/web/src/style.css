@@ -413,6 +413,7 @@ header .name {
     overflow-y: auto;
     margin-top: 3rem;
     padding: 1rem max(1.5rem, env(safe-area-inset-right)) 0 1.5rem;
+    scroll-padding-top: 1rem;
     mask-image: linear-gradient(transparent, #000 1rem);
   }
 
