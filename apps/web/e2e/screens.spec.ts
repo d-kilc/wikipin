@@ -131,6 +131,18 @@ test('text beside the map scrolls below the title, and not through it', async ({
   expect(await mainHeadingOf(page).evaluate(isPanelBehind)).toBe(false);
 });
 
+test('a much smaller window still shows the whole flight', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  // This one goes from north to south, so it needs the height of the map.
+  await resume(page, 'revealed', 3);
+  await expect(mapOf(page)).toBeVisible();
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(page.locator('.flight-start')).toBeInViewport();
+  await expect(page.locator('.flight-end')).toBeInViewport();
+});
+
 test('the map shows the world in the right place', async ({ page }) => {
   await page.goto('/');
   await expect.poll(() => seaBetween(page, 0.5, 0.5), 'the Sahara').toBe(0);

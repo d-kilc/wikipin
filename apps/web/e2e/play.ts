@@ -52,6 +52,14 @@ export async function seaBetween(page: Page, from: number, to: number): Promise<
   }, picture.toString('base64'));
 }
 
+/** How many pixels apart the first two answers are on the map. It doubles with every step closer. */
+export async function gapBetweenAnswers(page: Page): Promise<number> {
+  const answers = page.locator('.flight-end');
+  const [a, b] = [await answers.nth(0).boundingBox(), await answers.nth(1).boundingBox()];
+  if (!a || !b) throw new Error('The answers are not on the map');
+  return Math.round(Math.hypot(a.x - b.x, a.y - b.y));
+}
+
 /** Reads where the pin is from the label that screen readers use. */
 export async function readPin(page: Page): Promise<LatLon> {
   const label = (await pinOf(page).getAttribute('aria-label')) ?? '';

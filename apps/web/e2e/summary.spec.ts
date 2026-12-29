@@ -1,6 +1,14 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { articleLinkOf, cluesOf, mainHeadingOf, puzzle, resume } from './play.ts';
+import {
+  articleLinkOf,
+  cluesOf,
+  gapBetweenAnswers,
+  mainHeadingOf,
+  mapOf,
+  puzzle,
+  resume,
+} from './play.ts';
 
 test('every answer opens to what it is and to its article', async ({ page }) => {
   await resume(page, 'finished', 5);
@@ -14,6 +22,25 @@ test('every answer opens to what it is and to its article', async ({ page }) => 
     await expect(articleLinkOf(page)).toHaveCount(1);
     await expect(articleLinkOf(page)).toHaveAttribute('href', wikipediaUrl);
   }
+});
+
+test('opening an answer leaves the map where the player moved it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // Only a tall phone has a map that gets lower when an answer opens.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await resume(page, 'finished', 5);
+  await expect(mapOf(page)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await page.waitForTimeout(300);
+  const zoomedIn = await gapBetweenAnswers(page);
+  const mapHeight = async () => (await mapOf(page).boundingBox())?.height ?? 0;
+  const before = await mapHeight();
+
+  await page.getByText('Pompeii', { exact: true }).click();
+  await expect.poll(mapHeight).toBeLessThan(before);
+  await page.waitForTimeout(300);
+  expect(await gapBetweenAnswers(page)).toBe(zoomedIn);
 });
 
 test('the summary leads to the other practice puzzle', async ({ page }) => {
