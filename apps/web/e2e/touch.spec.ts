@@ -29,26 +29,31 @@ test.describe('the results', () => {
     await expect(page.locator('html')).toHaveAttribute('data-sent', /^Wikiplace practice 1: /);
   });
 
-  test('stay where they are when the player closes the share menu', async ({ page }) => {
-    await page.addInitScript(() => {
-      const share = async () => {
-        document.documentElement.dataset.asked = 'yes';
-        throw new DOMException('The player closed it', 'AbortError');
-      };
-      const writeText = async () => {
-        document.documentElement.dataset.copied = 'yes';
-      };
-      Object.defineProperties(navigator, {
-        canShare: { value: () => true },
-        share: { value: share },
-        clipboard: { value: { writeText } },
-      });
-    });
-    await resume(page, 'finished', 5);
-    await page.getByRole('button', { name: 'Share results' }).tap();
+  for (const [reason, error] of Object.entries({
+    'the player closes the share menu': 'AbortError',
+    'the share menu is already opening': 'InvalidStateError',
+  })) {
+    test(`are not copied when ${reason}`, async ({ page }) => {
+      await page.addInitScript((name) => {
+        const share = async () => {
+          document.documentElement.dataset.asked = 'yes';
+          throw new DOMException('', name);
+        };
+        const writeText = async () => {
+          document.documentElement.dataset.copied = 'yes';
+        };
+        Object.defineProperties(navigator, {
+          canShare: { value: () => true },
+          share: { value: share },
+          clipboard: { value: { writeText } },
+        });
+      }, error);
+      await resume(page, 'finished', 5);
+      await page.getByRole('button', { name: 'Share results' }).tap();
 
-    await expect(page.locator('html')).toHaveAttribute('data-asked', 'yes');
-    await expect(page.getByRole('button', { name: 'Share results' })).toBeVisible();
-    await expect(page.locator('html')).not.toHaveAttribute('data-copied');
-  });
+      await expect(page.locator('html')).toHaveAttribute('data-asked', 'yes');
+      await expect(page.getByRole('button', { name: 'Share results' })).toBeVisible();
+      await expect(page.locator('html')).not.toHaveAttribute('data-copied');
+    });
+  }
 });

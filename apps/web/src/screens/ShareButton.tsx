@@ -7,6 +7,9 @@ const LABELS = {
   failed: 'Copying didn’t work',
 };
 
+/** The player closed the share menu, or pressed the button again while it was opening. */
+const FINE = ['AbortError', 'InvalidStateError'];
+
 /** On a phone this opens the phone's own share menu. Everywhere else it copies the results. */
 export function ShareButton({ text }: { text: string }) {
   const [state, setState] = useState<keyof typeof LABELS>('ready');
@@ -24,8 +27,7 @@ export function ShareButton({ text }: { text: string }) {
       try {
         return await navigator.share({ text });
       } catch (error) {
-        // The player closed the menu, which is fine.
-        if (error instanceof DOMException && error.name === 'AbortError') return;
+        if (error instanceof DOMException && FINE.includes(error.name)) return;
       }
     }
     setState((await copy(text)) ? 'copied' : 'failed');
