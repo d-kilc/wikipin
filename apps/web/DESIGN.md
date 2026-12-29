@@ -10,6 +10,7 @@ colors:
   yellow-hover: "#ffdd6b"
   yellow-pressed: "#f0bf1f"
   waiting: "#12304f"
+  red: "#ff6b6b"
 typography:
   number:
     fontFamily: "B612, system-ui, sans-serif"
@@ -23,9 +24,9 @@ typography:
     lineHeight: 1.15
   clue:
     fontFamily: "B612, system-ui, sans-serif"
-    fontSize: "1.25rem"
+    fontSize: "1rem"
     fontWeight: 400
-    lineHeight: 1.25
+    lineHeight: 1.6
   body:
     fontFamily: "B612, system-ui, sans-serif"
     fontSize: "1rem"
@@ -75,16 +76,20 @@ It must not feel like a school quiz, a library, an app template, or a screen cro
 **Key Characteristics:**
 
 - One map and one panel, in one navy. The sea runs into the words.
-- One accent, yellow, which belongs to the player.
+- One accent, yellow, which belongs to the player. The only other colour is the red of a hint's price.
 - One moment of motion: the flight from the pin to the real place.
 
 ## Colors
 
-Flat blues at the brightness of a dark cabin, with white words and a single yellow.
+Flat blues at the brightness of a dark cabin, with white words, a single yellow, and red in one place.
 
 ### Primary
 
 - **Yellow** (#ffd23f): the player's pin, route and next step. It also marks keyboard focus, selected text and a clue that was just bought.
+
+### Secondary
+
+- **Red** (#ff6b6b): the points that a hint costs.
 
 ### Neutral
 
@@ -99,6 +104,8 @@ The map has three more blues, all between Line and Sky: for the borders of count
 
 **The Yellow Rule.** Yellow means "yours". The answer is never yellow.
 
+**The Red Rule.** On the screen, red is the price of a hint and nothing else. A bad guess isn't red.
+
 **The No Names Rule.** The map shows shores, rivers, borders and roads, and never a name. A name would give the answer away.
 
 ## Typography
@@ -109,7 +116,7 @@ The map has three more blues, all between Line and Sky: for the borders of count
 
 - **Number** (bold, 2.625rem on a phone and 3.5rem on a wide screen; the total is a little bigger): distance and points. Digits all have the same width.
 - **Title** (bold, 1.5625rem): the name of the place, once it is known.
-- **Clue** (regular, 1.25rem on a phone and 1.5625rem on a wide screen): the clues are the biggest words in a round.
+- **Clue** (regular, 1rem on a phone and 1.125rem on a wide screen): the clues run on from one line to the next, with a dot between them. A dot never starts a line.
 - **Body** (regular, 1rem) and **Small** (regular, 0.9375rem, in sky blue).
 
 ## Layout
@@ -126,16 +133,24 @@ There are no shadows, and the map is flat. Two soft shades keep words readable o
 
 ## Shapes
 
-Buttons, zoom controls and hints have gently rounded corners (8px). Edges are thin (1.5px). There are no cards, boxes or badges.
+Buttons, zoom controls and the note about keys on the map have gently rounded corners (8px). Edges are thin (1.5px). There are no cards, boxes or badges.
 
 ## Components
 
 ### Buttons
 
 - **Main button:** yellow with cabin-blue words, across the full width. There is one on each screen. Until there is a pin it is dark blue, and says what to do next: "Place your pin on the map".
-- **Quiet button:** only an outline, for what the player may do but doesn't have to. If something has a price, a second line gives it before the press.
+- **Quiet button:** only an outline, for what the player may do but doesn't have to. "Another Hint" is bold, with its price in red on a second line.
 - **Focus:** a yellow ring (3px) with a gap (3px).
 - **Double clicks:** the second press does nothing. The next screen has its main button in the same place, so it would skip a result.
+
+### Rows that open
+
+A small triangle in front of a row says that it opens, and it turns when the row does. In the summary, each answer opens to one line about the place and a link to its article. Only one is open at a time, and the page scrolls just far enough to show all of it.
+
+### Sharing
+
+The main button of the summary. On a phone it says "Share results" and opens the phone's own share menu. On a computer it says "Copy results", and then "Copied" for three seconds.
 
 ### On the map
 
@@ -160,6 +175,6 @@ The camera first moves to show both places, with enough around them to see where
 
 ### Don't:
 
-- **Don't** add a second accent colour, or use yellow for decoration.
+- **Don't** add another accent colour, or use yellow or red for decoration.
 - **Don't** add cards, progress bars, badges or shadows.
 - **Don't** add motion that competes with the flight.
