@@ -42,7 +42,11 @@ jobs:
       - run: pnpm check
 
   browser-tests:
-    name: Browser tests
+    name: Browser tests (${{ matrix.device }})
+    strategy:
+      fail-fast: false
+      matrix:
+        device: [desktop, phone]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     # Playwright's image comes with the browsers and everything they need. Its version has to match
@@ -61,12 +65,25 @@ jobs:
           require-lockfile: true
 
       # Firefox can only draw the map in a real window, so it gets a virtual screen to open one on.
-      - run: xvfb-run --auto-servernum pnpm test:e2e
+      - run: xvfb-run --auto-servernum pnpm test:e2e --project='${{ matrix.device }}-*'
 
       - name: Keep the report if a test failed
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.device }}
           path: apps/web/playwright-report/
           retention-days: 7
+
+  # The rules for main ask for this name. It has to run even after a failure, because GitHub would
+  # count a skipped check as passed.
+  all-browser-tests:
+    name: Browser tests
+    needs: browser-tests
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: test "$RESULT" = success
+        env:
+          RESULT: ${{ needs.browser-tests.result }}
