@@ -14,10 +14,15 @@ interface Props {
 export function Summary({ game, send, heading, linkToNext }: Props) {
   return (
     <div className="panel">
-      <h1 className="total" ref={heading} tabIndex={-1}>
-        <strong>{formatPoints(totalPoints(game))}</strong>{' '}
-        <span>of {formatPoints(RULES.roundsPerDay * RULES.maxRoundPoints)} points</span>
-      </h1>
+      <div className="total">
+        <h1 ref={heading} tabIndex={-1} aria-describedby="total">
+          Thanks for Playing!
+        </h1>
+        <p id="total">
+          <strong>{formatPoints(totalPoints(game))}</strong>{' '}
+          <span>of {formatPoints(RULES.roundsPerDay * RULES.maxRoundPoints)} points</span>
+        </p>
+      </div>
 
       <ol className="rounds">
         {results(game).map(({ place, distanceKm, points }) => (

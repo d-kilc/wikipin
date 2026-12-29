@@ -39,7 +39,7 @@ test('can be played with only the keyboard', async ({ page }) => {
     await pressEnter();
   }
 
-  await expect(mainHeadingOf(page)).toContainText('of 5,000 points');
+  await expect(mainHeadingOf(page)).toHaveText('Thanks for Playing!');
   await expect(mainHeadingOf(page)).toBeFocused();
 });
 

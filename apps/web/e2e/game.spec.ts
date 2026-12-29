@@ -66,8 +66,10 @@ test('plays a whole game', async ({ page }) => {
     await goOn(page, i === 4 ? 'See your total' : 'Next round');
   }
 
-  await expect(mainHeadingOf(page)).toContainText('of 5,000 points');
-  expect(numberIn(await mainHeadingOf(page).locator('strong').innerText())).toBe(total);
+  await expect(mainHeadingOf(page)).toHaveText('Thanks for Playing!');
+  await expect(mainHeadingOf(page)).toHaveAccessibleDescription(
+    `${total.toLocaleString('en')} of 5,000 points`,
+  );
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(5);
 
   await goOn(page, 'Play again');
@@ -125,7 +127,7 @@ test.describe('a double click presses only one button:', () => {
     await page.getByRole('button', { name: 'See your total' }).dblclick();
 
     await page.waitForTimeout(700);
-    await expect(mainHeadingOf(page)).toContainText('of 5,000 points');
+    await expect(mainHeadingOf(page)).toHaveText('Thanks for Playing!');
   });
 
   test('Play again', async ({ page }) => {

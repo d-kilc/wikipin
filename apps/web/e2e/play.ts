@@ -98,7 +98,7 @@ export async function resume(page: Page, phase: 'revealed' | 'finished', rounds:
     JSON.stringify({ version: 1, phase, guesses, current: null }),
   );
   await page.goto('/');
-  await expect(mainHeadingOf(page)).toContainText(phase === 'revealed' ? 'away' : 'of 5,000');
+  await expect(mainHeadingOf(page)).toContainText(phase === 'revealed' ? 'away' : 'Thanks');
 }
 
 /** The distance over the surface of the Earth, worked out separately from the game's own code. */
