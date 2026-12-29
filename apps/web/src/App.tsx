@@ -90,7 +90,7 @@ function Game({ game, send }: GameProps) {
         {game.phase === 'guessing' && <Round game={game} send={send} />}
         {game.phase === 'revealed' && <Reveal game={game} send={send} heading={heading} />}
         {game.phase === 'finished' && (
-          <Summary game={game} send={send} heading={heading} linkToNext={practice.linkToNext} />
+          <Summary game={game} send={send} heading={heading} practice={practice} />
         )}
       </main>
     </Frame>
