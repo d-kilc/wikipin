@@ -27,11 +27,15 @@ export function PlayerPin({ map, at, onMove }: Props) {
       const { lat, lng } = marker.getLngLat();
       onMove({ lat, lon: lng });
     };
+    // Over the panel or outside the window, MapLibre itself doesn't notice that the mouse lets go.
+    const letGo = () => map.fire('mouseup');
     marker.on('dragend', drop);
+    window.addEventListener('mouseup', letGo);
     return () => {
       marker.off('dragend', drop);
+      window.removeEventListener('mouseup', letGo);
     };
-  }, [marker, onMove]);
+  }, [map, marker, onMove]);
 
   useEffect(() => {
     marker.setLngLat([at.lon, at.lat]);

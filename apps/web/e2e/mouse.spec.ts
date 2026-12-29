@@ -27,3 +27,20 @@ test('a click on the pin leaves it where it is', async ({ page }) => {
   await page.waitForTimeout(100);
   expect(await readPin(page)).toEqual(before);
 });
+
+test('the pin can be let go outside the map', async ({ page }) => {
+  await page.goto('/');
+  await pressMap(page, 0.4, 0.5);
+  const before = await readPin(page);
+
+  await pinOf(page).hover();
+  await page.mouse.down();
+  await page.mouse.move(700, 300, { steps: 5 });
+  await page.mouse.move(1200, 300, { steps: 5 });
+  await page.mouse.up();
+  expect((await readPin(page)).lon).toBeGreaterThan(before.lon + 60);
+
+  const box = await pinOf(page).boundingBox();
+  await page.mouse.move(300, 300, { steps: 5 });
+  expect(await pinOf(page).boundingBox()).toEqual(box);
+});
