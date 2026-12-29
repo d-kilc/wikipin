@@ -2,51 +2,39 @@
 
 Last updated: 2026-12-28
 
-**Milestone 0, the foundation, is done. Milestone 1, a playable prototype, comes next.** There is no game yet, only an empty page.
+**Milestone 1, a playable prototype, is built.** It is done once the owner has finished a game on a laptop and on a phone. Milestone 2, the AWS setup, comes next.
 
 ## What works
 
-- `pnpm dev` starts the page at http://localhost:5173.
+- `pnpm dev` starts the game at http://localhost:5173, and `pnpm phone` serves it to a phone on the same Wi-Fi.
+- There are two practice puzzles of five rounds each, with clues to read, clues to buy, a pin, a result after every round and a total at the end.
+- The pin can be placed by mouse, touch or keyboard. With the keyboard, arrow keys move a crosshair and Enter places the pin.
+- A refresh brings the player back to the exact same round.
+- It fits phones held upright or sideways, and text twice the usual size.
+- If the puzzle or the map doesn't load, the game says so and offers another try.
 - `pnpm check` runs linting, type checks, unit tests, the build with its size limit, and the secret scan.
-- `pnpm test:e2e` checks the page in Chrome, Firefox and Safari's engine, at phone and desktop sizes.
-- GitHub Actions runs all of that on every pull request.
-- Git hooks run the quick checks before each commit and refuse pushes to `main`.
-- GitHub protects `main` too. See [decision 5](decisions/005-go-public-early.md).
+- `pnpm test:e2e` plays whole games in Chrome, Firefox and Safari's engine, at phone and desktop sizes.
+- GitHub Actions runs all of that on every pull request, and GitHub protects `main`. See [decision 5](decisions/005-go-public-early.md).
 
-## Next: Milestone 1, a playable prototype
+## Not built yet
 
-1. Run `plan-eng-review` before writing any game code.
-2. Write the game rules, tests first: scoring, distances, puzzle format and round states.
-3. Choose the look. Impeccable shows a few directions, and the owner picks one before any screens are built.
-4. Build the map and screens: pins by mouse, touch and keyboard, then the reveal, the summary and a retry message. A refresh restores the exact round.
-5. Add ten rounds, as two practice puzzles of five.
-6. Test full games in the browser. Then the owner plays one on a laptop and one on a phone.
-
-Daily dates, stats, sharing, full accessibility and speed targets come in Milestone 4.
-
-### The five extra places
-
-These join the brief's five starter rounds. All ten are for practice only and never become daily puzzles. Every clue is a real category, checked on 2026-12-28.
-
-| Place           | Wikidata ID | Lat, lon                  | Starting clues                                                                    | Extra clues, in order                                                                                     |
-| --------------- | ----------- | ------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Woodstock       | Q164815     | 41.70138889, -74.88027778 | Commemorative stamps · Media franchises · Free festivals                          | Hippie movement · Catskills · 1969 in New York (state)                                                    |
-| Terracotta Army | Q47672      | 34.385, 109.273056        | Infantry units and formations · Funerary art · 1974 archaeological discoveries    | Sculptures of horses · Qin dynasty · Museums in Xi'an                                                     |
-| Robben Island   | Q192493     | -33.805, 18.37            | Penguin colonies · Nature reserves · Prison islands                               | South African heritage sites · Nelson Mandela · Suburbs of Cape Town                                      |
-| Tunguska event  | Q125953     | 60.90305556, 101.90972222 | Unsolved problems in physics · 1908 explosions · 20th-century astronomical events | Meteorite falls · June 1908 in Asia · Natural disasters in Siberia                                        |
-| Emu War         | Q14665      | -31.02711, 118.48622      | Pest control campaigns · 1932 in military history · November 1932 in Oceania      | Australian humour · Non-combat military operations involving Australia · Agriculture in Western Australia |
-
-- The Emu War's coordinates come from Wikidata, because its Wikipedia article has none.
-- "November 1932 in Oceania" and Timbuktu's "History of the Sahara" are a little too regional for starting clues. The playtest will show whether that matters.
-- The one-line summaries still have to be fetched from Wikidata.
+- **Milestone 2:** the AWS setup and a live site. Before it goes live, the page has to credit Wikipedia and say that we aren't affiliated with the Wikimedia Foundation. The About page that will do this only comes in Milestone 4.
+- **Milestone 3:** the puzzle pipeline and real daily puzzles.
+- **Milestone 4:** daily dates, stats, sharing, and the full accessibility and speed targets.
 
 ## Open questions
 
+- Should the map's lines come from Natural Earth instead of OpenFreeMap? The owner can compare the two. With Natural Earth, a game loads 1.5 MB on a phone instead of 13 MB, and nothing comes from another company's server.
+- The brief asks for a light mode, and the chosen look is dark. Is one look enough?
+- Do "November 1932 in Oceania" (Emu War) and "History of the Sahara" (Timbuktu) give too much away as starting clues? The playtest should show it.
 - Is the AWS account new, and is it on the Free Tier? This has to be known before Milestone 2.
 - Which domain should the site use? It has to be chosen before Milestone 5.
 
 ## Known problems
 
 - Edge and real phones haven't been tested.
+- The map is heavy: about 13 MB for a game on a phone. [Decision 6](decisions/006-the-map.md) says why.
+- Getting from the map to "Confirm pin" takes about eight presses of the Tab key.
+- When the last clue is bought, its button disappears and the keyboard focus is lost. The next press of Tab still goes to "Confirm pin".
+- With the game open in two tabs, the tab that saved last wins.
 - When Dependabot updates Playwright, the browser tests fail until someone also updates the image version in `ci.yml`. The error message says which version it needs.
-- With double-size text on a screen 320 pixels wide, the title runs off the side. Milestone 1 replaces this page, and its design has to pass that test.

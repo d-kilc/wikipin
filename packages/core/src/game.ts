@@ -120,9 +120,10 @@ export function visibleClues(game: Guessing): string[] {
   return [...startingClues, ...extraClues.slice(0, game.extraClues)];
 }
 
-/** What a perfect pin scores after buying this many clues. */
-export function worth(extraClues: ExtraClues): number {
-  return points(0, extraClues);
+/** What a perfect pin scores, now and after buying one more clue. There may be none left to buy. */
+export function roundWorth({ extraClues }: Guessing) {
+  const oneMore = ONE_MORE_CLUE[extraClues];
+  return { now: points(0, extraClues), afterNextClue: oneMore && points(0, oneMore) };
 }
 
 export interface RoundResult {

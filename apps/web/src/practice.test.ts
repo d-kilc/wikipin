@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { parsePuzzle } from '@wikiplace/core';
 import { describe, expect, it } from 'vitest';
+import { choosePractice, PRACTICE_PUZZLES } from './practice.ts';
 
 const folder = new URL('../public/puzzles/', import.meta.url);
 const files = readdirSync(folder).filter((name) => name.endsWith('.json'));
@@ -8,7 +9,7 @@ const read = (name: string) => parsePuzzle(JSON.parse(readFileSync(new URL(name,
 
 describe('the practice puzzles', () => {
   it('are the only puzzles in this public repo', () => {
-    expect(files).toEqual(['practice-1.json', 'practice-2.json']);
+    expect(files).toEqual(PRACTICE_PUZZLES.map((name) => `${name}.json`));
   });
 
   it.each(files)('%s is complete and has the right number', (name) => {
@@ -31,4 +32,21 @@ describe('the practice puzzles', () => {
       );
     }
   });
+});
+
+describe('choosePractice', () => {
+  it.each([
+    ['', 'practice-1', '?practice=2'],
+    ['?practice=1', 'practice-1', '?practice=2'],
+    ['?practice=2', 'practice-2', '?practice=1'],
+  ])('opens the puzzle in "%s" and links to the other one', (search, name, linkToNext) => {
+    expect(choosePractice(search)).toMatchObject({ name, linkToNext });
+  });
+
+  it.each(['?practice=0', '?practice=3', '?practice=1.5', '?practice=length', '?practice='])(
+    'opens the first puzzle for "%s"',
+    (search) => {
+      expect(choosePractice(search).name).toBe('practice-1');
+    },
+  );
 });

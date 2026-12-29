@@ -7,6 +7,7 @@ Good ideas that aren't in version 1. Add them here instead of building them.
 - An archive of past puzzles
 - A hard mode without borders
 - Themed weeks
+- The final map as a globe, so that flights over the poles look right
 - A leaderboard. Scoring has to move to a server first, because today's answers are in the file sent to the browser.
 
 ## Not planned

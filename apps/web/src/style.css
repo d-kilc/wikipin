@@ -1,12 +1,480 @@
-/* Only enough to be readable. The real design comes with the first playable version. */
-:root {
-  color-scheme: light dark;
-  color: light-dark(#1a1a1a, #f0f0f0);
-  background: light-dark(#ffffff, #1a1a1a);
-  font-family: system-ui, sans-serif;
-  line-height: 1.5;
+/* The screen on the back of an airline seat: a big, dim map with a few words under it. */
+
+@font-face {
+  font-family: "B612";
+  font-weight: 400;
+  font-display: swap;
+  src: url("./fonts/B612-400.woff2") format("woff2");
 }
 
-body {
-  margin: 1.5rem;
+@font-face {
+  font-family: "B612";
+  font-weight: 700;
+  font-display: swap;
+  src: url("./fonts/B612-700.woff2") format("woff2");
+}
+
+:root {
+  --cabin: #071b33; /* Also the colour of the deepest sea, so the map runs into the panel. */
+  --white: #ffffff;
+  --sky: #9fc3e6;
+  --line: #2b5178;
+  --yellow: #ffd23f; /* Only for what belongs to the player: the pin, the route, the next step. */
+  --edge: 1.125rem;
+  /* Sideways, a phone's camera or rounded corners can cover the edge. */
+  --left: max(var(--edge), env(safe-area-inset-left));
+  --right: max(var(--edge), env(safe-area-inset-right));
+  --panel-width: clamp(20rem, 34vw, 26.25rem); /* When the words are beside the map. */
+
+  color-scheme: dark;
+  color: var(--white);
+  background: var(--cabin);
+  accent-color: var(--yellow);
+  font-family: "B612", system-ui, sans-serif;
+  line-height: 1.4;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+ol {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2 {
+  font-weight: 700;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* Headings get focus from the page itself, when a new screen opens. */
+h1:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+::selection {
+  color: var(--cabin);
+  background: var(--yellow);
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
+
+strong,
+b {
+  font-variant-numeric: tabular-nums;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- The frame ---------- */
+
+header {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: max(0.875rem, env(safe-area-inset-top)) var(--right) 2rem var(--left);
+  background: linear-gradient(rgb(7 27 51 / 0.9), rgb(7 27 51 / 0.65) 45%, transparent);
+  pointer-events: none;
+}
+
+header * {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+header .name {
+  font-weight: 700;
+}
+
+.game {
+  display: grid;
+  grid-template-rows: minmax(13rem, 1fr) auto;
+  min-height: 100dvh;
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  padding: 1rem var(--right) 0 var(--left);
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  display: grid;
+  place-content: center;
+  gap: 1rem;
+  min-height: 100dvh;
+  padding: var(--edge);
+}
+
+.notice h1 {
+  font-size: 1.5rem;
+}
+
+/* Most of the time loading is over before anyone could read about it. */
+.loading {
+  animation: appear 0.2s 0.5s backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* At the bottom on every screen, so the main button is always in the same place. */
+.actions {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: auto;
+  padding-bottom: max(var(--edge), env(safe-area-inset-bottom));
+}
+
+/* It also stays in sight while the rest scrolls, unless that would leave no room for the rest. */
+@media (min-height: 22rem), (orientation: landscape) and (min-width: 560px) and (min-height: 18rem) {
+  .actions {
+    position: sticky;
+    bottom: 0;
+    background: var(--cabin);
+  }
+
+  .actions::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 100%;
+    height: 1.125rem;
+    background: linear-gradient(transparent, var(--cabin));
+    pointer-events: none;
+  }
+}
+
+.button {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.6875rem 0.875rem;
+  color: var(--white);
+  background: transparent;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation; /* Two quick taps shouldn't zoom the page. */
+}
+
+/* Two lines are easier to read from the left. */
+.button:has(small) {
+  text-align: left;
+}
+
+.button small {
+  display: block;
+  color: var(--sky);
+  font-size: 0.9375rem;
+  text-wrap: balance;
+}
+
+.button:hover {
+  border-color: var(--sky);
+}
+
+.button:active {
+  background: rgb(159 195 230 / 0.12);
+}
+
+.main-button {
+  display: grid;
+  place-content: center;
+  min-height: 3.5rem;
+  color: var(--cabin);
+  background: var(--yellow);
+  border-color: var(--yellow);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.main-button:hover {
+  background: #ffdd6b;
+  border-color: #ffdd6b;
+}
+
+.main-button:active {
+  background: #f0bf1f;
+  border-color: #f0bf1f;
+}
+
+.main-button:disabled {
+  color: var(--sky);
+  background: #12304f;
+  border-color: #12304f;
+  font-weight: 400;
+  cursor: default;
+}
+
+/* ---------- Round ---------- */
+
+.clues {
+  display: grid;
+  gap: 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  list-style: none;
+}
+
+/* A clue that was just bought arrives in the player's own colour. */
+@media (prefers-reduced-motion: no-preference) {
+  .clues > :nth-child(n + 4) {
+    animation: arrive 1.6s ease-out;
+  }
+}
+
+@keyframes arrive {
+  from,
+  40% {
+    color: var(--yellow);
+  }
+}
+
+.no-clues-left {
+  color: var(--sky);
+  text-wrap: balance;
+}
+
+/* ---------- Big numbers with small words under them ---------- */
+
+.result strong,
+.total strong {
+  display: block;
+  font-size: 2.625rem;
+  line-height: 1;
+  overflow-wrap: normal;
+}
+
+.total strong {
+  font-size: min(3.25rem, 22vw);
+}
+
+.result span,
+.total span {
+  display: block;
+  margin-top: 0.375rem;
+  color: var(--sky);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.total span {
+  font-size: 1.0625rem;
+}
+
+/* ---------- Reveal ---------- */
+
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+}
+
+.answer {
+  display: grid;
+  gap: 0.375rem;
+  padding-top: 0.875rem;
+  border-top: 1.5px solid var(--line);
+}
+
+.answer h2 {
+  font-size: 1.5625rem;
+}
+
+.answer summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.answer ol {
+  padding: 0.375rem 0 0 1.75rem;
+}
+
+/* ---------- Summary ---------- */
+
+.rounds {
+  list-style: none;
+}
+
+/* A long name, or large text, puts the numbers on a line of their own. */
+.rounds li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.875rem;
+  padding: 0.6875rem 0;
+  border-top: 1.5px solid var(--line);
+}
+
+.rounds strong {
+  flex: 1 1 7rem;
+  font-size: 1.125rem;
+  line-height: 1.2;
+}
+
+.rounds li > span {
+  margin-left: auto;
+  color: var(--sky);
+  overflow-wrap: normal;
+}
+
+.rounds b {
+  min-width: 3.5rem;
+  margin-left: auto;
+  font-size: 1.3125rem;
+  overflow-wrap: normal;
+  text-align: right;
+}
+
+/* ---------- Map ---------- */
+
+.map {
+  position: relative;
+  overflow: hidden;
+  background: #0a2443;
+}
+
+/* Two classes, because MapLibre's own styles load later and would win against one. */
+.map > .map-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.map-note {
+  display: grid;
+  gap: 1rem;
+  place-content: center;
+  height: 100%;
+  padding: 4rem var(--edge) var(--edge);
+  color: var(--sky);
+}
+
+/* ---------- Wide screens: the map on the left, the words on the right ---------- */
+
+@media (min-width: 900px), (orientation: landscape) and (min-width: 560px) {
+  :root {
+    --edge: 1.5rem;
+  }
+
+  .game {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--panel-width);
+    height: 100dvh;
+  }
+
+  /* The shade behind the name of the game is only for the map. */
+  header:has(+ .game) {
+    background-repeat: no-repeat;
+    background-size: calc(100% - var(--panel-width)) 100%;
+  }
+
+  /* It starts below the title and fades out there, so scrolled text doesn't run through the title. */
+  .panel {
+    overflow-y: auto;
+    margin-top: 3rem;
+    padding: 1rem var(--right) 0 var(--edge);
+    scroll-padding-top: 1rem;
+    mask-image: linear-gradient(transparent, #000 1rem);
+  }
+}
+
+@media (min-width: 900px) and (min-height: 600px) {
+  header {
+    padding-top: 1.25rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .clues {
+    gap: 0.875rem;
+    font-size: 1.5625rem;
+  }
+
+  .result {
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .result strong {
+    font-size: 3.5rem;
+  }
+}
+
+/* A phone on its side. Everything is a bit tighter, so that three clues fit above the buttons. */
+@media (orientation: landscape) and (min-width: 560px) and (max-height: 30rem) {
+  :root {
+    --edge: 1.125rem;
+    --panel-width: calc(clamp(296px, 45vw, 20.75rem) + var(--right));
+  }
+
+  .panel {
+    gap: 0.75rem;
+    margin-top: 2.5rem;
+  }
+
+  .clues {
+    gap: 0.375rem;
+    font-size: 1.0625rem;
+  }
+
+  .result strong,
+  .total strong {
+    font-size: 2.25rem;
+  }
+
+  .actions {
+    gap: 0.5rem;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  .button {
+    padding-block: 0.4375rem;
+  }
+
+  .main-button {
+    min-height: 3rem;
+  }
 }

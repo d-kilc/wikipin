@@ -4,7 +4,13 @@ import { jsBudget } from './vite/js-budget.ts';
 
 export default defineConfig({
   plugins: [react(), jsBudget(100)],
+  // MapLibre finds its background worker by itself, and Vite's bundling for development breaks that.
+  optimizeDeps: { exclude: ['maplibre-gl'] },
+  // MapLibre alone is about a megabyte before compression. It loads after the first screen, which
+  // has a limit of its own above.
+  build: { chunkSizeWarningLimit: 1100 },
   // A fixed port, so a second copy fails loudly instead of quietly moving somewhere else.
   server: { port: 5173, strictPort: true },
-  preview: { port: 4173, strictPort: true },
+  // Without headers for other sites, as on the real server. With them, Safari loads fonts twice.
+  preview: { port: 4173, strictPort: true, cors: false },
 });

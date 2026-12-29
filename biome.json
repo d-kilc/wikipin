@@ -4,6 +4,7 @@
   "files": { "includes": ["**", "!docs/BRIEF.md"] },
   "formatter": { "indentStyle": "space", "lineWidth": 100 },
   "javascript": { "formatter": { "quoteStyle": "single" } },
+  "markdown": { "parser": { "frontmatter": true } },
   "linter": {
     "rules": {
       "correctness": { "useImportExtensions": "error" },

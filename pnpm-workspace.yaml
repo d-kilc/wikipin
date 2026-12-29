@@ -1,6 +1,7 @@
 packages:
   - apps/*
   - packages/*
+  - tools/*
 
 # Write exact versions, so an update is always a visible change.
 saveExact: true

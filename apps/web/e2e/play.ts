@@ -1,0 +1,87 @@
+import { readFileSync } from 'node:fs';
+import { expect, type Page } from '@playwright/test';
+import { type LatLon, type Puzzle, parsePuzzle } from '@wikiplace/core';
+
+export const puzzle: Puzzle = parsePuzzle(
+  JSON.parse(readFileSync(new URL('../public/puzzles/practice-1.json', import.meta.url), 'utf8')),
+);
+
+export const mapOf = (page: Page) => page.getByRole('application', { name: 'World map' });
+export const pinOf = (page: Page) => page.getByRole('img', { name: /^Your pin/ });
+export const cluesOf = (page: Page) =>
+  page.getByRole('list', { name: 'Clues' }).getByRole('listitem');
+export const confirmOf = (page: Page) => page.getByRole('button', { name: 'Confirm pin' });
+export const mainHeadingOf = (page: Page) => page.getByRole('heading', { level: 1 });
+
+/** Clicks or taps the map. `across` and `down` go from 0 to 1. */
+export async function pressMap(page: Page, across: number, down: number, times: 1 | 2 = 1) {
+  const box = await mapOf(page).boundingBox();
+  if (!box) throw new Error('The map is not on the page');
+  const [x, y] = [box.x + box.width * across, box.y + box.height * down];
+
+  const isTouch = await page.evaluate(() => navigator.maxTouchPoints > 0);
+  if (!isTouch) await page.mouse.click(x, y, { clickCount: times });
+  else for (let i = 0; i < times; i++) await page.touchscreen.tap(x, y);
+  await expect(pinOf(page)).toBeVisible();
+}
+
+/** Reads where the pin is from the label that screen readers use. */
+export async function readPin(page: Page): Promise<LatLon> {
+  const label = (await pinOf(page).getAttribute('aria-label')) ?? '';
+  const [, lat, south, lon, west] =
+    label.match(/([\d.]+)° (?:north|(south)), ([\d.]+)° (?:east|(west))/) ?? [];
+  if (!lat || !lon) throw new Error(`Can't read a position from "${label}"`);
+  return { lat: Number(lat) * (south ? -1 : 1), lon: Number(lon) * (west ? -1 : 1) };
+}
+
+/** How far away the pin was, how many points that gave, and what the place is. */
+export const readResult = (page: Page) =>
+  Promise.all([
+    mainHeadingOf(page).innerText(),
+    page.getByText(/^[\d,]+\s*points?$/).innerText(),
+    page.getByRole('heading', { level: 2 }).innerText(),
+  ]);
+
+/** Presses a button at the speed of a person. It would ignore anything faster: see `Actions.tsx`. */
+async function press(page: Page, name: string) {
+  await page.waitForTimeout(600);
+  await page.getByRole('button', { name }).click();
+}
+
+export async function buyClue(page: Page) {
+  await expect(cluesOf(page).first()).toBeVisible();
+  const count = await cluesOf(page).count();
+  await press(page, 'Show another clue');
+  await expect(cluesOf(page)).toHaveCount(count + 1);
+}
+
+export async function confirmPin(page: Page) {
+  await press(page, 'Confirm pin');
+  await expect(mainHeadingOf(page)).toContainText('away');
+}
+
+/** Leaves a screen for the next one. */
+export const goOn = (page: Page, button: 'Next round' | 'See your total' | 'Play again') =>
+  press(page, button);
+
+/** Opens the game as if the player had already guessed this often, always at 40° north, 30° east. */
+export async function resume(page: Page, phase: 'revealed' | 'finished', rounds: number) {
+  const guesses = puzzle.rounds
+    .slice(0, rounds)
+    .map(({ id }) => ({ id, lat: 40, lon: 30, extraClues: 0 }));
+  await page.addInitScript(
+    (save) => localStorage.setItem('wikiplace:practice-1', save),
+    JSON.stringify({ version: 1, phase, guesses, current: null }),
+  );
+  await page.goto('/');
+  await expect(mainHeadingOf(page)).toContainText(phase === 'revealed' ? 'away' : 'of 5,000');
+}
+
+/** The distance over the surface of the Earth, worked out separately from the game's own code. */
+export function kmBetween(a: LatLon, b: LatLon): number {
+  const rad = (degrees: number) => (degrees * Math.PI) / 180;
+  const cosine =
+    Math.sin(rad(a.lat)) * Math.sin(rad(b.lat)) +
+    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.cos(rad(a.lon - b.lon));
+  return 6371 * Math.acos(Math.min(1, cosine));
+}

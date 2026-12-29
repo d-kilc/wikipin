@@ -21,6 +21,7 @@
     "check:unit": "vitest run",
     "dev": "pnpm --filter @wikiplace/web dev",
     "format": "biome check --write",
+    "phone": "pnpm --filter @wikiplace/web phone",
     "prepare": "git config core.hooksPath .githooks || true",
     "test": "vitest",
     "test:e2e": "pnpm --filter @wikiplace/web test:e2e",

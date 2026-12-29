@@ -60,7 +60,8 @@ jobs:
           cache: true
           require-lockfile: true
 
-      - run: pnpm test:e2e
+      # Firefox can only draw the map in a real window, so it gets a virtual screen to open one on.
+      - run: xvfb-run --auto-servernum pnpm test:e2e
 
       - name: Keep the report if a test failed
         if: failure()
