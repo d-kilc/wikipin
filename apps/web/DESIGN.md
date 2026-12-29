@@ -112,9 +112,11 @@ A satellite picture at the brightness of a dark cabin, with white words and a si
 
 ## Layout
 
-On a phone the map is on top and the panel below it. On a wide screen, or a phone held sideways, the panel moves to the right (20rem to 26.25rem wide). The margins are 1.125rem on a phone and 1.5rem beside the map.
+On a phone the map is on top and the panel below it. On a wide screen the panel is on the right (20rem to 26.25rem wide). It starts below the title and fades out there, so scrolled text never runs through the title. The margins are 1.125rem on a phone and 1.5rem beside the map.
 
-**The Same Place Rule.** The main button is at the bottom of the panel on every screen, within reach of a thumb. It stays in sight while the rest scrolls.
+A phone held sideways has the map and the panel side by side too, with smaller text and tighter buttons. Three clues and both buttons then fit on a screen 320 pixels high.
+
+**The Same Place Rule.** The main button is at the bottom of the panel on every screen, within reach of a thumb. It stays in sight while the rest scrolls, unless the screen is so low that nothing else would fit.
 
 ## Elevation & Depth
 
@@ -131,10 +133,15 @@ Buttons, zoom controls and hints have gently rounded corners (8px). Edges are th
 - **Main button:** yellow with cabin-blue words, across the full width. There is one on each screen. Until there is a pin it is dark blue, and says what to do next: "Place your pin on the map".
 - **Quiet button:** only an outline, for what the player may do but doesn't have to. If something has a price, a second line gives it before the press.
 - **Focus:** a yellow ring (3px) with a gap (3px).
+- **Double clicks:** the second press does nothing. The next screen has its main button in the same place, so it would skip a result.
+
+### On the map
+
+- **Pin:** yellow, 30 by 40 pixels. A mouse can drag it. Fingers reach the map behind it, because on a phone the pin can cover half a continent.
+- **Crosshair:** yellow with a dark edge, and only there while the keyboard moves it. It lies above the pin.
 
 ### The flight
 
-- **Pin:** yellow, 30 by 40 pixels, with a bigger invisible area so that a finger can grab it.
 - **Route:** the shortest way over the globe, in yellow on a dark edge, so it shows on ice and desert alike.
 - **Plane:** white, 56 pixels on a phone and up to 89 on a big screen, but never longer than a third of its route.
 - **Real place:** a white ring. The plane stops just short of it.
