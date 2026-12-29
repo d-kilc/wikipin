@@ -81,11 +81,15 @@ for (const [phone, size] of Object.entries({
   });
 }
 
-for (const [text, size] of Object.entries({ normal: '100%', large: '130%' })) {
-  test(`a small phone with ${text} text shows what opens in the summary`, async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 568 });
+for (const { phone, text, ...size } of [
+  { phone: 'a small phone', text: '100%', width: 320, height: 568 },
+  { phone: 'a small phone with large text', text: '130%', width: 320, height: 568 },
+  { phone: 'a small phone on its side', text: '100%', width: 568, height: 320 },
+]) {
+  test(`${phone} shows what opens in the summary`, async ({ page }) => {
+    await page.setViewportSize(size);
     await resume(page, 'finished', 5);
-    await page.addStyleTag({ content: `html { font-size: ${size}; }` });
+    await page.addStyleTag({ content: `html { font-size: ${text}; }` });
 
     for (const { title } of puzzle.rounds) {
       await page.getByText(title, { exact: true }).click();
