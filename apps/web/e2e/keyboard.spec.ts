@@ -45,7 +45,7 @@ test('can be played with only the keyboard', async ({ page }) => {
 
 test('holding Enter presses a button only once', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Show another clue' }).focus();
+  await page.getByRole('button', { name: 'Another Hint' }).focus();
   for (let i = 0; i < 20; i++) {
     await page.keyboard.down('Enter');
     await page.waitForTimeout(60);

@@ -75,7 +75,7 @@ async function press(page: Page, name: string) {
 export async function buyClue(page: Page) {
   await expect(cluesOf(page).first()).toBeVisible();
   const count = await cluesOf(page).count();
-  await press(page, 'Show another clue');
+  await press(page, 'Another Hint');
   await expect(cluesOf(page)).toHaveCount(count + 1);
 }
 

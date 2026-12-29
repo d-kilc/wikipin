@@ -33,13 +33,11 @@ export function Round({ game, send }: Props) {
 
       <Actions>
         {afterNextClue === null ? (
-          <p className="no-clues-left">No more clues. The round is worth {formatPoints(now)}.</p>
+          <p className="no-hints-left">No more hints. The round is worth {formatPoints(now)}.</p>
         ) : (
           <button className="button" type="button" onClick={() => send({ type: 'buyClue' })}>
-            Show another clue
-            <small>
-              The round is then worth {formatPoints(afterNextClue)}, not {formatPoints(now)}
-            </small>
+            <b>Another Hint</b>
+            <small>−{formatPoints(now - afterNextClue)} possible points</small>
           </button>
         )}
         <button

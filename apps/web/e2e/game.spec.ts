@@ -84,7 +84,7 @@ test('a refresh keeps the clues, the pin and the result', async ({ page }) => {
 
   await page.reload();
   await expect(cluesOf(page)).toHaveCount(5);
-  await expect(page.getByText('worth 500, not 700')).toBeVisible();
+  await expect(page.getByText('−200 possible points')).toBeVisible();
   await expect(pinOf(page)).toBeVisible();
   expect(await readPin(page)).toEqual(pin);
 
@@ -111,9 +111,9 @@ test.describe('a double click presses only one button:', () => {
     await expect(page.getByRole('heading', { level: 2 })).toHaveText('Pompeii');
   });
 
-  test('Show another clue', async ({ page }) => {
+  test('Another Hint', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Show another clue' }).dblclick();
+    await page.getByRole('button', { name: 'Another Hint' }).dblclick();
 
     await page.waitForTimeout(700);
     await expect(cluesOf(page)).toHaveCount(4);
@@ -140,14 +140,14 @@ test.describe('a double click presses only one button:', () => {
 test('two different buttons can be pressed right after each other', async ({ page }) => {
   await page.goto('/');
   await pressMap(page, 0.6, 0.5);
-  await page.getByRole('button', { name: 'Show another clue' }).click();
+  await page.getByRole('button', { name: 'Another Hint' }).click();
   await confirmOf(page).click();
   await expect(mainHeadingOf(page)).toContainText('away');
 });
 
 test('a button that is pressed again and again keeps working', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Show another clue' }).evaluate(async (button) => {
+  await page.getByRole('button', { name: 'Another Hint' }).evaluate(async (button) => {
     for (let i = 0; i < 4; i++) {
       (button as HTMLElement).click();
       await new Promise((resolve) => setTimeout(resolve, 200));

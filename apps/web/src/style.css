@@ -20,6 +20,7 @@
   --sky: #9fc3e6;
   --line: #2b5178; /* Also the land. */
   --yellow: #ffd23f; /* Only for what belongs to the player: the pin, the route, the next step. */
+  --red: #ff6b6b; /* Only for what a hint costs. */
   --edge: 1.125rem;
   /* Sideways, a phone's camera or rounded corners can cover the edge. */
   --left: max(var(--edge), env(safe-area-inset-left));
@@ -183,7 +184,8 @@ header .name {
 }
 
 .button {
-  display: block;
+  display: grid;
+  place-content: center;
   width: 100%;
   min-height: 3rem;
   padding: 0.6875rem 0.875rem;
@@ -200,16 +202,9 @@ header .name {
   touch-action: manipulation; /* Two quick taps shouldn't zoom the page. */
 }
 
-/* Two lines are easier to read from the left. */
-.button:has(small) {
-  text-align: left;
-}
-
 .button small {
-  display: block;
-  color: var(--sky);
+  color: var(--red);
   font-size: 0.9375rem;
-  text-wrap: balance;
 }
 
 .button:hover {
@@ -221,8 +216,6 @@ header .name {
 }
 
 .main-button {
-  display: grid;
-  place-content: center;
   min-height: 3.5rem;
   color: var(--cabin);
   background: var(--yellow);
@@ -287,8 +280,9 @@ header .name {
   }
 }
 
-.no-clues-left {
+.no-hints-left {
   color: var(--sky);
+  text-align: center;
   text-wrap: balance;
 }
 
