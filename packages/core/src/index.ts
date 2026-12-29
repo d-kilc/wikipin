@@ -8,10 +8,10 @@ export {
   type RoundResult,
   reduce,
   results,
+  roundWorth,
   type StartedGame,
   totalPoints,
   visibleClues,
-  worth,
 } from './game.ts';
 export { type LatLon, shortestPath } from './geo.ts';
 export { type Puzzle, parsePuzzle } from './puzzle.ts';

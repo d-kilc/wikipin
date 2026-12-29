@@ -7,11 +7,11 @@ import {
   latestResult,
   reduce,
   results,
+  roundWorth,
   type StartedGame,
   startGame,
   totalPoints,
   visibleClues,
-  worth,
 } from './game.ts';
 import { testPuzzle } from './test-puzzle.ts';
 
@@ -168,8 +168,16 @@ describe('what the screens show', () => {
     ]);
   });
 
-  it('says what a perfect pin is still worth', () => {
-    expect(([0, 1, 2, 3] as const).map(worth)).toEqual([1000, 850, 700, 500]);
+  it('says what the round is worth, now and after one more clue', () => {
+    const afterBuying = (clues: number) =>
+      roundWorth(playTo('guessing', ...Array.from({ length: clues }, () => buyClue)));
+
+    expect([0, 1, 2, 3].map(afterBuying)).toEqual([
+      { now: 1000, afterNextClue: 850 },
+      { now: 850, afterNextClue: 700 },
+      { now: 700, afterNextClue: 500 },
+      { now: 500, afterNextClue: null },
+    ]);
   });
 
   it('works out the distance and points of the round just played', () => {
