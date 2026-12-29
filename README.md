@@ -12,6 +12,10 @@ For example, "Citadels", "Archaeoastronomy" and "1911 archaeological discoveries
   <img src="docs/images/phone-total.webp" width="250" alt="The end of the game of December 29 on a phone: Thanks for Playing, 3,344 of 5,000 points, and the five places. Pompeii is open and links to its Wikipedia article. Below them it says that the next game comes in 8 hours 42 minutes, above a button to share the results." />
 </p>
 
+A switch turns on labels, for those who find that too hard:
+
+![The map with labels on a laptop. Countries and seas in Europe, Africa and the Middle East have their names, and a switch in the corner says Labels.](docs/images/laptop-labels.webp)
+
 New players are shown around in their first round:
 
 <img src="docs/images/phone-tutorial.webp" width="774" alt="Three steps on a phone. Read the clues: they are Wikipedia categories, and one place is in all of them. The map is still dark. Pin the place: the map is lit, and the button for another hint too. Confirm your pin: a yellow pin is on Italy, and the closer it is, the more points it gets." />

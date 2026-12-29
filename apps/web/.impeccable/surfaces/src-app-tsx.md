@@ -11,12 +11,12 @@ related_targets: []
 - **Mode:** Operate
 - **Audience:** daily players on a phone, for 3 to 5 minutes. Portfolio visitors come second.
 - **Job:** read the clues, pin a place, see how far off it was
-- **Constraints:** one dark look (also on devices in light mode), no names on the map, map credits always visible, first screen under 100 KB of JavaScript, playable by keyboard
+- **Constraints:** one dark look (also on devices in light mode), no names on the map until the player asks for them, map credits always visible, first screen under 100 KB of JavaScript, playable by keyboard
 
 ## Direction contract
 
 - **THESIS:** The screen on the back of an airline seat during a long flight: one big, dim map with hardly anything on it, and your guess is a flight. It refuses the usual quiz app of cards and progress bars, and the usual dark dashboard.
-- **OWN-WORLD:** A flat, dark world that stays sharp however close you get, with quiet borders and no names. The sea and the panel are the same navy (#071b33), so the map runs into the text. White B612, the typeface drawn for Airbus cockpits. Yellow (#ffd23f) belongs to the player: the pin, the route and the main button. A white plane, far too big for the map.
+- **OWN-WORLD:** A flat, dark world that stays sharp however close you get, with quiet borders, and no names until the player turns them on. The sea and the panel are the same navy (#071b33), so the map runs into the text. White B612, the typeface drawn for Airbus cockpits. Yellow (#ffd23f) belongs to the player: the pin, the route and the main button. A white plane, far too big for the map.
 - **STORY:** Read three clues, tap the map, confirm. A plane flies from the pin to the real place, and the distance is the headline, in km and miles. After five flights the map shows all five routes, each answer opens to its article, and the results can be shared.
 - **FIRST VIEWPORT:** Phone, 390 by 844: the map fills the top two thirds and runs under the name of the game and "Round 3 of 5". Below it are three clues at 16 pixels with dots between them, then "Another Hint" with its price in red as a quiet outlined button, then "Confirm pin" across the full width in yellow, in reach of a thumb. Laptop: the map on the left and a 420 pixel panel on the right.
 - **FORM:** In-flight map, number 2 on my list of seven, chosen by the owner over the assigned number 3. seed:40e2554b366e2086
