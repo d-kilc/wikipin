@@ -116,7 +116,7 @@ test.describe('when something fails', () => {
     await missing;
     // The camera needs a second to get to the flight.
     await page.waitForTimeout(1000);
-    expect(await seaBetween(page, 0, 1)).toBeGreaterThan(0.1);
+    expect(await seaBetween(page, 0, 1)).toBeGreaterThan(0.2);
 
     await goOn(page, 'Next round');
     await pressMap(page, 0.6, 0.5);

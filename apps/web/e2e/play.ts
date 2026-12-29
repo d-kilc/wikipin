@@ -41,7 +41,7 @@ export async function seaBetween(page: Page, from: number, to: number): Promise<
     const image = new Image();
     image.src = `data:image/png;base64,${data}`;
     await image.decode();
-    const context = document.createElement('canvas').getContext('2d');
+    const context = new OffscreenCanvas(image.width, 1).getContext('2d');
     context?.drawImage(image, 0, 0);
     const pixels = context?.getImageData(0, 0, image.width, 1).data ?? [];
     const blues = Array.from(pixels).filter((_, i) => i % 4 === 2);
