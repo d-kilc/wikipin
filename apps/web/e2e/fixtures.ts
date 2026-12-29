@@ -11,7 +11,10 @@ export const MAP_SOURCE = {
   attribution:
     '<a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
 };
-/** Rough coasts and borders from Natural Earth, which is in the public domain. */
+/**
+ * Rough coasts and borders from Natural Earth, which is in the public domain. The one name on it,
+ * "Nowhere", is an invented country in the Atlantic.
+ */
 const WORLD = readFileSync(new URL('./world.pbf', import.meta.url));
 
 /** A day with the first practice puzzle. For the tests it is always this day. */

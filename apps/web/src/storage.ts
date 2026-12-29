@@ -41,3 +41,22 @@ export function rememberPlayer(): void {
     // They get the tutorial again next time.
   }
 }
+
+const LABELS = 'wikiplace:labels';
+
+/** Whether the map shows names. It doesn't until someone turns them on. */
+export function wantsLabels(): boolean {
+  try {
+    return localStorage.getItem(LABELS) === 'on';
+  } catch {
+    return false;
+  }
+}
+
+export function rememberLabels(isOn: boolean): void {
+  try {
+    localStorage.setItem(LABELS, isOn ? 'on' : 'off');
+  } catch {
+    // They stay as they are until the page is closed.
+  }
+}

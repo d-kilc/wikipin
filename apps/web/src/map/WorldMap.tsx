@@ -16,7 +16,7 @@ import { showRoutes, showWorld, worldView } from './camera.ts';
 import { PlayerPin } from './PlayerPin.tsx';
 import { Routes } from './Routes.tsx';
 import type { Route } from './route.ts';
-import { mapStyle } from './style.ts';
+import { LABELS, mapStyle } from './style.ts';
 
 setWorkerUrl(workerUrl);
 
@@ -27,6 +27,8 @@ export interface WorldMapProps {
   onPin: ((at: LatLon) => void) | null;
   /** What to show instead of an open round. The camera moves whenever this list is a new one. */
   routes: readonly Route[];
+  /** Whether to show the names of places. */
+  hasLabels: boolean;
   /** Whether `onLoad` has been called. */
   isLoaded: boolean;
   /** Called once the whole world can be seen. If that fails, this component throws. */
@@ -34,7 +36,14 @@ export interface WorldMapProps {
 }
 
 /** Everything that needs MapLibre. It is big, so `MapArea` loads this file after the clues. */
-export default function WorldMap({ pin, onPin, routes, isLoaded, onLoad }: WorldMapProps) {
+export default function WorldMap({
+  pin,
+  onPin,
+  routes,
+  hasLabels,
+  isLoaded,
+  onLoad,
+}: WorldMapProps) {
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MapLibre | null>(null);
   const [error, setError] = useState<Error | null>(null);
@@ -94,6 +103,12 @@ export default function WorldMap({ pin, onPin, routes, isLoaded, onLoad }: World
       map.off('wheel', letGo);
     };
   }, [map, isLoaded, routes]);
+
+  useEffect(() => {
+    if (!map || !isLoaded) return;
+    const visibility = hasLabels ? 'visible' : 'none';
+    for (const layer of LABELS) map.setLayoutProperty(layer, 'visibility', visibility);
+  }, [map, isLoaded, hasLabels]);
 
   const canPin = onPin !== null;
   useEffect(() => {

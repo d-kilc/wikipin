@@ -460,6 +460,7 @@ summary:hover::before {
 
 .map {
   position: relative;
+  container-type: inline-size;
   overflow: hidden;
 }
 

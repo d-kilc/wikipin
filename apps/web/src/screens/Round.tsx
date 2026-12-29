@@ -9,12 +9,14 @@ interface Props {
   send: (event: GameEvent) => void;
   /** Whether the player needs the tutorial. */
   isFirstRound: boolean;
+  /** Whether the map shows names. */
+  hasLabels: boolean;
   /** Takes the keyboard to the map. */
   goToMap: () => void;
 }
 
 /** The clues and the two things a player can do with them. */
-export function Round({ game, send, isFirstRound, goToMap }: Props) {
+export function Round({ game, send, isFirstRound, hasLabels, goToMap }: Props) {
   const { now, afterNextClue } = roundWorth(game);
   // Only a new player starts with the first step. A pin on the map always leads to the last one.
   const [hasRead, setRead] = useState(!isFirstRound);
@@ -32,7 +34,7 @@ export function Round({ game, send, isFirstRound, goToMap }: Props) {
   const mainButton = {
     1: { words: 'Next', press: () => setRead(true) },
     2: { words: 'Place your pin on the map', press: goToMap },
-    3: { words: 'Confirm pin', press: () => send({ type: 'confirm' }) },
+    3: { words: 'Confirm pin', press: () => send({ type: 'confirm', labels: hasLabels }) },
   }[step];
 
   return (

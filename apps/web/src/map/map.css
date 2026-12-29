@@ -91,6 +91,72 @@
   }
 }
 
+/* Across from the zoom buttons, in the same style. */
+.labels-switch {
+  position: absolute;
+  z-index: 3;
+  bottom: 1.75rem;
+  left: 0.625rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  color: var(--white);
+  background: rgb(7 27 51 / 0.82);
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.labels-switch:hover {
+  border-color: var(--sky);
+}
+
+/* With large text, the credits below it take two or three lines. */
+@container (width < 20rem) {
+  .labels-switch {
+    bottom: 2.625rem;
+  }
+}
+
+@container (width < 11.5rem) {
+  .labels-switch {
+    bottom: 3.5rem;
+  }
+}
+
+/* A track, with a knob that is on the left or on the right. */
+.labels-switch::after {
+  --track: transparent;
+  --knob: var(--sky);
+  content: "";
+  width: 2rem;
+  height: 1.125rem;
+  background: var(--track)
+    radial-gradient(circle at var(--at, 0.5rem), var(--knob) 0.3125rem, transparent 0.34375rem);
+  border: 1.5px solid var(--sky);
+  border-radius: 1rem;
+}
+
+.labels-switch[aria-checked="true"]::after {
+  --track: var(--sky);
+  --knob: var(--cabin);
+  --at: calc(100% - 0.5rem);
+}
+
+/* High contrast modes would leave out the knob. */
+@media (forced-colors: active) {
+  .labels-switch::after {
+    --sky: ButtonText;
+    --cabin: ButtonFace;
+    forced-color-adjust: none;
+  }
+}
+
 /* ---------- The player's pin ---------- */
 
 .pin {
