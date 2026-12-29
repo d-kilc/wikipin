@@ -13,6 +13,11 @@ test('can be played with only the keyboard', async ({ page }) => {
     }
     throw new Error(`Tab never got to "${name}"`);
   };
+  /** Not faster than a person, because the buttons ignore that. */
+  const pressEnter = async () => {
+    await page.waitForTimeout(600);
+    await page.keyboard.press('Enter');
+  };
 
   for (let round = 1; round <= 5; round++) {
     await expect(mainHeadingOf(page)).toHaveText(`Round ${round} of 5`);
@@ -26,13 +31,12 @@ test('can be played with only the keyboard', async ({ page }) => {
     await expect(pinOf(page)).toBeVisible();
 
     await tabTo('Confirm pin');
-    await page.keyboard.press('Enter');
+    await pressEnter();
     await expect(mainHeadingOf(page)).toContainText('away');
     await expect(mainHeadingOf(page)).toBeFocused();
 
-    await page.waitForTimeout(600);
     await tabTo(round === 5 ? 'See your total' : 'Next round');
-    await page.keyboard.press('Enter');
+    await pressEnter();
   }
 
   await expect(mainHeadingOf(page)).toContainText('of 5,000 points');

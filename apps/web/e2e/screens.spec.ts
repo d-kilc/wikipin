@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { cluesOf, mapOf, pressMap, readPin, resume } from './play.ts';
+import { buyClue, mapOf, pressMap, readPin, resume } from './play.ts';
 
 const SCREENS: Record<string, (page: Page) => Promise<unknown>> = {
   round: async (page) => {
@@ -42,8 +42,7 @@ for (const [name, open] of Object.entries(SCREENS)) {
 test('the main button is on screen without scrolling, even on a small phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/');
-  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Show another clue' }).click();
-  await expect(cluesOf(page)).toHaveCount(6);
+  for (let i = 0; i < 3; i++) await buyClue(page);
 
   await expect(page.getByRole('button', { name: 'Place your pin' })).toBeInViewport({ ratio: 1 });
 });

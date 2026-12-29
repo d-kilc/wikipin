@@ -42,16 +42,27 @@ export const readResult = (page: Page) =>
     page.getByRole('heading', { level: 2 }).innerText(),
   ]);
 
+/** Presses a button at the speed of a person. It would ignore anything faster: see `Actions.tsx`. */
+async function press(page: Page, name: string) {
+  await page.waitForTimeout(600);
+  await page.getByRole('button', { name }).click();
+}
+
+export async function buyClue(page: Page) {
+  await expect(cluesOf(page).first()).toBeVisible();
+  const count = await cluesOf(page).count();
+  await press(page, 'Show another clue');
+  await expect(cluesOf(page)).toHaveCount(count + 1);
+}
+
 export async function confirmPin(page: Page) {
-  await confirmOf(page).click();
+  await press(page, 'Confirm pin');
   await expect(mainHeadingOf(page)).toContainText('away');
 }
 
-/** Leaves the result of a round. It ignores presses in its first half second: see `Reveal.tsx`. */
-export async function goOn(page: Page, button: 'Next round' | 'See your total' = 'Next round') {
-  await page.waitForTimeout(600);
-  await page.getByRole('button', { name: button }).click();
-}
+/** Leaves a screen for the next one. */
+export const goOn = (page: Page, button: 'Next round' | 'See your total' | 'Play again') =>
+  press(page, button);
 
 /** Opens the game as if the player had already guessed this often, always at 40° north, 30° east. */
 export async function resume(page: Page, phase: 'revealed' | 'finished', rounds: number) {

@@ -1,5 +1,6 @@
 import { type GameEvent, type Guessing, roundWorth, visibleClues } from '@wikiplace/core';
 import { formatPoints } from '../format.ts';
+import { Actions } from './Actions.tsx';
 
 interface Props {
   game: Guessing;
@@ -19,7 +20,7 @@ export function Round({ game, send }: Props) {
         ))}
       </ol>
 
-      <div className="actions">
+      <Actions>
         {afterNextClue === null ? (
           <p className="no-clues-left">No more clues. The round is worth {formatPoints(now)}.</p>
         ) : (
@@ -38,7 +39,7 @@ export function Round({ game, send }: Props) {
         >
           {game.pin ? 'Confirm pin' : 'Place your pin on the map'}
         </button>
-      </div>
+      </Actions>
     </div>
   );
 }

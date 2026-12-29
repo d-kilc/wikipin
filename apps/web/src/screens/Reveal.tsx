@@ -1,9 +1,7 @@
 import { currentRound, type GameEvent, latestResult, type Revealed } from '@wikiplace/core';
-import { type RefObject, useRef } from 'react';
+import type { RefObject } from 'react';
 import { formatDistance, formatPoints, pointsWord, startSentence } from '../format.ts';
-
-/** The second click of a double click on Confirm lands on Next. This is how long Next ignores it. */
-const DOUBLE_CLICK_MS = 500;
+import { Actions } from './Actions.tsx';
 
 interface Props {
   game: Revealed;
@@ -15,11 +13,6 @@ interface Props {
 export function Reveal({ game, send, heading }: Props) {
   const { place, distanceKm, points } = latestResult(game);
   const { km, miles } = formatDistance(distanceKm);
-  const shownAt = useRef(performance.now());
-
-  const next = () => {
-    if (performance.now() - shownAt.current > DOUBLE_CLICK_MS) send({ type: 'next' });
-  };
 
   return (
     <div className="panel">
@@ -50,11 +43,11 @@ export function Reveal({ game, send, heading }: Props) {
         </details>
       </section>
 
-      <div className="actions">
-        <button className="button main-button" type="button" onClick={next}>
+      <Actions>
+        <button className="button main-button" type="button" onClick={() => send({ type: 'next' })}>
           {currentRound(game).isLast ? 'See your total' : 'Next round'}
         </button>
-      </div>
+      </Actions>
     </div>
   );
 }

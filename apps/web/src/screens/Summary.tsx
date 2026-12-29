@@ -1,6 +1,7 @@
 import { type GameEvent, RULES, results, type StartedGame, totalPoints } from '@wikiplace/core';
 import type { RefObject } from 'react';
 import { formatDistance, formatPoints, pointsWord } from '../format.ts';
+import { Actions } from './Actions.tsx';
 
 interface Props {
   game: StartedGame;
@@ -30,14 +31,14 @@ export function Summary({ game, send, heading, linkToNext }: Props) {
         ))}
       </ol>
 
-      <div className="actions">
+      <Actions>
         <button className="button" type="button" onClick={() => send({ type: 'playAgain' })}>
           Play again
         </button>
         <a className="button main-button" href={linkToNext}>
           Next practice puzzle
         </a>
-      </div>
+      </Actions>
     </div>
   );
 }

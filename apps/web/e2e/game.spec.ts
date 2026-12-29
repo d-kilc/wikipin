@@ -1,5 +1,6 @@
 import { expect, test } from './fixtures.ts';
 import {
+  buyClue,
   cluesOf,
   confirmOf,
   confirmPin,
@@ -40,10 +41,7 @@ test('plays a whole game', async ({ page }) => {
     await expect(mainHeadingOf(page)).toHaveText(`Round ${i + 1} of 5`);
     await expect(cluesOf(page)).toHaveText(place.startingClues);
 
-    for (let bought = 1; bought <= extraClues; bought++) {
-      await page.getByRole('button', { name: 'Show another clue' }).click();
-      await expect(cluesOf(page)).toHaveCount(3 + bought);
-    }
+    for (let i = 0; i < extraClues; i++) await buyClue(page);
     await pressMap(page, across, down);
     const pin = await readPin(page);
     await confirmPin(page);
@@ -71,15 +69,15 @@ test('plays a whole game', async ({ page }) => {
   expect(numberIn(await mainHeadingOf(page).locator('strong').innerText())).toBe(total);
   await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(5);
 
-  await page.getByRole('button', { name: 'Play again' }).click();
+  await goOn(page, 'Play again');
   await expect(mainHeadingOf(page)).toHaveText('Round 1 of 5');
   await expect(pinOf(page)).toBeHidden();
 });
 
 test('a refresh keeps the clues, the pin and the result', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Show another clue' }).click();
-  await page.getByRole('button', { name: 'Show another clue' }).click();
+  await buyClue(page);
+  await buyClue(page);
   await pressMap(page, 0.6, 0.5);
   const pin = await readPin(page);
 
@@ -96,19 +94,46 @@ test('a refresh keeps the clues, the pin and the result', async ({ page }) => {
   await expect(mainHeadingOf(page)).toContainText('away');
   expect(await readResult(page)).toEqual(result);
 
-  await goOn(page);
+  await goOn(page, 'Next round');
   await page.reload();
   await expect(mainHeadingOf(page)).toHaveText('Round 2 of 5');
   await expect(cluesOf(page)).toHaveCount(3);
 });
 
-test('a double click on Confirm does not skip the result', async ({ page }) => {
-  await page.goto('/');
-  await pressMap(page, 0.6, 0.5);
-  await confirmOf(page).dblclick();
+test.describe('a double click presses only one button:', () => {
+  test('Confirm pin', async ({ page }) => {
+    await page.goto('/');
+    await pressMap(page, 0.6, 0.5);
+    await confirmOf(page).dblclick();
 
-  await page.waitForTimeout(700);
-  await expect(page.getByRole('heading', { level: 2 })).toHaveText('Pompeii');
+    await page.waitForTimeout(700);
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText('Pompeii');
+  });
+
+  test('Show another clue', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Show another clue' }).dblclick();
+
+    await page.waitForTimeout(700);
+    await expect(cluesOf(page)).toHaveCount(4);
+  });
+
+  test('See your total', async ({ page }) => {
+    await resume(page, 'revealed', 5);
+    await page.waitForTimeout(600);
+    await page.getByRole('button', { name: 'See your total' }).dblclick();
+
+    await page.waitForTimeout(700);
+    await expect(mainHeadingOf(page)).toContainText('of 5,000 points');
+  });
+
+  test('Play again', async ({ page }) => {
+    await resume(page, 'finished', 5);
+    await page.getByRole('button', { name: 'Play again' }).dblclick();
+
+    await page.waitForTimeout(700);
+    await expect(cluesOf(page)).toHaveCount(3);
+  });
 });
 
 test('the pin can be moved before it is confirmed', async ({ page }) => {
