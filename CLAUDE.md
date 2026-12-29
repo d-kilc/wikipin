@@ -33,14 +33,13 @@ It is a portfolio project, so the code, the repo history and the finished site a
 
 ## Layout
 
-| Folder                 | What's in it                                                     |
-| ---------------------- | ---------------------------------------------------------------- |
-| `apps/web/`            | The game: Vite and React. Browser tests are in `e2e/`.           |
-| `packages/core/`       | The rules: scoring, distance, dates, round states, puzzle format |
-| `tools/world-picture/` | Makes the map: the picture and its lines. Run it by hand.        |
-| `tools/pipeline/`      | The puzzle pipeline and review page, from Milestone 3            |
-| `infra/`               | The AWS setup in CDK, from Milestone 2                           |
-| `docs/`                | Brief, status, ideas and decisions                               |
+| Folder            | What's in it                                                     |
+| ----------------- | ---------------------------------------------------------------- |
+| `apps/web/`       | The game: Vite and React. Browser tests are in `e2e/`.           |
+| `packages/core/`  | The rules: scoring, distance, dates, round states, puzzle format |
+| `tools/pipeline/` | The puzzle pipeline and review page, from Milestone 3            |
+| `infra/`          | The AWS setup in CDK, from Milestone 2                           |
+| `docs/`           | Brief, status, ideas and decisions                               |
 
 ## How we work
 

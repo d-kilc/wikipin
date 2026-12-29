@@ -44,12 +44,11 @@ GitHub Actions runs `pnpm check` and the browser tests on every pull request.
 
 ## Find your way around
 
-| Folder                                       | What's in it                                        |
-| -------------------------------------------- | --------------------------------------------------- |
-| [`apps/web`](apps/web)                       | The game, built with Vite, React and MapLibre       |
-| [`packages/core`](packages/core)             | The game's rules, with no browser code              |
-| [`tools/world-picture`](tools/world-picture) | Makes the map: the satellite picture and its lines  |
-| [`docs`](docs)                               | The full brief, current status, ideas and decisions |
+| Folder                           | What's in it                                        |
+| -------------------------------- | --------------------------------------------------- |
+| [`apps/web`](apps/web)           | The game, built with Vite, React and MapLibre       |
+| [`packages/core`](packages/core) | The game's rules, with no browser code              |
+| [`docs`](docs)                   | The full brief, current status, ideas and decisions |
 
 ## Licence and credits
 
