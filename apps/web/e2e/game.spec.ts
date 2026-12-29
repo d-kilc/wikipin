@@ -146,6 +146,19 @@ test('the pin can be moved before it is confirmed', async ({ page }) => {
   expect((await readPin(page)).lon).toBeGreaterThan(first.lon + 30);
 });
 
+test('a double click on the map places the pin, and does not zoom', async ({ page }) => {
+  await page.goto('/');
+  await pressMap(page, 0.3, 0.5);
+  const before = await readPin(page);
+
+  await pressMap(page, 0.7, 0.5, 2);
+  await page.waitForTimeout(600);
+  expect((await readPin(page)).lon).toBeGreaterThan(before.lon + 30);
+
+  await pressMap(page, 0.3, 0.5);
+  expect(await readPin(page)).toEqual(before);
+});
+
 test('the summary leads to the other practice puzzle', async ({ page }) => {
   await resume(page, 'finished', 5);
   await page.getByRole('link', { name: 'Next practice puzzle' }).click();

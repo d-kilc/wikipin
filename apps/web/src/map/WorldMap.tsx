@@ -66,8 +66,11 @@ export default function WorldMap({ pin, onPin, routes }: WorldMapProps) {
     if (!map || !canPin) return;
     // The crosshair handles the keys instead.
     map.keyboard.disable();
+    // Two clicks place the pin, as one does. Zooming as well would move the map from under it.
+    map.doubleClickZoom.disable();
     return () => {
       map.keyboard.enable();
+      map.doubleClickZoom.enable();
     };
   }, [map, canPin]);
 

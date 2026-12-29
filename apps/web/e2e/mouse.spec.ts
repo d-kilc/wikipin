@@ -1,0 +1,29 @@
+import { expect, test } from './fixtures.ts';
+import { pinOf, pressMap, readPin } from './play.ts';
+
+test('the pin can be dragged', async ({ page }) => {
+  await page.goto('/');
+  await pressMap(page, 0.4, 0.5);
+  const before = await readPin(page);
+
+  await pinOf(page).hover();
+  await page.mouse.down();
+  const box = await pinOf(page).boundingBox();
+  if (!box) throw new Error('The pin is not on the page');
+  await page.mouse.move(box.x + box.width / 2 + 100, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+
+  const after = await readPin(page);
+  expect(after.lon).toBeGreaterThan(before.lon + 20);
+  expect(Math.abs(after.lat - before.lat)).toBeLessThan(1);
+});
+
+test('a click on the pin leaves it where it is', async ({ page }) => {
+  await page.goto('/');
+  await pressMap(page, 0.4, 0.5);
+  const before = await readPin(page);
+
+  await pinOf(page).click();
+  await page.waitForTimeout(100);
+  expect(await readPin(page)).toEqual(before);
+});

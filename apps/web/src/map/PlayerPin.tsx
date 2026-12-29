@@ -11,12 +11,14 @@ interface Props {
   onMove: (at: LatLon) => void;
 }
 
-/** The pin while the round is open. MapLibre moves it with the map and lets the player drag it. */
+/** The pin while the round is open. MapLibre moves it with the map and lets a mouse drag it. */
 export function PlayerPin({ map, at, onMove }: Props) {
   const [marker] = useState(() => {
     const element = document.createElement('div');
     element.className = 'player-pin';
     element.setAttribute('role', 'img');
+    // The map would take a click on the pin for a new place, a little north of the old one.
+    element.addEventListener('click', (event) => event.stopPropagation());
     return new Marker({ element, anchor: 'bottom', draggable: true });
   });
 

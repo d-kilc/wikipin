@@ -82,14 +82,19 @@
   fill: var(--cabin);
 }
 
-/* Bigger than it looks, so that a finger can grab it. */
 .player-pin {
-  padding: 0.75rem 0.5rem 0;
   cursor: grab;
 }
 
 .player-pin:active {
   cursor: grabbing;
+}
+
+/* On a phone the pin can cover half a continent. Fingers tap, move and zoom the map behind it. */
+@media (pointer: coarse) {
+  .player-pin {
+    pointer-events: none;
+  }
 }
 
 /* ---------- The keyboard's crosshair ---------- */

@@ -14,14 +14,14 @@ export const confirmOf = (page: Page) => page.getByRole('button', { name: 'Confi
 export const mainHeadingOf = (page: Page) => page.getByRole('heading', { level: 1 });
 
 /** Clicks or taps the map. `across` and `down` go from 0 to 1. */
-export async function pressMap(page: Page, across: number, down: number) {
+export async function pressMap(page: Page, across: number, down: number, times: 1 | 2 = 1) {
   const box = await mapOf(page).boundingBox();
   if (!box) throw new Error('The map is not on the page');
   const [x, y] = [box.x + box.width * across, box.y + box.height * down];
 
   const isTouch = await page.evaluate(() => navigator.maxTouchPoints > 0);
-  if (isTouch) await page.touchscreen.tap(x, y);
-  else await page.mouse.click(x, y);
+  if (!isTouch) await page.mouse.click(x, y, { clickCount: times });
+  else for (let i = 0; i < times; i++) await page.touchscreen.tap(x, y);
   await expect(pinOf(page)).toBeVisible();
 }
 
