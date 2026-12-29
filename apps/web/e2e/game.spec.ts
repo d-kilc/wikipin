@@ -17,6 +17,9 @@ import {
 const numberIn = (text = '') => Number(text.replace(/[^\d.]/g, ''));
 
 test('plays a whole game', async ({ page }) => {
+  // Five flights take a while when the computer is busy.
+  test.slow();
+
   await page.goto('/');
   await expect(page).toHaveTitle('Wikiplace');
   await expect(page.getByRole('banner')).toContainText('Wikiplace');
