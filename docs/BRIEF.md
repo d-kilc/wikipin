@@ -14,6 +14,12 @@
 > - **Look:** the calm, dark map on the back of an airline seat, with a plane that flies from the pin to the real place. It replaces the library card and filing cabinet themes in section 7, which were tied to the old name. This dark look is the only one. There is no light mode, which section 7 also asks for.
 > - **Map:** MapLibre with OpenFreeMap's tiles and a dark style of our own, instead of the plain shapes from `world-atlas` ([why](decisions/006-the-map.md)).
 > - **Players:** daily players come first and portfolio visitors second. The wording is plain: "212 km away. 911 points."
+>
+> **Added 2026-12-29, after the owner played it**
+>
+> - **Sharing** moved from Milestone 4 to Milestone 1.
+> - **The summary** says "Thanks for Playing!". Each answer opens to its description and a link to its article.
+> - **Clues** are in smaller text with dots between them, and the button for the next one says "Another Hint".
 
 ---
 

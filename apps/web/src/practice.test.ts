@@ -36,11 +36,11 @@ describe('the practice puzzles', () => {
 
 describe('choosePractice', () => {
   it.each([
-    ['', 'practice-1', '?practice=2'],
-    ['?practice=1', 'practice-1', '?practice=2'],
-    ['?practice=2', 'practice-2', '?practice=1'],
-  ])('opens the puzzle in "%s" and links to the other one', (search, name, linkToNext) => {
-    expect(choosePractice(search)).toMatchObject({ name, linkToNext });
+    ['', 'practice-1', '?practice=1', '?practice=2'],
+    ['?practice=1', 'practice-1', '?practice=1', '?practice=2'],
+    ['?practice=2', 'practice-2', '?practice=2', '?practice=1'],
+  ])('opens the puzzle in "%s" and links to both', (search, name, link, linkToNext) => {
+    expect(choosePractice(search)).toMatchObject({ name, link, linkToNext });
   });
 
   it.each(['?practice=0', '?practice=3', '?practice=1.5', '?practice=length', '?practice='])(

@@ -2,12 +2,14 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import {
+  articleLinkOf,
   buyClue,
   cluesOf,
   goOn,
   mainHeadingOf,
   mapOf,
   pressMap,
+  puzzle,
   readPin,
   resume,
   seaBetween,
@@ -49,13 +51,11 @@ for (const [name, open] of Object.entries(SCREENS)) {
   });
 }
 
-/** Can the player see this whole element, or do the buttons or the edge of the page hide it? */
-const isInSight = (element: Element) => {
-  const { left, top, bottom } = element.getBoundingClientRect();
-  return [top + 1, bottom - 1].every((y) =>
-    element.contains(document.elementFromPoint(left + 1, y)),
+/** Can the player see every line of this, or do the buttons or the edge of the page hide one? */
+const isInSight = (element: Element) =>
+  Array.from(element.getClientRects()).every(({ left, top, bottom }) =>
+    [top + 1, bottom - 1].every((y) => element.contains(document.elementFromPoint(left + 1, y))),
   );
-};
 
 for (const [phone, size] of Object.entries({
   'a small phone': { width: 320, height: 568 },
@@ -80,6 +80,36 @@ for (const [phone, size] of Object.entries({
     }
   });
 }
+
+for (const { phone, text, ...size } of [
+  { phone: 'a small phone', text: '100%', width: 320, height: 568 },
+  { phone: 'a small phone with large text', text: '130%', width: 320, height: 568 },
+  { phone: 'a small phone on its side', text: '100%', width: 568, height: 320 },
+]) {
+  test(`${phone} shows what opens in the summary`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await resume(page, 'finished', 5);
+    await page.addStyleTag({ content: `html { font-size: ${text}; }` });
+
+    for (const { title } of puzzle.rounds) {
+      await page.getByText(title, { exact: true }).click();
+      await expect.poll(() => articleLinkOf(page).evaluate(isInSight), title).toBe(true);
+    }
+  });
+}
+
+test('rows that open can be told apart in high contrast', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await resume(page, 'finished', 5);
+
+  const [triangle, background] = await page.evaluate(() => {
+    const row = document.querySelector('.rounds summary') ?? document.body;
+    return [getComputedStyle(row, '::before'), getComputedStyle(document.documentElement)].map(
+      (style) => style.backgroundColor,
+    );
+  });
+  expect(triangle).not.toBe(background);
+});
 
 test('a new screen starts at its top', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
@@ -116,6 +146,18 @@ test('text beside the map scrolls below the title, and not through it', async ({
     return document.elementFromPoint(left + 1, bottom - 1)?.closest('.panel') !== null;
   };
   expect(await mainHeadingOf(page).evaluate(isPanelBehind)).toBe(false);
+});
+
+test('a much smaller window still shows the whole flight', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 1280, height: 800 });
+  // This one goes from north to south, so it needs the height of the map.
+  await resume(page, 'revealed', 3);
+  await expect(mapOf(page)).toBeVisible();
+
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(page.locator('.flight-start')).toBeInViewport();
+  await expect(page.locator('.flight-end')).toBeInViewport();
 });
 
 test('the map shows the world in the right place', async ({ page }) => {

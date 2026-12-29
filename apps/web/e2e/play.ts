@@ -9,9 +9,12 @@ export const puzzle: Puzzle = parsePuzzle(
 export const mapOf = (page: Page) => page.getByRole('application', { name: 'World map' });
 export const pinOf = (page: Page) => page.getByRole('img', { name: /^Your pin/ });
 export const cluesOf = (page: Page) =>
-  page.getByRole('list', { name: 'Clues' }).getByRole('listitem');
+  page.getByRole('region', { name: 'Clues' }).getByRole('listitem');
 export const confirmOf = (page: Page) => page.getByRole('button', { name: 'Confirm pin' });
 export const mainHeadingOf = (page: Page) => page.getByRole('heading', { level: 1 });
+
+export const articleLinkOf = (page: Page) =>
+  page.getByRole('link', { name: 'Read more on Wikipedia' });
 
 /** Clicks or taps the map. `across` and `down` go from 0 to 1. */
 export async function pressMap(page: Page, across: number, down: number, times: 1 | 2 = 1) {
@@ -49,6 +52,14 @@ export async function seaBetween(page: Page, from: number, to: number): Promise<
   }, picture.toString('base64'));
 }
 
+/** How many pixels apart the first two answers are on the map. It doubles with every step closer. */
+export async function gapBetweenAnswers(page: Page): Promise<number> {
+  const answers = page.locator('.flight-end');
+  const [a, b] = [await answers.nth(0).boundingBox(), await answers.nth(1).boundingBox()];
+  if (!a || !b) throw new Error('The answers are not on the map');
+  return Math.round(Math.hypot(a.x - b.x, a.y - b.y));
+}
+
 /** Reads where the pin is from the label that screen readers use. */
 export async function readPin(page: Page): Promise<LatLon> {
   const label = (await pinOf(page).getAttribute('aria-label')) ?? '';
@@ -75,7 +86,7 @@ async function press(page: Page, name: string) {
 export async function buyClue(page: Page) {
   await expect(cluesOf(page).first()).toBeVisible();
   const count = await cluesOf(page).count();
-  await press(page, 'Show another clue');
+  await press(page, 'Another Hint');
   await expect(cluesOf(page)).toHaveCount(count + 1);
 }
 
@@ -98,7 +109,7 @@ export async function resume(page: Page, phase: 'revealed' | 'finished', rounds:
     JSON.stringify({ version: 1, phase, guesses, current: null }),
   );
   await page.goto('/');
-  await expect(mainHeadingOf(page)).toContainText(phase === 'revealed' ? 'away' : 'of 5,000');
+  await expect(mainHeadingOf(page)).toContainText(phase === 'revealed' ? 'away' : 'Thanks');
 }
 
 /** The distance over the surface of the Earth, worked out separately from the game's own code. */

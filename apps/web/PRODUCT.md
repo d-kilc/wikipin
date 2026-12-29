@@ -32,15 +32,15 @@ The clues are real category names: vague, odd and true, such as "Penguin colonie
 
 - Each round starts with three clues. Up to three more can be bought, and each one lowers what the round is worth: 1,000, 850, 700, then 500 points.
 - The map shows shores, rivers, borders and roads, never place names. Its credits must stay visible.
-- The words in use are **clue**, **pin**, **round** and **points**.
+- The words in use are **clue**, **pin**, **round** and **points**. A clue that can be bought is a **hint**.
 - No accounts, ads, third-party scripts or personal data.
 - The first screen needs less than 100 KB of compressed JavaScript. The map loads after the clues.
-- Undecided: what the share message looks like.
+- The results that players share have the total, a square for each round, and a link. A square is green from 700 points, yellow from 350, and red below that. No place or clue is named.
 
 ## Brand Commitments
 
 - The name is Wikiplace. The Wikipedia name and logo are never part of the branding, and the site says it isn't affiliated with the Wikimedia Foundation.
-- The voice is plain. "212 km away. 911 points." No jokes, no cheering, no exclamation marks.
+- The voice is plain. "212 km away. 911 points." No jokes, no cheering, no exclamation marks. The one exception is "Thanks for Playing!" at the end of a game, which the owner chose.
 - It must not feel like a school quiz, a library, an app template, or a screen crowded with panels and numbers.
 
 ## Evidence on Hand

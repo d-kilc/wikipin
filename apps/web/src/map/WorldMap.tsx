@@ -4,6 +4,7 @@ import type { LatLon } from '@wikiplace/core';
 import {
   type ErrorEvent,
   Map as MapLibre,
+  type MapLibreEvent,
   type MapMouseEvent,
   NavigationControl,
   setWorkerUrl,
@@ -78,10 +79,19 @@ export default function WorldMap({ pin, onPin, routes, isLoaded, onLoad }: World
 
     const show = () => showRoutes(map, routes);
     show();
-    // Turning the phone must not lose the flight.
+    // A smaller window must not lose the flight. But once the player has moved the map, it stays
+    // where they put it. Only their own moves come from an event on the page, which MapLibre leaves
+    // out for the mouse wheel.
+    const letGo = ({ originalEvent }: MapLibreEvent) => {
+      if (originalEvent) map.off('resize', show);
+    };
     map.on('resize', show);
+    map.on('movestart', letGo);
+    map.on('wheel', letGo);
     return () => {
       map.off('resize', show);
+      map.off('movestart', letGo);
+      map.off('wheel', letGo);
     };
   }, [map, isLoaded, routes]);
 

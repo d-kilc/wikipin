@@ -2,12 +2,14 @@
 
 Last updated: 2026-12-29
 
-**Milestone 1, a playable prototype, is built.** It is done once the owner has finished a game on a laptop and on a phone. Milestone 2, the AWS setup, comes next.
+**Milestone 1, a playable prototype, is done.** The owner has played it, and the changes they asked for are in. Milestone 2, the AWS setup and a live site, comes next.
 
 ## What works
 
 - `pnpm dev` starts the game at http://localhost:5173, and `pnpm phone` serves it to a phone on the same Wi-Fi.
 - There are two practice puzzles of five rounds each, with clues to read, clues to buy, a pin, a result after every round and a total at the end.
+- In the summary, each answer opens to a line about the place and a link to its Wikipedia article.
+- Players can share their results as text: the total, a coloured square for each round, and a link. A phone opens its share menu, and a computer copies the text.
 - The pin can be placed by mouse, touch or keyboard. With the keyboard, arrow keys move a crosshair and Enter places the pin.
 - A refresh brings the player back to the exact same round.
 - It fits phones held upright or sideways, and text twice the usual size.
@@ -21,11 +23,11 @@ Last updated: 2026-12-29
 
 - **Milestone 2:** the AWS setup and a live site. Before it goes live, the page has to credit Wikipedia and say that we aren't affiliated with the Wikimedia Foundation. The About page that will do this only comes in Milestone 4.
 - **Milestone 3:** the puzzle pipeline and real daily puzzles.
-- **Milestone 4:** daily dates, stats, sharing, and the full accessibility and speed targets.
+- **Milestone 4:** daily dates, stats, and the full accessibility and speed targets.
 
 ## Open questions
 
-- Do "November 1932 in Oceania" (Emu War) and "History of the Sahara" (Timbuktu) give too much away as starting clues? The playtest should show it.
+- Do "November 1932 in Oceania" (Emu War) and "History of the Sahara" (Timbuktu) give too much away as starting clues? This matters again in Milestone 3, when the daily puzzles are chosen.
 - Is the AWS account new, and is it on the Free Tier? This has to be known before Milestone 2.
 - Which domain should the site use? It has to be chosen before Milestone 5.
 

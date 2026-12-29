@@ -20,6 +20,7 @@
   --sky: #9fc3e6;
   --line: #2b5178; /* Also the land. */
   --yellow: #ffd23f; /* Only for what belongs to the player: the pin, the route, the next step. */
+  --red: #ff6b6b; /* Only for what a hint costs. */
   --edge: 1.125rem;
   /* Sideways, a phone's camera or rounded corners can cover the edge. */
   --left: max(var(--edge), env(safe-area-inset-left));
@@ -183,7 +184,8 @@ header .name {
 }
 
 .button {
-  display: block;
+  display: grid;
+  place-content: center;
   width: 100%;
   min-height: 3rem;
   padding: 0.6875rem 0.875rem;
@@ -200,16 +202,9 @@ header .name {
   touch-action: manipulation; /* Two quick taps shouldn't zoom the page. */
 }
 
-/* Two lines are easier to read from the left. */
-.button:has(small) {
-  text-align: left;
-}
-
 .button small {
-  display: block;
-  color: var(--sky);
+  color: var(--red);
   font-size: 0.9375rem;
-  text-wrap: balance;
 }
 
 .button:hover {
@@ -221,8 +216,6 @@ header .name {
 }
 
 .main-button {
-  display: grid;
-  place-content: center;
   min-height: 3.5rem;
   color: var(--cabin);
   background: var(--yellow);
@@ -249,19 +242,33 @@ header .name {
   cursor: default;
 }
 
-/* ---------- Round ---------- */
+/* ---------- Clues ---------- */
 
 .clues {
-  display: grid;
-  gap: 0.5rem;
-  font-size: 1.25rem;
-  line-height: 1.25;
+  line-height: 1.6;
   list-style: none;
+}
+
+.clues li {
+  display: inline;
+}
+
+/* The dot stays with the clue before it, so a line never starts with one. */
+.clues li:not(:last-child)::after {
+  content: "\a0• ";
+  color: var(--sky);
+}
+
+/* Screen readers pause at a comma, and could read out a dot. Older browsers only know the dot. */
+@supports (content: "•" / ",") {
+  .clues li:not(:last-child)::after {
+    content: "\a0• " / ", ";
+  }
 }
 
 /* A clue that was just bought arrives in the player's own colour. */
 @media (prefers-reduced-motion: no-preference) {
-  .clues > :nth-child(n + 4) {
+  .clues[aria-live] > :nth-child(n + 4) {
     animation: arrive 1.6s ease-out;
   }
 }
@@ -273,9 +280,63 @@ header .name {
   }
 }
 
-.no-clues-left {
+.no-hints-left {
   color: var(--sky);
+  text-align: center;
   text-wrap: balance;
+}
+
+/* On a line of its own, so that it is easy to hit and never breaks in two. */
+.about a {
+  display: block;
+  width: fit-content;
+  padding-block: 0.1875rem;
+}
+
+/* ---------- Rows that open ---------- */
+
+summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.625rem;
+  cursor: pointer;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.625rem;
+  background: var(--sky);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  translate: 0 -0.0625rem;
+}
+
+summary:hover::before {
+  background: var(--white);
+}
+
+[open] > summary::before {
+  rotate: 90deg;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  summary::before {
+    transition: rotate 0.15s ease-out;
+  }
+}
+
+/* High contrast modes paint every background in the colour of the page. */
+@media (forced-colors: active) {
+  summary::before,
+  summary:hover::before {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
 }
 
 /* ---------- Big numbers with small words under them ---------- */
@@ -328,27 +389,37 @@ header .name {
 
 .answer summary {
   width: fit-content;
-  cursor: pointer;
 }
 
-.answer ol {
-  padding: 0.375rem 0 0 1.75rem;
+.answer .clues {
+  padding: 0.25rem 0 0 1.125rem;
 }
 
 /* ---------- Summary ---------- */
+
+.total h1 {
+  margin-bottom: 1rem;
+  font-size: 1.5625rem;
+}
 
 .rounds {
   list-style: none;
 }
 
-/* A long name, or large text, puts the numbers on a line of their own. */
 .rounds li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 0.875rem;
-  padding: 0.6875rem 0;
   border-top: 1.5px solid var(--line);
+}
+
+/* Leaves room for the buttons below it, also when large text puts all three under each other. */
+.rounds details {
+  scroll-margin-bottom: 13rem;
+}
+
+/* A long name, or large text, puts the numbers on a line of their own. */
+.rounds summary {
+  flex-wrap: wrap;
+  gap: 0 0.625rem;
+  padding: 0.6875rem 0;
 }
 
 .rounds strong {
@@ -357,10 +428,14 @@ header .name {
   line-height: 1.2;
 }
 
-.rounds li > span {
+.rounds strong + span {
   margin-left: auto;
   color: var(--sky);
   overflow-wrap: normal;
+}
+
+.rounds .about {
+  padding: 0 0 0.75rem 1.125rem;
 }
 
 .rounds b {
@@ -369,6 +444,13 @@ header .name {
   font-size: 1.3125rem;
   overflow-wrap: normal;
   text-align: right;
+}
+
+/* Side by side, unless large text needs the whole width. */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 0.625rem;
 }
 
 /* ---------- Map ---------- */
@@ -439,9 +521,8 @@ header .name {
     padding-bottom: 2.5rem;
   }
 
-  .clues {
-    gap: 0.875rem;
-    font-size: 1.5625rem;
+  .clues[aria-live] {
+    font-size: 1.125rem;
   }
 
   .result {
@@ -464,11 +545,6 @@ header .name {
   .panel {
     gap: 0.75rem;
     margin-top: 2.5rem;
-  }
-
-  .clues {
-    gap: 0.375rem;
-    font-size: 1.0625rem;
   }
 
   .result strong,

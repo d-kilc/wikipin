@@ -22,22 +22,22 @@ export function Round({ game, send }: Props) {
 
   return (
     <div className="panel">
-      {/* New clues are read out when they appear. */}
-      <ol className="clues" id="clues" aria-label="Clues" aria-live="polite" ref={clues}>
-        {visibleClues(game).map((clue) => (
-          <li key={clue}>{clue}</li>
-        ))}
-      </ol>
+      <section aria-label="Clues">
+        {/* New clues are read out when they appear, and the first ones after the heading. */}
+        <ol className="clues" id="clues" aria-live="polite" ref={clues}>
+          {visibleClues(game).map((clue) => (
+            <li key={clue}>{clue}</li>
+          ))}
+        </ol>
+      </section>
 
       <Actions>
         {afterNextClue === null ? (
-          <p className="no-clues-left">No more clues. The round is worth {formatPoints(now)}.</p>
+          <p className="no-hints-left">No more hints. The round is worth {formatPoints(now)}.</p>
         ) : (
           <button className="button" type="button" onClick={() => send({ type: 'buyClue' })}>
-            Show another clue
-            <small>
-              The round is then worth {formatPoints(afterNextClue)}, not {formatPoints(now)}
-            </small>
+            <b>Another Hint</b>
+            <small>−{formatPoints(now - afterNextClue)} possible points</small>
           </button>
         )}
         <button

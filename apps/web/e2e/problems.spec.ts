@@ -135,7 +135,7 @@ test.describe('when the map fails', () => {
     await page.route(MAP_CODE, (route) => route.abort());
     await page.goto('/');
     await expect(page.getByRole('alert')).toContainText('The map didn’t load.');
-    await page.getByRole('button', { name: 'Show another clue' }).click();
+    await page.getByRole('button', { name: 'Another Hint' }).click();
 
     await page.unroute(MAP_CODE);
     await page.getByRole('button', { name: 'Reload the page' }).click();

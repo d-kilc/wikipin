@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts';
-import { pinOf, pressMap, readPin } from './play.ts';
+import { gapBetweenAnswers, mapOf, pinOf, pressMap, readPin, resume } from './play.ts';
 
 test('the pin can be dragged', async ({ page }) => {
   await page.goto('/');
@@ -43,4 +43,28 @@ test('the pin can be let go outside the map', async ({ page }) => {
   const box = await pinOf(page).boundingBox();
   await page.mouse.move(300, 300, { steps: 5 });
   expect(await pinOf(page).boundingBox()).toEqual(box);
+});
+
+test('the map stays where the wheel moved it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await resume(page, 'finished', 5);
+  await mapOf(page).hover();
+  const before = await gapBetweenAnswers(page);
+  await page.mouse.wheel(0, -400);
+  await page.waitForTimeout(600);
+  const zoomedIn = await gapBetweenAnswers(page);
+  expect(zoomedIn).toBeGreaterThan(before);
+
+  await page.setViewportSize({ width: 1000, height: 560 });
+  await page.waitForTimeout(300);
+  expect(await gapBetweenAnswers(page)).toBe(zoomedIn);
+});
+
+test('a computer copies the results, even if it has a share menu', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'canShare', { value: () => true });
+  });
+  await resume(page, 'finished', 5);
+
+  await expect(page.getByRole('button', { name: 'Copy results' })).toBeVisible();
 });
