@@ -7,6 +7,7 @@ It is a portfolio project, so the code, the repo history and the finished site a
 - **Read [docs/STATUS.md](docs/STATUS.md) first.** It says what works, what's next and what's broken. Update it at the end of every session.
 - **[docs/ROADMAP.md](docs/ROADMAP.md) has the milestones,** and every step that is left. Tick off what is done.
 - **[docs/BRIEF.md](docs/BRIEF.md) is the full specification.** The answers at the top override the rest.
+- **[docs/DEPLOY.md](docs/DEPLOY.md) says how the site gets online.**
 - **[docs/decisions/](docs/decisions/) explains choices** that aren't obvious from the code.
 
 ## Rules that must never be broken
@@ -39,7 +40,7 @@ It is a portfolio project, so the code, the repo history and the finished site a
 | `apps/web/`       | The game: Vite and React. Browser tests are in `e2e/`.           |
 | `packages/core/`  | The rules: scoring, distance, dates, round states, puzzle format |
 | `tools/pipeline/` | The puzzle pipeline and review page, from Milestone 3            |
-| `infra/`          | The AWS setup in CDK, from Milestone 2                           |
+| `infra/`          | The AWS setup in CDK. See `docs/DEPLOY.md`                       |
 | `docs/`           | Brief, status, roadmap, ideas and decisions                      |
 
 ## How we work
