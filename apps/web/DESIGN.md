@@ -12,6 +12,7 @@ colors:
   yellow-pressed: "#f0bf1f"
   waiting: "#12304f"
   red: "#ff6b6b"
+  green: "#5dd68c"
 typography:
   number:
     fontFamily: "B612, system-ui, sans-serif"
@@ -77,12 +78,12 @@ It must not feel like a school quiz, a library, an app template, or a screen cro
 **Key Characteristics:**
 
 - One map and one panel. The map fades into the panel, at the bottom on a phone and at the side on a wide screen.
-- One accent, yellow, which belongs to the player. The only other colour is the red of a hint's price.
+- One accent, yellow, which belongs to the player. Red is the price of a hint. The total has a colour of its own, by how good it is.
 - One moment of motion: the flight from the pin to the real place.
 
 ## Colors
 
-Flat blues at the brightness of a dark cabin, with white words, a single yellow, and red in one place.
+Flat blues at the brightness of a dark cabin, with white words and a single yellow. Red and green are only for numbers that are bad or good.
 
 ### Primary
 
@@ -90,7 +91,8 @@ Flat blues at the brightness of a dark cabin, with white words, a single yellow,
 
 ### Secondary
 
-- **Red** (#ff6b6b): the points that a hint costs.
+- **Red** (#ff6b6b): the points that a hint costs, and the bad end of the scale.
+- **Green** (#5dd68c): the good end of the scale.
 
 ### Neutral
 
@@ -106,7 +108,7 @@ The map has three more blues, all between Line and Sky: for the borders of count
 
 **The Yellow Rule.** Yellow means "yours". The answer is never yellow.
 
-**The Red Rule.** On the screen, red is the price of a hint and nothing else. A bad guess isn't red.
+**The Scale Rule.** A total goes from red over yellow to green, without steps: 0 points are red, half of the points yellow, and all of them green. The number always stands there too, so nobody needs the colour. The scale is only for scores at the end of a game. The values are in [src/mood.ts](src/mood.ts).
 
 ## Typography
 

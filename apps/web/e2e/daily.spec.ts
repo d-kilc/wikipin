@@ -8,7 +8,8 @@ const totalOf = (page: Page) => page.locator('#total');
 test('a finished game cannot be played again on the same day', async ({ page, context }) => {
   await resume(page, 'revealed', 5);
   await goOn(page, 'See your total');
-  const total = await totalOf(page).innerText();
+  const total = (await totalOf(page).textContent()) ?? '';
+  expect(total).toContain('of 5,000 points');
 
   const later = await context.newPage();
   await later.goto('/');
