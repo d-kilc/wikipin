@@ -11,7 +11,10 @@ export const MAP_SOURCE = {
   attribution:
     '<a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">&copy; OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
 };
-/** Rough coasts and borders from Natural Earth, which is in the public domain. */
+/**
+ * Rough coasts and borders from Natural Earth, which is in the public domain. The one name on it,
+ * "Nowhere", is an invented country in the Atlantic.
+ */
 const WORLD = readFileSync(new URL('./world.pbf', import.meta.url));
 
 /** A day with the first practice puzzle. For the tests it is always this day. */
@@ -59,7 +62,10 @@ export const test = base.extend<Fixtures>({
       });
       context.on('weberror', (error) => errors.push(error.error().message));
       context.on('console', (message) => {
-        if (message.type() === 'error') errors.push(message.text());
+        // Playwright steers Firefox with a script of its own, which sometimes complains when a page is
+        // left while it is still loading. That isn't an error of the game.
+        const isPlaywrights = message.text().includes('chrome://juggler/');
+        if (message.type() === 'error' && !isPlaywrights) errors.push(message.text());
       });
 
       await context.addInitScript(() => {

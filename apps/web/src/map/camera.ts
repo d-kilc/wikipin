@@ -19,11 +19,12 @@ export function showRoutes(map: MapLibre, routes: readonly Route[]): void {
   const { west, south, east, north } = boxAround(routes.map(pathOf));
   const box = new LngLatBounds([west, south, east, north]);
 
-  // The name of the game lies over the top of the map, a pin stands above its point, and the zoom
-  // buttons are on the right.
+  // The name of the game lies over the top of the map, a pin stands above its point, the zoom
+  // buttons are on the right, and the switch for the labels is at the bottom.
   const side = Math.min(72, container.clientWidth / 6);
   const top = Math.min(120, container.clientHeight / 3);
-  const padding = { top, bottom: side, left: side, right: 80 };
+  const bottom = Math.min(84, container.clientHeight / 4);
+  const padding = { top, bottom, left: side, right: 80 };
 
   const closest = map.cameraForBounds(box, { padding })?.zoom ?? 0;
   const withSurroundings = Math.max(worldView(container).zoom, closest - 0.9);

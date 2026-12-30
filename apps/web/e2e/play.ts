@@ -16,6 +16,7 @@ export const mapOf = (page: Page) => page.getByRole('application', { name: 'Worl
 export const pinOf = (page: Page) => page.getByRole('img', { name: /^Your pin/ });
 export const cluesOf = (page: Page) =>
   page.getByRole('region', { name: 'Clues' }).getByRole('listitem');
+export const labelsOf = (page: Page) => page.getByRole('switch', { name: 'Labels' });
 export const confirmOf = (page: Page) => page.getByRole('button', { name: 'Confirm pin' });
 export const mainHeadingOf = (page: Page) => page.getByRole('heading', { level: 1 });
 
@@ -27,6 +28,8 @@ export const isInSight = (element: Element) =>
   Array.from(element.getClientRects()).every(({ left, top, bottom }) =>
     [top + 1, bottom - 1].every((y) => element.contains(document.elementFromPoint(left + 1, y))),
   );
+
+type Clip = { x: number; y: number; width: number; height: number };
 
 /** Clicks or taps the map. `across` and `down` go from 0 to 1. */
 export async function pressMap(page: Page, across: number, down: number, times: 1 | 2 = 1) {
@@ -52,18 +55,38 @@ export async function seaBetween(page: Page, from: number, to: number): Promise<
     width: Math.max(1, box.width * (to - from)),
     height: 1,
   };
-  const picture = await page.screenshot({ clip: line });
+  const blues = (await pixelsOf(page, line)).filter((_, i) => i % 4 === 2);
+  return blues.filter((blue) => blue < 80).length / blues.length;
+}
+
+/** The red, green, blue and opacity of every pixel in one part of the page. */
+async function pixelsOf(page: Page, clip: Clip): Promise<number[]> {
+  const picture = await page.screenshot({ clip });
 
   return page.evaluate(async (data) => {
     const image = new Image();
     image.src = `data:image/png;base64,${data}`;
     await image.decode();
-    const context = new OffscreenCanvas(image.width, 1).getContext('2d');
+    const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
     context?.drawImage(image, 0, 0);
-    const pixels = context?.getImageData(0, 0, image.width, 1).data ?? [];
-    const blues = Array.from(pixels).filter((_, i) => i % 4 === 2);
-    return blues.filter((blue) => blue < 80).length / blues.length;
+    return Array.from(context?.getImageData(0, 0, image.width, image.height).data ?? []);
   }, picture.toString('base64'));
+}
+
+/** How much white there is on the part of the map where the test world has a name. */
+export async function whiteInTheAtlantic(page: Page): Promise<number> {
+  const box = await mapOf(page).boundingBox();
+  if (!box) throw new Error('The map is not on the page');
+  const middle = {
+    x: box.x + box.width * 0.2,
+    y: box.y + box.height * 0.45,
+    width: box.width * 0.3,
+    height: box.height * 0.25,
+  };
+  const pixels = await pixelsOf(page, middle);
+  // The brightest borders have 141 of 255 in red, so only a name has more. How much more depends on
+  // the computer: Linux draws thin letters fainter than a Mac does.
+  return pixels.filter((_, i) => i % 4 === 0).filter((red) => red > 150).length;
 }
 
 /** How many pixels apart the first two answers are on the map. It doubles with every step closer. */

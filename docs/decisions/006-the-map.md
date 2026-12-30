@@ -2,7 +2,7 @@
 
 2026-12-29. Replaces our own satellite picture, and `world-atlas`, which the brief names.
 
-**What we chose.** MapLibre draws the world from the vector tiles of [OpenFreeMap](https://openfreemap.org), which are made from OpenStreetMap. [Our own style](../../apps/web/src/map/style.ts) picks what to show: land, water, rivers, borders and, up close, the main roads. There are no names anywhere, because they would give the answers away.
+**What we chose.** MapLibre draws the world from the vector tiles of [OpenFreeMap](https://openfreemap.org), which are made from OpenStreetMap. [Our own style](../../apps/web/src/map/style.ts) picks what to show: land, water, rivers, borders and, up close, the main roads. Names stay hidden until the player turns them on, because they help a lot ([decision 9](009-labels-on-the-map.md)).
 
 **Why**
 
@@ -20,6 +20,6 @@
 
 **What else we considered**
 
-- **OpenFreeMap's ready-made styles.** They all show names.
+- **OpenFreeMap's ready-made styles.** They all show names, and none has the look of the game.
 - **Mapbox.** It needs an account and a key, and costs money above a free limit.
 - **`world-atlas`.** Its shapes are joined across the date line, which draws stripes over a flat map. In its low-detail coast, Yalta is in the sea.

@@ -12,6 +12,7 @@ Last updated: 2026-12-29
 - `?practice=1` and `?practice=2` open the practice puzzles, which can be played again and again.
 - In the summary, each answer opens to a line about the place and a link to its Wikipedia article.
 - Players can share their results as text: the total, a coloured square for each round, and a link. A phone opens its share menu, and a computer copies the text.
+- A switch on the map shows or hides the names of places. They cost no points, but the results say "with labels". See [decision 9](decisions/009-labels-on-the-map.md).
 - New players are shown around in their first round, in three short steps. Their browser remembers that they have played.
 - The pin can be placed by mouse, touch or keyboard. With the keyboard, arrow keys move a crosshair and Enter places the pin.
 - A refresh brings the player back to the exact same round, and a second tab shows the same game.

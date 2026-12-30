@@ -98,7 +98,7 @@ Flat blues at the brightness of a dark cabin, with white words, a single yellow,
 - **Sky** (#9fc3e6): the small words next to something bigger, and the edge of a quiet button under the mouse.
 - **Line** (#2b5178): the land, the edges of quiet buttons and the lines between rows.
 
-The map has three more blues, all between Line and Sky: for the borders of countries, for the borders of regions, and for roads. Its shapes are in [src/map/style.ts](src/map/style.ts).
+The map has three more blues, all between Line and Sky: for the borders of countries, for the borders of regions, and for roads. Its shapes and names are in [src/map/style.ts](src/map/style.ts).
 
 ### Named Rules
 
@@ -106,7 +106,7 @@ The map has three more blues, all between Line and Sky: for the borders of count
 
 **The Red Rule.** On the screen, red is the price of a hint and nothing else. A bad guess isn't red.
 
-**The No Names Rule.** The map shows shores, rivers, borders and roads, and never a name. A name would give the answer away.
+**The Ask First Rule.** The map shows shores, rivers, borders and roads. Names appear only once the player turns on the labels, because they help a lot.
 
 ## Typography
 
@@ -129,7 +129,7 @@ A phone held sideways has the map and the panel side by side too, with smaller t
 
 ## Elevation & Depth
 
-There are no shadows, and the map is flat. Two soft shades keep words readable on it: one behind the name of the game, and one where the map fades into the panel.
+There are no shadows, and the map is flat. The names on it have a thin dark edge, so they stay readable where they cross a border or a coast. Two soft shades keep words readable on it: one behind the name of the game, and one where the map fades into the panel.
 
 ## Shapes
 
@@ -171,6 +171,9 @@ A day's game can't be played again. Above the main button of its summary stands 
 - **Pin:** yellow, 30 by 40 pixels. A mouse can drag it. Fingers reach the map behind it, because on a phone the pin can cover half a continent.
 - **Crosshair:** yellow with a dark edge, and only there while the keyboard moves it. It lies above the pin.
 
+- **Labels switch:** in the bottom left corner, across from the zoom buttons and with the same edge and background. Its track is an outline when it is off, and filled with sky blue when it is on. It isn't yellow, because it isn't the next step.
+- **Names:** white for countries, a little dimmer for cities and towns, and sky blue with wide letters for seas and regions. A city has a dot at its place. Names are never bold, because the clues and the result matter more.
+
 ### The flight
 
 - **Route:** the shortest way over the globe, in yellow on a dark edge, so it shows on land and sea alike.
@@ -185,7 +188,7 @@ The camera first moves to show both places, with enough around them to see where
 
 - **Do** put the distance first in a result: "713 km", then "443 miles away".
 - **Do** check every new colour on both land and sea.
-- **Do** leave the map empty. If something can go in the panel, it belongs there.
+- **Do** leave the map empty. If something can go in the panel, it belongs there. The switch for the labels changes the map itself, so it sits on it.
 
 ### Don't:
 

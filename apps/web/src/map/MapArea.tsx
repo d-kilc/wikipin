@@ -1,14 +1,16 @@
 import { Component, lazy, type ReactNode, type Ref, Suspense, useState } from 'react';
+import { LabelsSwitch } from './LabelsSwitch.tsx';
 import type { WorldMapProps } from './WorldMap.tsx';
 
 const WorldMap = lazy(() => import('./WorldMap.tsx'));
 
 interface Props extends Omit<WorldMapProps, 'isLoaded' | 'onLoad'> {
   ref: Ref<HTMLDivElement>;
+  onLabels: (isOn: boolean) => void;
 }
 
 /** The place for the map. It is on the first screen, and the map itself loads after that. */
-export function MapArea({ ref, ...props }: Props) {
+export function MapArea({ ref, onLabels, ...props }: Props) {
   const [isLoaded, setLoaded] = useState(false);
 
   return (
@@ -20,6 +22,7 @@ export function MapArea({ ref, ...props }: Props) {
             <ReloadButton />
           </div>
         )}
+        {isLoaded && <LabelsSwitch isOn={props.hasLabels} onChange={onLabels} />}
         <Suspense>
           <WorldMap {...props} isLoaded={isLoaded} onLoad={() => setLoaded(true)} />
         </Suspense>
