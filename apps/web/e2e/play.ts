@@ -30,6 +30,12 @@ export const isInSight = (element: Element) =>
     [top + 1, bottom - 1].every((y) => element.contains(document.elementFromPoint(left + 1, y))),
   );
 
+/** Like a browser's own setting for larger text. The site refuses added style sheets. */
+export const setTextSize = (page: Page, size: string) =>
+  page.evaluate((fontSize) => {
+    document.documentElement.style.fontSize = fontSize;
+  }, size);
+
 type Clip = { x: number; y: number; width: number; height: number };
 
 /** Clicks or taps the map. `across` and `down` go from 0 to 1. */

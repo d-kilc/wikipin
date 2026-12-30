@@ -8,6 +8,7 @@ import {
   pinOf,
   pressMap,
   resume,
+  setTextSize,
   whiteInTheAtlantic,
 } from './play.ts';
 
@@ -64,7 +65,7 @@ test('the switch stays clear of the credits, however large the text is', async (
   const creditsBox = () => page.locator('.maplibregl-ctrl-attrib').boundingBox();
 
   for (const size of ['100%', '200%']) {
-    await page.addStyleTag({ content: `html { font-size: ${size} }` });
+    await setTextSize(page, size);
     const [labels, credits] = [await switchBox(), await creditsBox()];
     if (!labels || !credits) throw new Error('The switch or the credits are missing');
     expect(labels.y + labels.height, size).toBeLessThanOrEqual(credits.y);

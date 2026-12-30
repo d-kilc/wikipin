@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { SECURITY_HEADERS } from './headers.ts';
 import { jsBudget } from './vite/js-budget.ts';
 
 export default defineConfig({
@@ -17,5 +18,5 @@ export default defineConfig({
   // A fixed port, so a second copy fails loudly instead of quietly moving somewhere else.
   server: { port: 5173, strictPort: true },
   // Without headers for other sites, as on the real server. With them, Safari loads fonts twice.
-  preview: { port: 4173, strictPort: true, cors: false },
+  preview: { port: 4173, strictPort: true, cors: false, headers: SECURITY_HEADERS },
 });
