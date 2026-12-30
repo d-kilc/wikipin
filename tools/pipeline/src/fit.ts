@@ -13,6 +13,10 @@ const LATEST_YEAR = 1990;
 const CRUEL =
   /\b(massacre|genocid|holocaust|atrocit|murder|terroris|war crime|suicide|lynching|ethnic cleansing|concentration camp|extermination|internment|slave|persecution|pogrom|torture|rape|child abuse|school shooting|execution|famine|islamic state)/i;
 
+/** Accidents that people caused, and not nature. Those who lost someone may still be alive. */
+const ACCIDENT =
+  /\b(industrial|chemical|nuclear|health|man-made|environmental|engineering|mining|aviation|railway|maritime|stadium|transport|space) (disaster|accident)/i;
+
 /** Already played by everyone: they are in the practice puzzles or in the public brief. */
 const PRACTICE = new Set([
   'Q43332', // Pompeii
@@ -31,7 +35,8 @@ const PRACTICE = new Set([
 export function isFit(place: Candidate, areas: Areas): boolean {
   if (PRACTICE.has(place.id) || place.title in areas.countries) return false;
   if (place.views < LEAST_READERS) return false;
-  if (CRUEL.test([place.title, place.description, ...place.categories].join('\n'))) return false;
+  const words = [place.title, place.description, ...place.categories].join('\n');
+  if (CRUEL.test(words) || ACCIDENT.test(words)) return false;
 
   const isEvent = place.kinds.includes('event') || place.kinds.includes('battle');
   if (isEvent && (place.year === null || place.year > LATEST_YEAR)) return false;

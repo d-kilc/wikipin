@@ -12,7 +12,7 @@
 **How places are chosen**
 
 - They come from Wikidata's own lists: ruins, battles, castles, islands, volcanoes, theatres and so on, with an article in at least 20 languages. The brief wanted to start from lists of important articles, but those mix in people and ideas, which someone would have to sort out.
-- Left out are places too large for one point, places that fewer than 50 people a day read about, anything cruel, and events after 1990.
+- Left out are places too large for one point, places that fewer than 50 people a day read about, anything cruel, accidents that people caused, and events after 1990.
 - Fame is the number of daily readers times the number of languages. The readers are from the last two months, not twelve, because Wikipedia hands those out for 50 articles at once instead of one.
 
 **How clues are sorted**
