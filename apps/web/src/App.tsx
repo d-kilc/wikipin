@@ -119,8 +119,15 @@ function Frame({ title, children }: { title?: ReactNode; children: ReactNode }) 
     <>
       <header>
         <p className="name">Wikiplace</p>
-        {/* Before the title, so that Tab leads from there to the map and not to this. */}
-        {title && <HowToPlay />}
+        {/* Before the title, so that Tab leads from there to the map and not to these. */}
+        {title && (
+          <div className="corner">
+            <HowToPlay />
+            <a className="corner-button" href="/about" aria-label="About Wikiplace">
+              i
+            </a>
+          </div>
+        )}
         {title}
       </header>
       {children}

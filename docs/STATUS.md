@@ -14,7 +14,7 @@ Last updated: 2026-12-29
 - Players can share their results as text: the total, a coloured square for each round, and a link. A phone opens its share menu, and a computer copies the text.
 - The map shows the names of countries, seas and cities. See [decision 11](decisions/011-labels-for-everyone.md).
 - New players are shown around in their first round, in three short steps. Their browser remembers that they have played. A question mark in the corner explains the same steps at any time.
-- An About page credits Wikipedia, Wikidata and the map, and says what the browser saves. Addresses that don't exist lead to a page that says so.
+- An "i" next to it opens the About page, which credits Wikipedia, Wikidata and the map, and says what the browser saves. Addresses that don't exist lead to a page that says so.
 - The pin can be placed by mouse, touch or keyboard. With the keyboard, arrow keys move a crosshair and Enter places the pin.
 - A refresh brings the player back to the exact same round, and a second tab shows the same game.
 - It fits phones held upright or sideways, and text twice the usual size.

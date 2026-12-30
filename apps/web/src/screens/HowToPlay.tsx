@@ -10,7 +10,7 @@ export function HowToPlay() {
   return (
     <>
       <button
-        className="help"
+        className="corner-button"
         type="button"
         aria-label="How to play"
         aria-haspopup="dialog"
@@ -64,9 +64,6 @@ function Dialog({ onClose }: { onClose: () => void }) {
           })}
         </ol>
         <p>A game has {RULES.roundsPerDay} rounds. A new one starts every day at midnight.</p>
-        <p>
-          <a href="/about">About the game and its sources</a>
-        </p>
         <Actions>
           <button className="button main-button" type="button" onClick={close}>
             Got it

@@ -16,6 +16,7 @@ export const mapOf = (page: Page) => page.getByRole('application', { name: 'Worl
 export const pinOf = (page: Page) => page.getByRole('img', { name: /^Your pin/ });
 export const cluesOf = (page: Page) =>
   page.getByRole('region', { name: 'Clues' }).getByRole('listitem');
+export const aboutOf = (page: Page) => page.getByRole('link', { name: 'About Wikiplace' });
 export const helpOf = (page: Page) => page.getByRole('button', { name: 'How to play' });
 export const confirmOf = (page: Page) => page.getByRole('button', { name: 'Confirm pin' });
 export const mainHeadingOf = (page: Page) => page.getByRole('heading', { level: 1 });

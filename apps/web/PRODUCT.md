@@ -27,7 +27,7 @@ The clues are real category names: vague, odd and true, such as "Penguin colonie
 - Five rounds a day, from easiest to hardest. Everyone gets the same puzzle.
 - A day's game can be played once. The next one comes at midnight, by the player's own calendar.
 - A round has three steps: read the clues, place a pin, see how far off it was.
-- New players get a tutorial of three short steps, in their first real round. It stays until they confirm a pin. The browser remembers that, and nothing is sent. After that, a question mark on every screen explains the same steps.
+- New players get a tutorial of three short steps, in their first real round. It stays until they confirm a pin. The browser remembers that, and nothing is sent. After that, a question mark on every screen explains the same steps. An "i" next to it leads to the About page.
 - Players compare results with friends, so the result has to make sense at a glance.
 
 ## Capabilities and Constraints
