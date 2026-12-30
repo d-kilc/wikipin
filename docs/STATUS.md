@@ -30,7 +30,7 @@ Last updated: 2026-12-30
 
 ## What's next
 
-**Milestone 2:** a try on real phones and in Edge, and at least five people who test the live site. The [roadmap](ROADMAP.md) has every step from here to the launch.
+**Milestone 2:** a try on an Android phone and in Edge, and at least five people who test the live site. [The questions for them](TESTERS.md) are ready. They get the link once the site has its own address. The [roadmap](ROADMAP.md) has every step from here to the launch.
 
 **Milestone 3, at the same time:** the owner looks at a few sample days, and the daily upload has to run by itself for a week.
 
@@ -41,7 +41,7 @@ Last updated: 2026-12-30
 ## Known problems
 
 - Everything a player has done is saved in their browser. Another browser, cleared data, or seven days without a visit in Safari starts them over, and so does moving the site to another address. [Decision 8](decisions/008-one-game-a-day.md) explains why that is fine for now.
-- Edge and real phones haven't been tested.
+- Edge and Android phones haven't been tested. On an iPhone 16 Pro, the owner has played a whole game in Chrome.
 - Going back to an older version is written down in [DEPLOY.md](DEPLOY.md), but nobody has tried it yet.
 - After a reload the map starts with its first view again. On a phone that view ends before Japan and New Zealand, so a pin placed there is out of sight until the player moves the map. It still counts.
 - Getting from the map to "Confirm pin" takes about eight presses of the Tab key.
