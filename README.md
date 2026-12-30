@@ -31,7 +31,7 @@ New players are shown around in their first round:
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
   wiki[("Wikidata and<br/>Wikipedia")] --> maker["Puzzle maker"]
   maker --> private["Private repo<br/>with the puzzles"]
   private -- "every day" --> cloudfront["CloudFront<br/>and two private buckets"]
