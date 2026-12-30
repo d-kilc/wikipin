@@ -14,6 +14,7 @@ Last updated: 2026-12-29
 - Players can share their results as text: the total, a coloured square for each round, and a link. A phone opens its share menu, and a computer copies the text.
 - A switch on the map shows or hides the names of places. They cost no points, but the results say "with labels". See [decision 9](decisions/009-labels-on-the-map.md).
 - New players are shown around in their first round, in three short steps. Their browser remembers that they have played. A question mark in the corner explains the same steps at any time.
+- An About page credits Wikipedia, Wikidata and the map, and says what the browser saves. Addresses that don't exist lead to a page that says so.
 - The pin can be placed by mouse, touch or keyboard. With the keyboard, arrow keys move a crosshair and Enter places the pin.
 - A refresh brings the player back to the exact same round, and a second tab shows the same game.
 - It fits phones held upright or sideways, and text twice the usual size.
@@ -25,12 +26,11 @@ Last updated: 2026-12-29
 
 ## What's next
 
-**Milestone 2:** a live site on AWS, and at least five people who test it. It starts with finding out which kind of AWS account this is. The [roadmap](ROADMAP.md) has every step from here to the launch.
+**Milestone 2:** a live site on AWS, and at least five people who test it. The About page is there, and the AWS setup is next. The [roadmap](ROADMAP.md) has every step from here to the launch.
 
 ## Open questions
 
 - Do "November 1932 in Oceania" (Emu War) and "History of the Sahara" (Timbuktu) give too much away as starting clues? This matters again in Milestone 3, when the daily puzzles are chosen.
-- Is the AWS account new, and is it on the Free Tier? This has to be known before Milestone 2.
 - Which domain should the site use? It has to be chosen before the first real players, because saved games belong to the address.
 - Where does the job run that uploads new puzzles? It is needed in Milestone 3, because no more than 14 days may be online ahead of time.
 

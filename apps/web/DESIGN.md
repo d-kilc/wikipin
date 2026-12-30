@@ -158,10 +158,14 @@ New players are shown around in their first real round, in three steps: "Read th
 
 ### How to play
 
-A question mark in the top right corner of every screen, with a thin edge like the zoom buttons. It opens the only dialog of the game: the tutorial's three steps in the same words, then a line about labels and one about the next game. The rest of the screen gets dark.
+A question mark in the top right corner of every screen, with a thin edge like the zoom buttons. It opens the only dialog of the game: the tutorial's three steps in the same words, then a line about labels, one about the next game, and a link to the About page. The rest of the screen gets dark.
 
 - **It is one short page.** On most phones it fits without scrolling, and its button stays in sight.
 - **It closes easily:** with "Got it", with Escape, or with a press anywhere outside it.
+
+### Pages of text
+
+The About page and the page for a wrong address. They are the cabin's navy with white words, without the map and without JavaScript. Lines are at most 46rem wide. Thin lines part the sections, and on a wide screen their titles stand in a column of their own. The one yellow button leads back to the game.
 
 ### Rows that open
 
