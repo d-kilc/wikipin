@@ -50,9 +50,9 @@ test('a double click on "Got it" does nothing to the game', async ({ page }) => 
   expect(bottom - top).toBeGreaterThan(5);
 
   const [x, y] = [button.x + button.width / 2, (top + bottom) / 2];
-  await page.mouse.click(x, y);
+  // Both presses in one go. On a busy computer, two separate ones can be too far apart to count.
+  await page.mouse.dblclick(x, y);
   await expect(dialogOf(page)).toBeHidden();
-  await page.mouse.click(x, y);
   await expect(cluesOf(page)).toHaveCount(3);
   await expect(pinOf(page)).toBeHidden();
 });

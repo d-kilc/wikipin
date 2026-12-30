@@ -17,7 +17,8 @@ export function Actions({ children }: { children: ReactNode }) {
     if (!button) return;
 
     // While the last button is still there, pressing a different one is a choice, however quick.
-    const isChoice = last.button !== button && last.button?.isConnected;
+    // A button in a dialog that just closed takes no space, but can still be in the page.
+    const isChoice = last.button !== button && last.button?.getClientRects().length;
     if (isChoice || event.timeStamp - last.at >= DOUBLE_CLICK_MS) {
       last = { button, at: event.timeStamp };
     } else {
