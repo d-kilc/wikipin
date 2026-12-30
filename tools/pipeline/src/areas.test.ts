@@ -19,7 +19,7 @@ const wikimedia: Wikimedia = {
       : sparql.includes('wd:Q1620908;')
         ? [row('Inca Empire', 'Inca Empire'), row('Inca Empire', 'Inca')]
         : sparql.includes('wdt:P297')
-          ? [row('Greenland', 'Greenlandic')]
+          ? [row('Greenland', 'Greenlandic'), row('Peru', 'Peru')]
           : [];
     return { results: { bindings } };
   },
@@ -27,11 +27,9 @@ const wikimedia: Wikimedia = {
 
 describe('findAreas', () => {
   it('knows what the people and things of a country are called', async () => {
-    const { countries, regions } = await findAreas(wikimedia);
-    expect(countries).toEqual({
-      Peru: [['Peru'], ['Peruvian'], ['PE']],
-      Greenland: [['Greenlandic']],
-    });
+    const { countries, territories, regions } = await findAreas(wikimedia);
+    expect(countries).toEqual({ Peru: [['Peru'], ['Peruvian'], ['PE']] });
+    expect(territories).toEqual({ Greenland: [['Greenlandic']] });
     expect(regions).toEqual([['Inca', 'Empire'], ['Inca']]);
   });
 });

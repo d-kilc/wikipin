@@ -37,7 +37,9 @@ export function judgeOf(areas: Areas, places: readonly ClueSource[]) {
   const isCommonArea = (word: string) => isCommon(word) || isCommonInAreas(word);
 
   const countryNames = lookUpBy(
-    Object.keys(areas.countries).flatMap((name) => namesOfCountry(areas, name)),
+    Object.keys({ ...areas.countries, ...areas.territories }).flatMap((name) =>
+      namesOfCountry(areas, name),
+    ),
   );
   const townNames = lookUpBy(areaNames.map(wordsOf));
   const regionNames = lookUpBy(areas.regions);
@@ -72,10 +74,12 @@ export function judgeOf(areas: Areas, places: readonly ClueSource[]) {
       if (countryNames(words).length > 0) return [{ text, level: 'hint' }];
 
       const regions = regionNames(words);
+      // Wikidata doesn't always say that a place is in a district, but Wikipedia just did. "South
+      // Tyrol" is a district, even though Tyrol is a region.
+      const towns = townNames(words).filter((town) => !regions.some((name) => hasName(name, town)));
+      if (towns.length > 0) return [{ text, level: 'near' }];
       const inRegions = new Set(regions.flat());
       const others = words.map((word) => (inRegions.has(word) ? '' : word));
-      // Wikidata doesn't always say that a place is in a district, but Wikipedia just did.
-      if (townNames(others).length > 0) return [{ text, level: 'near' }];
       if (isLocal(others) || !regions.every(isShared)) return [{ text, level: 'hint' }];
       return [{ text, level: regions.length > 0 ? 'region' : 'vague' }];
     });
@@ -90,7 +94,7 @@ const shortName = (country: string) => country.replace(LONG_NAME, '');
 const namesOfCountry = (areas: Areas, name: string): string[][] =>
   [...new Set([name, shortName(name)])].flatMap((either) => [
     wordsOf(either),
-    ...(areas.countries[either] ?? []),
+    ...(areas.countries[either] ?? areas.territories[either] ?? []),
   ]);
 
 const isCapital = (word: string) => /^\p{Lu}/u.test(word);

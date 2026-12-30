@@ -6,6 +6,8 @@ import { wordsOf } from './words.ts';
 export interface Areas {
   /** All the names of each country and its people, by its usual name: "Peru" has "Peruvian" too. */
   countries: Record<string, string[][]>;
+  /** The same for everything else with a country code, like Greenland and Puerto Rico. */
+  territories: Record<string, string[][]>;
   /** Seas, rivers, continents, old empires and peoples. */
   regions: string[][];
 }
@@ -32,8 +34,8 @@ const REGIONS = {
   Q34763: 30, // peninsula
   Q33837: 30, // archipelago
 };
-/** Countries, and everything else with a country code, like Greenland and Puerto Rico. */
-const COUNTRIES = ['wdt:P31 wd:Q3624078', 'wdt:P31 wd:Q6256', 'wdt:P297 ?code'];
+const COUNTRIES = ['wdt:P31 wd:Q3624078', 'wdt:P31 wd:Q6256'];
+const HAS_COUNTRY_CODE = 'wdt:P297 ?code';
 const LEAST_LANGUAGES_OF_A_COUNTRY = 30;
 
 export async function findAreas(wikimedia: Wikimedia): Promise<Areas> {
@@ -43,13 +45,21 @@ export async function findAreas(wikimedia: Wikimedia): Promise<Areas> {
       countries[name] = [...(countries[name] ?? []), words];
     }
   }
+  const territories: Areas['territories'] = {};
+  for (const { name, words } of await namesOf(
+    wikimedia,
+    HAS_COUNTRY_CODE,
+    LEAST_LANGUAGES_OF_A_COUNTRY,
+  )) {
+    if (!(name in countries)) territories[name] = [...(territories[name] ?? []), words];
+  }
 
   const regions: string[][] = [];
   for (const [id, languages] of Object.entries(REGIONS)) {
     const names = await namesOf(wikimedia, `wdt:P31 wd:${id}`, languages);
     regions.push(...names.map(({ words }) => words));
   }
-  return { countries, regions };
+  return { countries, territories, regions };
 }
 
 /**

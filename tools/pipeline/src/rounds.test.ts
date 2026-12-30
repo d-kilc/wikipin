@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { Candidate } from './candidates.ts';
 import { addressOf, makeRounds } from './rounds.ts';
 
-const areas = { countries: { Peru: [['Peru'], ['Peruvian']] }, regions: [['Inca']] };
+const areas = {
+  countries: { Peru: [['Peru'], ['Peruvian']] },
+  territories: {},
+  regions: [['Inca']],
+};
 const citadel: Candidate = {
   id: 'Q1',
   title: 'Old Stones',

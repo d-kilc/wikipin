@@ -79,6 +79,7 @@ const areas: Areas = {
     'United States': ['United States', 'American'].map(wordsOf),
     Mexico: ['Mexico', 'Mexican'].map(wordsOf),
   },
+  territories: { Greenland: ['Greenland', 'Greenlandic'].map(wordsOf) },
   regions: ['Inca Empire', 'Inca', 'Latin', 'Roman', 'Sahara'].map(wordsOf),
 };
 
@@ -164,10 +165,12 @@ describe('judgeOf', () => {
     });
     const places = [
       at(0, 'Algeria', 'Sahara roads', 'Sahara roads to Libyaville', 'Grade I roads in the Sahara'),
-      ...[at(1, 'Libya', 'Sahara roads'), at(2, 'Mali', 'Sahara roads')],
+      at(1, 'Libya', 'Sahara roads', 'Roads in South Sahara'),
+      { ...at(2, 'Mali', 'Sahara roads'), inside: ['South Sahara', 'Sahara'] },
     ];
-    const [first] = places.map(judgeOf(areas, [...places, ...others]));
+    const [first, second] = places.map(judgeOf(areas, [...places, ...others]));
     expect(first?.map(({ level }) => level)).toEqual(['region', 'near', 'hint']);
+    expect(second?.map(({ level }) => level)).toEqual(['region', 'near']);
   });
 
   it('takes a name that is only used in one part of the world for a hint', () => {
@@ -196,7 +199,7 @@ describe('judgeOf', () => {
 
   it("knows the short name of a country, even if it's a region too", () => {
     const china = "People's Republic of China";
-    const judge = judgeOf({ countries: { [china]: [['PRC']] }, regions: [['China']] }, [
+    const judge = judgeOf({ ...areas, countries: { [china]: [['PRC']] }, regions: [['China']] }, [
       machuPicchu,
       ...others,
     ]);
@@ -212,6 +215,14 @@ describe('judgeOf', () => {
   it('knows a country of the past by its name of today', () => {
     const place = { ...pompeii, countries: ['Kingdom of Italy'], categories: ['Italian humour'] };
     expect(levelsOf(place)).toEqual({ 'Italian humour': 'country' });
+  });
+
+  it('knows territories too', () => {
+    const categories = ['Greenlandic culture'];
+    expect(levelsOf({ ...pompeii, categories })).toEqual({ 'Greenlandic culture': 'hint' });
+    expect(levelsOf({ ...pompeii, countries: ['Greenland'], categories })).toEqual({
+      'Greenlandic culture': 'country',
+    });
   });
 
   it('takes any town or district for a strong clue', () => {
