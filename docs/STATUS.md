@@ -8,6 +8,7 @@ Last updated: 2026-12-30
 
 - `pnpm dev` starts the game at http://localhost:5173, and `pnpm phone` serves it to a phone on the same Wi-Fi.
 - The site opens on today's game: five rounds with clues to read, clues to buy, a pin and a result, and a total at the end. On your own computer the two practice puzzles take turns, because the real ones aren't in this repo.
+- The score so far is in the top bar the whole time, next to the number of the round.
 - Each day's game can be played once. The next one comes at midnight, by the player's own calendar. See [decision 8](decisions/008-one-game-a-day.md).
 - `?practice=1` and `?practice=2` open the practice puzzles, which can be played again and again.
 - At the end, each of the five answers opens as a pop-up on the map, with a line about the place and a link to its Wikipedia article. See [decision 12](decisions/012-answers-on-the-map.md).

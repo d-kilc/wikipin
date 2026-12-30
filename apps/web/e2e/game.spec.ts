@@ -14,6 +14,7 @@ import {
   readPin,
   readResult,
   resume,
+  scoreOf,
 } from './play.ts';
 
 const numberIn = (text = '') => Number(text.replace(/[^\d.]/g, ''));
@@ -34,13 +35,17 @@ test('plays a whole game', async ({ page }) => {
     { across: 0.6, down: 0.4, extraClues: 0, multiplier: 1 },
   ];
   let total = 0;
+  const scoreSoFar = () => `Score ${total.toLocaleString('en')}`;
 
   for (const [i, { across, down, extraClues, multiplier }] of rounds.entries()) {
     const place = puzzle.rounds[i];
     if (!place) throw new Error('The practice puzzle is too short');
 
     await expect(mainHeadingOf(page)).toHaveText(`Round ${i + 1} of 5`);
-    await expect(mainHeadingOf(page)).toHaveAccessibleDescription(/, /);
+    await expect(scoreOf(page)).toHaveText(scoreSoFar());
+    await expect(mainHeadingOf(page)).toHaveAccessibleDescription(
+      new RegExp(`^${scoreSoFar()} .*, `),
+    );
     await expect(cluesOf(page)).toHaveText(place.startingClues);
 
     for (let i = 0; i < extraClues; i++) await buyClue(page);
@@ -60,11 +65,13 @@ test('plays a whole game', async ({ page }) => {
     const expected = 1000 * multiplier * Math.exp(-Math.max(0, km - 25) / 2000);
     expect(Math.abs(points - expected)).toBeLessThanOrEqual(1);
     total += points;
+    await expect(scoreOf(page)).toHaveText(scoreSoFar());
 
     await goOn(page, i === 4 ? 'See your total' : 'Next round');
   }
 
   await expect(mainHeadingOf(page)).toHaveText('Thanks for Playing!');
+  await expect(scoreOf(page)).toBeHidden();
   await expect(mainHeadingOf(page)).toHaveAccessibleDescription(
     `${total.toLocaleString('en')} of 5,000 points`,
   );

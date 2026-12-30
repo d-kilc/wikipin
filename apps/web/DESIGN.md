@@ -146,6 +146,10 @@ Buttons, zoom controls, the note about keys on the map, the pop-up and the dialo
 - **Focus:** a yellow ring (3px) with a gap (3px).
 - **Double clicks:** the second press does nothing. The next screen has its main button in the same place, so it would skip a result.
 
+### The score so far
+
+"Score 1,871" stands in the top bar from the first round on, starting at 0. On a phone it is below "Round 4 of 5", and on a wide screen beside it. The word is sky blue and the number bold and white, because the colours of the scale are only for the end. It counts a round as soon as its result shows. On the last screen the total in the panel takes its place.
+
 ### The tutorial
 
 New players are shown around in their first real round, in three steps: "Read the clues", "Pin the place" and "Confirm your pin". Each is a yellow title, "1 of 3" in sky blue, and one or two sentences in the small size.

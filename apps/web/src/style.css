@@ -126,7 +126,8 @@ header::before {
   background: linear-gradient(rgb(7 27 51 / 0.9), rgb(7 27 51 / 0.65) 45%, transparent);
 }
 
-header > * {
+header > *,
+.progress > * {
   font-size: 1rem;
   font-weight: 400;
   line-height: 1.4;
@@ -135,6 +136,27 @@ header > * {
 header .name {
   margin-right: auto;
   font-weight: 700;
+}
+
+/* The round with the score so far below it, or beside it where there is room. */
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0 1.25rem;
+}
+
+@container (width >= 34rem) {
+  .progress {
+    flex-direction: row;
+  }
+}
+
+.score {
+  color: var(--sky);
+}
+
+.score b {
+  color: var(--white);
 }
 
 /* "How to play" and "About". They stand in the corner, but come first for the keyboard. */
