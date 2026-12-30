@@ -14,6 +14,7 @@ It is a portfolio project, so the code, the repo history and the finished site a
 
 - **The live game never calls Wikipedia.** All data is collected ahead of time.
 - **No future puzzles in this repo.** It is public, and puzzles contain the answers. Real ones go in `content/`, which git ignores and which is its own private repo.
+- **Never name a future place, clue or answer** in chat, commits or the output of a command. The owner plays too. Only report numbers, and use `pnpm sample` to look at real rounds.
 - **No AWS changes without the owner's OK.**
 - **`packages/core` stays free of browser code.** That also means no React and no Node.
 
@@ -32,6 +33,9 @@ It is a portfolio project, so the code, the repo history and the finished site a
 | `pnpm test`     | Runs the unit tests again on every change                                         |
 | `pnpm test:e2e` | Runs the browser tests against the built site                                     |
 | `pnpm format`   | Fixes formatting and simple lint problems                                         |
+| `pnpm collect`  | Gets places from Wikidata and Wikipedia into `content/`. Slow the first time      |
+| `pnpm puzzles`  | Adds days with new puzzles to `content/`, such as `pnpm puzzles 30`               |
+| `pnpm sample`   | Shows days made of places that never become a real puzzle                         |
 
 ## Layout
 
@@ -39,7 +43,7 @@ It is a portfolio project, so the code, the repo history and the finished site a
 | ----------------- | ---------------------------------------------------------------- |
 | `apps/web/`       | The game: Vite and React. Browser tests are in `e2e/`.           |
 | `packages/core/`  | The rules: scoring, distance, dates, round states, puzzle format |
-| `tools/pipeline/` | The puzzle pipeline and review page, from Milestone 3            |
+| `tools/pipeline/` | Makes the daily puzzles, from Wikidata and Wikipedia             |
 | `infra/`          | The AWS setup in CDK. See `docs/DEPLOY.md`                       |
 | `docs/`           | Brief, status, roadmap, ideas and decisions                      |
 

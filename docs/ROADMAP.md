@@ -1,6 +1,6 @@
 # Roadmap
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
 What is left to build, and in which order. [STATUS.md](STATUS.md) says what works today. The milestones come from [section 12 of the brief](BRIEF.md#12-milestones). Where the two differ, this page counts.
 
@@ -10,7 +10,7 @@ What is left to build, and in which order. [STATUS.md](STATUS.md) says what work
 | 1. Playable prototype         | The whole game, with ten practice rounds       | Done        |
 | **2. A live site to test**    | A link for friends, and what they think        | **Now**     |
 | _Stop and decide_             | Is it fun enough to go on?                     |             |
-| 3. Real daily puzzles         | New places every day, without anyone choosing  | Not started |
+| 3. Real daily puzzles         | New places every day, without anyone choosing  | Started     |
 | 4. Streaks and finishing work | A reason to come back, accessibility and speed | Partly done |
 | 5. Launch                     | The real address, open to everyone             | Not started |
 | After the launch              | A server for comparing players, if people play | An idea     |
@@ -50,12 +50,12 @@ Nobody chooses the places by hand, and the owner can play every day without havi
 **Make them**
 
 - [ ] A private repo for the puzzles, because this one is public
-- [ ] Collect places from Wikipedia's lists, and fetch their categories and coordinates
-- [ ] Leave out what can't be a round, such as countries and rivers, and what shouldn't be one, such as recent tragedies. Rank the rest by how well known they are.
-- [ ] Sort the clues by how much they give away, and catch the ones that contain the answer
-- [ ] Put the places into days: five places on at least three continents, from easy to hard, with no repeats for a year
-- [ ] Refuse a day that fails any check, and take another place instead
-- [ ] One command that does all of this and reports only numbers, such as "30 days added, ready until March 12". It never names a place.
+- [x] Collect well-known places, with their categories and coordinates. They come from Wikidata's lists, and [decision 13](decisions/013-puzzles-from-a-program.md) says why.
+- [x] Leave out what can't be a round, such as countries and rivers, and what shouldn't be one, such as recent tragedies. Rank the rest by how well known they are.
+- [x] Sort the clues by how much they give away, and catch the ones that contain the answer
+- [x] Put the places into days: five places on at least three continents, from easy to hard, with no repeats for a year
+- [x] Refuse a day that fails any check, and take another place instead
+- [x] One command that does all of this and reports only numbers, such as "30 days added, ready until March 12". It never names a place.
 - [ ] Try it out with a batch that the owner may see, and change the rules until the rounds are good. Those places are used up afterwards.
 
 **Bring them online**

@@ -1,8 +1,8 @@
 # Status
 
-Last updated: 2026-12-29
+Last updated: 2026-12-30
 
-**Milestone 1, a playable prototype, is done.** The owner has played it, and the changes they asked for are in. Milestone 2 is under way: the site is live at https://d2hs8tyh1ip5pc.cloudfront.net, for testers. Search engines are asked to stay away until the launch.
+**Milestone 1, a playable prototype, is done.** The owner has played it, and the changes they asked for are in. Milestone 2 is under way: the site is live at https://d2hs8tyh1ip5pc.cloudfront.net, for testers. Search engines are asked to stay away until the launch. Milestone 3 has started at the same time: a program can now make the daily puzzles, but the game doesn't use them yet.
 
 ## What works
 
@@ -22,6 +22,7 @@ Last updated: 2026-12-29
 - The map stays sharp up close. It comes from OpenFreeMap, the only other server that the game contacts. See [decision 6](decisions/006-the-map.md).
 - The browser refuses anything that isn't on a short list: the site's own files and the map server. The browser tests run with that list too.
 - The AWS setup is code, in `infra/`, with tests. After a merge into `main` that changes the game, GitHub uploads it once the owner approves, and then checks the live site. See [decision 10](decisions/010-hosting.md) and [DEPLOY.md](DEPLOY.md).
+- `pnpm collect` gets well-known places from Wikidata and Wikipedia, and `pnpm puzzles 30` turns them into the next 30 days. The files stay out of this repo, and the commands only report numbers, because the owner plays too. See [decision 13](decisions/013-puzzles-from-a-program.md).
 - `pnpm check` runs linting, type checks, unit tests, the build with its size limit, a dry run of the AWS setup, and the secret scan.
 - `pnpm test:e2e` plays whole games in Chrome, Firefox and Safari's engine, at phone and desktop sizes.
 - GitHub Actions runs all of that on every pull request, and GitHub protects `main`. See [decision 5](decisions/005-go-public-early.md).
@@ -30,9 +31,12 @@ Last updated: 2026-12-29
 
 **Milestone 2:** a try on real phones and in Edge, and at least five people who test the live site. The [roadmap](ROADMAP.md) has every step from here to the launch.
 
+**Milestone 3, at the same time:** the owner looks at a few sample days. Then the puzzles need a private repo, a bucket of their own, and a game that loads them.
+
 ## Open questions
 
-- Do "November 1932 in Oceania" (Emu War) and "History of the Sahara" (Timbuktu) give too much away as starting clues? This matters again in Milestone 3, for the rules that pick the clues.
+- May a starting clue name a part of the world, like "November 1932 in Oceania" (Emu War) and "History of the Sahara" (Timbuktu)? The program never does that, as the brief says. If it did, many more places could be used.
+- Is Wikiplace the final name? The owner is thinking about it. It has to be settled before the domain.
 - Which domain should the site use? It has to be chosen before the first real players, because saved games belong to the address.
 
 ## Known problems
