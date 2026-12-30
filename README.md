@@ -20,7 +20,7 @@ New players are shown around in their first round:
 
 <img src="docs/images/phone-tutorial.webp" width="774" alt="Three steps on a phone. Read the clues: they are Wikipedia categories, and one place is in all of them. The map is still dark. Pin the place: the map is lit, and the button for another hint too. Confirm your pin: a yellow pin is on Italy, and the closer it is, the more points it gets." />
 
-**Status:** a prototype you can play on your own computer. There is one game a day, but until there are real daily puzzles it takes turns between two practice ones. There is no website yet. [docs/STATUS.md](docs/STATUS.md) has the details.
+**Status:** a prototype you can play on your own computer. There is one game a day, but until there are real daily puzzles it takes turns between two practice ones. There is no website yet. [docs/STATUS.md](docs/STATUS.md) says what works, and [docs/ROADMAP.md](docs/ROADMAP.md) what comes next.
 
 ## Run it
 
@@ -52,11 +52,11 @@ GitHub Actions runs `pnpm check` and the browser tests on every pull request.
 
 ## Find your way around
 
-| Folder                           | What's in it                                        |
-| -------------------------------- | --------------------------------------------------- |
-| [`apps/web`](apps/web)           | The game, built with Vite, React and MapLibre       |
-| [`packages/core`](packages/core) | The game's rules, with no browser code              |
-| [`docs`](docs)                   | The full brief, current status, ideas and decisions |
+| Folder                           | What's in it                                         |
+| -------------------------------- | ---------------------------------------------------- |
+| [`apps/web`](apps/web)           | The game, built with Vite, React and MapLibre        |
+| [`packages/core`](packages/core) | The game's rules, with no browser code               |
+| [`docs`](docs)                   | The full brief, status, roadmap, ideas and decisions |
 
 ## Licence and credits
 

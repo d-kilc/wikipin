@@ -1,0 +1,102 @@
+# Roadmap
+
+Last updated: 2026-12-29
+
+What is left to build, and in which order. [STATUS.md](STATUS.md) says what works today. The milestones come from [section 12 of the brief](BRIEF.md#12-milestones). Where the two differ, this page counts.
+
+| Milestone                     | What it brings                                 | State       |
+| ----------------------------- | ---------------------------------------------- | ----------- |
+| 0. Foundation                 | Repo, tools and checks                         | Done        |
+| 1. Playable prototype         | The whole game, with ten practice rounds       | Done        |
+| **2. A live site to test**    | A link for friends, and what they think        | **Next**    |
+| _Stop and decide_             | Is it fun enough to go on?                     |             |
+| 3. Real daily puzzles         | 30 days of new places, and a way to make more  | Not started |
+| 4. Streaks and finishing work | A reason to come back, accessibility and speed | Partly done |
+| 5. Launch                     | The real address, open to everyone             | Not started |
+| After the launch              | A server for comparing players, if people play | An idea     |
+
+## What changed from the brief
+
+- **Already built:** one game a day, sharing, the final look and "How to play" were planned for Milestone 4. The tutorial and the labels are additions.
+- **The About page moves from 4 to 2.** The site has to credit Wikipedia as soon as other people can open it.
+- **Protecting future puzzles moves from 2 to 3.** Until then there are only practice puzzles, and their answers are public in this repo anyway. The live site gets simpler, and so friends can play sooner.
+- **One site at first.** Friends test at an address from AWS. The second site, with the real address, comes in Milestone 5. Games saved at the first address don't move along, which is fine for practice puzzles.
+- **New:** uploading puzzles on a schedule, a list of questions for testers, and a preview picture for shared links.
+
+## Milestone 2: a live site to test
+
+- [ ] Find out which kind of AWS account this is. That decides whether CloudFront's Free plan is possible, or what the alternative costs.
+- [ ] Write a short plan with costs, for the owner's OK
+- [ ] An About page: credits for Wikipedia and the map, no affiliation with the Wikimedia Foundation, what the browser saves, and the contact address
+- [ ] Budget alerts at $1, $5 and $10, before anything else in AWS
+- [ ] `infra/`: a private bucket, CloudFront with a firewall, and strict security headers, all in CDK
+- [ ] Deploy from GitHub with short-lived credentials, only after the owner approves it there. Afterwards, check automatically that the site works.
+- [ ] Keep search engines away until the launch
+- [ ] A security review before the first deployment
+- [ ] Try it on real phones and in Edge
+- [ ] A few questions to send along with the link. Shared results show the total, a colour for each round and whether there were labels, but not how many hints a tester bought.
+
+**Done when** at least five people have played, and their scores, hints and comments are written down.
+
+## Stop and decide
+
+Go on if most people want to play again tomorrow, typical rounds score 350 to 700 points, and players buy hints sometimes but not always. Otherwise change the clues or the rules and test again. The next milestone is the largest one, so this is the moment to find out.
+
+## Milestone 3: real daily puzzles
+
+- [ ] A private repo for the puzzles, because this one is public
+- [ ] Collect places from Wikipedia's lists, and fetch their categories and coordinates
+- [ ] Leave out what can't be a round, such as countries and rivers, and rank the rest by how well known they are
+- [ ] Sort the clues by how much they give away, and catch the ones that contain the answer
+- [ ] A page on the owner's computer to approve, reject and reorder places
+- [ ] Put approved places into days: five places on at least three continents, from easy to hard, with no repeats for a year
+- [ ] Refuse to publish a day that fails any check
+- [ ] A bucket of its own for puzzles, and a rule in CloudFront that never hands out a future day
+- [ ] The game loads the day's own puzzle, instead of taking turns between two
+- [ ] Upload on a schedule, at most 14 days ahead, and warn when fewer than 14 days are ready. Where this runs is still open.
+
+**Done when** 30 days of puzzles are reviewed, and another week is quick to make. 30 days are 150 places, and the owner approves each one.
+
+## Milestone 4: streaks and finishing work
+
+- [ ] Streak, average and spread of scores, worked out in the browser: [step 1 of the plan](ideas/streaks-and-averages.md#step-1-your-own-numbers-in-the-browser)
+- [ ] Keyboard: keep the focus after the last hint, and fewer presses from the map to "Confirm pin"
+- [ ] Show the pin again after a reload, when it is outside the first view
+- [ ] A whole game with a real screen reader, and one with only a keyboard
+- [ ] Measure the speed on a mid-range phone, which hasn't been done yet. The targets are clues in under 2 seconds and 90 or more in Lighthouse. A game loads about 9 MB of map on a phone, so that needs a look too.
+
+**Done when** every target in sections 7 and 11 of the brief passes.
+
+## Milestone 5: launch
+
+- [ ] Choose and buy the domain. This has to come before the first real players, because saved games belong to the address.
+- [ ] The second site, at that address, with a firewall of its own
+- [ ] A security review, and a last search of the repo's history for secrets and answers
+- [ ] Write down how to go back to an older version, and practise it once
+- [ ] A preview picture for links in chats, which show only text now
+- [ ] README: the link, a diagram of how it is built, the main decisions and what it costs
+
+**Done when** the site has run for seven days without a missing puzzle.
+
+## After the launch
+
+Only if people play. The [plan for streaks, averages and a server](ideas/streaks-and-averages.md) has the next steps, each with a sign that it is time:
+
+1. Everyone's results, such as "Better than 72% of players today": about 100 players a day
+2. A history that can't get lost: players say that they lost a streak
+3. Friends, and maybe a leaderboard: groups share their results every day
+
+[IDEAS.md](IDEAS.md) has the rest, such as an archive and a mode without borders.
+
+## What only the owner can do
+
+| What                                                      | Needed for      |
+| --------------------------------------------------------- | --------------- |
+| Turn on MFA for the AWS root account, with no access keys | Milestone 2     |
+| Sign in to AWS with a new profile called `wikiplace`      | Milestone 2     |
+| Approve the AWS plan and its costs                        | Milestone 2     |
+| Find at least five people to test                         | Milestone 2     |
+| Decide whether it is fun                                  | Stop and decide |
+| Approve the private repo for puzzles                      | Milestone 3     |
+| Approve 150 places                                        | Milestone 3     |
+| Choose and buy the domain                                 | Milestone 5     |
