@@ -1,0 +1,157 @@
+import { describe, expect, it } from 'vitest';
+import type { Areas } from './areas.ts';
+import { closeness, judgeOf } from './clues.ts';
+import { wordsOf } from './words.ts';
+
+// Only places that everyone may know about, because they are in the practice puzzles or the brief.
+const machuPicchu = {
+  ...{ lat: -13.2, lon: -72.5 },
+  title: 'Machu Picchu',
+  names: ['Machu Pichu', 'Lost City of the Incas'],
+  countries: ['Peru'],
+  inside: ['Machupicchu District', 'Urubamba Province', 'Cusco Department', 'Peru'],
+  categories: [
+    '1911 archaeological discoveries',
+    'Archaeoastronomy',
+    'Archaeological sites in the Department of Cusco',
+    'Citadels',
+    'Inca',
+    'Machu Picchu',
+    'Populated places established in the 1450s',
+    'Ruins in Peru',
+  ],
+};
+const pompeii = {
+  ...{ lat: 40.8, lon: 14.5 },
+  title: 'Pompeii',
+  names: ['Pompeji', 'Ancient Roman city of Pompeii'],
+  countries: ['Italy'],
+  inside: ['Pompei', 'Metropolitan City of Naples', 'Campania', 'Italy'],
+  categories: [
+    '1748 archaeological discoveries',
+    'Archaeological sites in Campania',
+    'Destroyed populated places',
+    'Italian humour',
+    'Latin cities',
+    'Pompeian art',
+    'Roman towns and cities in Italy',
+  ],
+};
+const alcatraz = {
+  ...{ lat: 37.8, lon: -122.4 },
+  title: 'Alcatraz Island',
+  names: ['Alcatraz', 'The Rock (prison)'],
+  countries: ['United States'],
+  inside: ['San Francisco', 'California', 'United States'],
+  categories: [
+    'Alcatraz Island',
+    'American films',
+    'Islands of San Francisco Bay',
+    'Prison islands',
+    'Tourist attractions in San Francisco',
+    'The Rock in popular culture',
+  ],
+};
+// Enough of them to show which words are common.
+const others = ['Chile', 'Egypt', 'India', 'Japan', 'Kenya', 'Spain'].map((country, i) => ({
+  ...{ lat: 0, lon: i * 60 },
+  title: `${country}land Island`,
+  names: [],
+  countries: [country],
+  inside: [],
+  categories: [
+    'Archaeoastronomy',
+    'Citadels',
+    'Destroyed cities',
+    'Populated places',
+    'Prison islands',
+  ],
+}));
+
+const areas: Areas = {
+  countries: {
+    Peru: ['Peru', 'Peruvian'].map(wordsOf),
+    Italy: ['Italy', 'Italian'].map(wordsOf),
+    'United States': ['United States', 'American'].map(wordsOf),
+    Mexico: ['Mexico', 'Mexican'].map(wordsOf),
+  },
+  regions: ['Inca Empire', 'Inca', 'Latin', 'Roman', 'Sahara'].map(wordsOf),
+};
+
+const judge = judgeOf(areas, [machuPicchu, pompeii, alcatraz, ...others]);
+const levelsOf = (place: typeof pompeii) =>
+  Object.fromEntries(judge(place).map(({ text, level }) => [text, level]));
+
+describe('judgeOf', () => {
+  it('knows what gives a place away, and how much', () => {
+    expect(levelsOf(machuPicchu)).toEqual({
+      '1911 archaeological discoveries': 'vague',
+      Archaeoastronomy: 'vague',
+      'Archaeological sites in the Department of Cusco': 'near',
+      Citadels: 'vague',
+      Inca: 'region',
+      'Populated places established in the 1450s': 'vague',
+      'Ruins in Peru': 'country',
+    });
+  });
+
+  it('never uses the name of the place, or a word that comes from it', () => {
+    expect(Object.keys(levelsOf(pompeii))).not.toContain('Pompeian art');
+    expect(Object.keys(levelsOf(machuPicchu))).not.toContain('Machu Picchu');
+  });
+
+  it('never uses another name of the place', () => {
+    expect(Object.keys(levelsOf(alcatraz))).not.toContain('The Rock in popular culture');
+  });
+
+  it('understands what people and things from a country are called', () => {
+    expect(levelsOf(pompeii)).toMatchObject({ 'Italian humour': 'country' });
+    expect(levelsOf(alcatraz)).toMatchObject({ 'American films': 'country' });
+  });
+
+  it('still allows ordinary words that are part of the name', () => {
+    expect(levelsOf(alcatraz)).toMatchObject({ 'Prison islands': 'vague' });
+  });
+
+  it('takes a name that is only used in one part of the world for a hint', () => {
+    const british = [51, 52, 53].map((lat) => ({
+      ...{ title: `Manor ${lat}`, names: [], countries: [], inside: [] },
+      ...{ lat, lon: -1, categories: ['Grade I listed halls', 'Citadels'] },
+    }));
+    const [first] = british.map(judgeOf(areas, [...british, ...others]));
+    expect(first?.map(({ level }) => level)).toEqual(['region', 'vague']);
+  });
+
+  it('notices two ordinary names that only one part of the world has together', () => {
+    const at = (lat: number, lon: number, ...categories: string[]) => ({
+      ...{ title: `Field ${lat}`, names: [], countries: [], inside: [] },
+      ...{ lat, lon, categories },
+    });
+    const american = [at(40, -90, 'Major League grounds'), at(41, -90, 'Major League grounds')];
+    const elsewhere = [at(1, 30, 'Major ports', 'League cups'), at(2, 150, 'Major cups, League')];
+    const [first] = american.map(judgeOf(areas, [...american, ...elsewhere, ...others]));
+    expect(first?.map(({ level }) => level)).toEqual(['region']);
+  });
+
+  it('leaves out what Wikipedia only uses for its own work', () => {
+    expect(levelsOf({ ...pompeii, categories: ['Archaeology stubs'] })).toEqual({});
+  });
+
+  it('takes a country that is somewhere else for a hint, not for the answer', () => {
+    const place = { ...pompeii, categories: ['Battles involving Mexico'] };
+    expect(levelsOf(place)).toEqual({ 'Battles involving Mexico': 'region' });
+  });
+});
+
+describe('closeness', () => {
+  it('is 1 for one spot and 0 for opposite ones', () => {
+    expect(closeness([pompeii, pompeii])).toBeCloseTo(1);
+    expect(
+      closeness([
+        { lat: 0, lon: 0 },
+        { lat: 0, lon: 180 },
+      ]),
+    ).toBeCloseTo(0);
+    expect(closeness([pompeii, machuPicchu])).toBeLessThan(0.7);
+  });
+});
