@@ -19,13 +19,13 @@ This page explains the whole system. [The decisions](decisions/) say why each pa
 
 ```mermaid
 flowchart TB
-  subgraph make["1. Make puzzles, on the owner's computer"]
+  subgraph make["1. Make: the owner's computer"]
     wiki[("Wikidata and<br/>Wikipedia")]
     pipeline["Puzzle maker<br/>tools/pipeline"]
     wiki -- "pnpm collect" --> pipeline
   end
 
-  subgraph github["2. Put things online, on GitHub"]
+  subgraph github["2. Upload: GitHub"]
     private["Private repo<br/>daily-puzzles"]
     public["Public repo<br/>wikipin"]
     daily["Daily upload<br/>the next 14 days"]
@@ -34,7 +34,7 @@ flowchart TB
     public --> release
   end
 
-  subgraph aws["3. Hand them out, on AWS"]
+  subgraph aws["3. Hand out: AWS"]
     puzzles[("Bucket<br/>puzzles")]
     site[("Bucket<br/>site")]
     rule{{"Has the day<br/>begun?"}}
@@ -43,7 +43,7 @@ flowchart TB
     site --> cloudfront
   end
 
-  subgraph play["4. Play, in the browser"]
+  subgraph play["4. Play: the browser"]
     game["The game<br/>apps/web and packages/core"]
     storage[("Browser storage<br/>saved games")]
     game <--> storage
@@ -54,8 +54,8 @@ flowchart TB
   pipeline -- "pnpm puzzles 30" --> private
   daily --> puzzles
   release --> site
-  cloudfront --> game
-  tiles --> game
+  cloudfront --> play
+  tiles --> play
 ```
 
 Three rules hold it together:
