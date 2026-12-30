@@ -32,33 +32,35 @@ const REGIONS = {
   Q34763: 30, // peninsula
   Q33837: 30, // archipelago
 };
-const COUNTRIES = ['Q3624078', 'Q6256'];
+/** Countries, and everything else with a country code, like Greenland and Puerto Rico. */
+const COUNTRIES = ['wdt:P31 wd:Q3624078', 'wdt:P31 wd:Q6256', 'wdt:P297 ?code'];
 const LEAST_LANGUAGES_OF_A_COUNTRY = 30;
 
 export async function findAreas(wikimedia: Wikimedia): Promise<Areas> {
   const countries: Areas['countries'] = {};
-  for (const id of COUNTRIES) {
-    for (const { name, words } of await namesOf(wikimedia, id, LEAST_LANGUAGES_OF_A_COUNTRY)) {
+  for (const kind of COUNTRIES) {
+    for (const { name, words } of await namesOf(wikimedia, kind, LEAST_LANGUAGES_OF_A_COUNTRY)) {
       countries[name] = [...(countries[name] ?? []), words];
     }
   }
 
   const regions: string[][] = [];
   for (const [id, languages] of Object.entries(REGIONS)) {
-    regions.push(...(await namesOf(wikimedia, id, languages)).map(({ words }) => words));
+    const names = await namesOf(wikimedia, `wdt:P31 wd:${id}`, languages);
+    regions.push(...names.map(({ words }) => words));
   }
   return { countries, regions };
 }
 
 /**
- * The names of everything of one class, and what its people or things are called. Classes below
- * that one don't count, because "region" has so many that Wikidata gives up.
+ * The names of everything of one kind, and what its people or things are called. Classes below a
+ * class don't count, because "region" has so many that Wikidata gives up.
  */
-async function namesOf(wikimedia: Wikimedia, id: string, languages: number) {
+async function namesOf(wikimedia: Wikimedia, kind: string, languages: number) {
   const rows = await query(
     wikimedia,
     `SELECT DISTINCT ?name ?word WHERE {
-      ?area wdt:P31 wd:${id}; wikibase:sitelinks ?languages.
+      ?area ${kind}; wikibase:sitelinks ?languages.
       FILTER(?languages >= ${languages})
       ?area rdfs:label ?name. FILTER(LANG(?name) = "en")
       { ?area rdfs:label ?word } UNION { ?area skos:altLabel ?word } UNION { ?area wdt:P1549 ?word }

@@ -6,14 +6,15 @@ type Chosen = Pick<Place, 'startingClues' | 'extraClues'>;
 
 /** What each extra clue should be, best first. */
 const EXTRA_CLUES: Level[][] = [
-  ['region', 'vague', 'country'],
-  ['country', 'region'],
+  ['region', 'hint', 'vague', 'country'],
+  ['country', 'hint', 'region'],
   ['near', 'country'],
 ];
 
 /**
- * Chooses three vague clues to start with, and three that give away more and more. Returns nothing
- * if a place doesn't have them.
+ * Chooses three clues to start with, and three that give away more and more. Returns nothing if a
+ * place doesn't have them. The first three are vague. If there are only two of those, the third may
+ * name a part of the world.
  *
  * `howCommon` tells how many places have a clue. The ones that few places have say more.
  */
@@ -32,14 +33,19 @@ export function chooseClues(
     return false;
   };
 
-  const chooseStart = (mostYears: number) =>
+  const chooseStart = (level: Level, mostYears: number) =>
     choose(
-      ['vague'],
+      [level],
       (clue) =>
         chosen.every((other) => !isTooAlike(clue, other)) &&
         [...chosen, clue].filter(isYear).length <= mostYears,
     );
-  for (let i = 0; i < 3; i++) if (!chooseStart(1) && !chooseStart(2)) return null;
+  for (let i = 0; i < 3; i++) {
+    const isLast = i === 2;
+    const isChosen =
+      chooseStart('vague', 1) || chooseStart('vague', 2) || (isLast && chooseStart('region', 2));
+    if (!isChosen) return null;
+  }
 
   // These often share the name of a country, so they may be a little more alike.
   const isNew = (clue: Clue) => !chosen.some((other) => likeness(clue, other) > 0.5);

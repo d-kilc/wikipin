@@ -4,7 +4,7 @@ import type { Wikimedia } from './wikimedia.ts';
 
 const row = (name: string, word: string) => ({ name: { value: name }, word: { value: word } });
 
-/** Knows one country and one empire. */
+/** Knows one country, one territory and one empire. */
 const wikimedia: Wikimedia = {
   ask: async (url) => {
     const sparql = new URL(url).searchParams.get('query') ?? '';
@@ -18,7 +18,9 @@ const wikimedia: Wikimedia = {
         ]
       : sparql.includes('wd:Q1620908;')
         ? [row('Inca Empire', 'Inca Empire'), row('Inca Empire', 'Inca')]
-        : [];
+        : sparql.includes('wdt:P297')
+          ? [row('Greenland', 'Greenlandic')]
+          : [];
     return { results: { bindings } };
   },
 };
@@ -26,7 +28,10 @@ const wikimedia: Wikimedia = {
 describe('findAreas', () => {
   it('knows what the people and things of a country are called', async () => {
     const { countries, regions } = await findAreas(wikimedia);
-    expect(countries).toEqual({ Peru: [['Peru'], ['Peruvian'], ['PE']] });
+    expect(countries).toEqual({
+      Peru: [['Peru'], ['Peruvian'], ['PE']],
+      Greenland: [['Greenlandic']],
+    });
     expect(regions).toEqual([['Inca', 'Empire'], ['Inca']]);
   });
 });

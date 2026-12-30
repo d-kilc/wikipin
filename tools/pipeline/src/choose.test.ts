@@ -71,6 +71,28 @@ describe('chooseClues', () => {
     expect(chooseClues([...threeYears, ...strong], howCommon())).toBe(null);
   });
 
+  it('lets the third clue name a part of the world when there are only two vague ones', () => {
+    const strong = clues({ country: ['Hotels in Peru', 'Tourism in Peru', 'Mountains of Peru'] });
+    const places = clues({
+      vague: ['Citadels', 'Terraced farms'],
+      region: ['History of the Andes'],
+    });
+    expect(chooseClues([...places, ...strong], howCommon())?.startingClues).toEqual([
+      'Citadels',
+      'Terraced farms',
+      'History of the Andes',
+    ]);
+    const onlyOne = places.filter(({ text }) => text !== 'Citadels');
+    const more = clues({ region: ['Rivers of Asia'] });
+    expect(chooseClues([...onlyOne, ...more, ...strong], howCommon())).toBe(null);
+  });
+
+  it('never starts with a hint that points to one country', () => {
+    const strong = clues({ country: ['Hotels in Peru', 'Tourism in Peru', 'Mountains of Peru'] });
+    const places = clues({ vague: ['Citadels', 'Terraced farms'], hint: ['Battles of Chile'] });
+    expect(chooseClues([...places, ...strong], howCommon())).toBe(null);
+  });
+
   it('refuses a place without enough clues, or without a strong one', () => {
     expect(chooseClues(clues({ vague: ['A', 'B'], country: ['C', 'D', 'E'] }), howCommon())).toBe(
       null,
