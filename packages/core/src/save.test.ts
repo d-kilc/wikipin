@@ -26,8 +26,7 @@ const anyEvent: fc.Arbitrary<GameEvent> = fc.oneof(
   pinAt,
   fc.constantFrom<GameEvent[]>(
     { type: 'buyClue' },
-    { type: 'confirm', labels: false },
-    { type: 'confirm', labels: true },
+    { type: 'confirm' },
     { type: 'next' },
     { type: 'playAgain' },
   ),
@@ -47,7 +46,7 @@ describe('saving a game', () => {
   it('keeps the bought clues and the pin that was not confirmed yet', () => {
     const game = play(
       { type: 'movePin', at: { lat: 1, lon: 2 } },
-      { type: 'confirm', labels: true },
+      { type: 'confirm' },
       { type: 'next' },
       { type: 'buyClue' },
       { type: 'buyClue' },
@@ -56,7 +55,7 @@ describe('saving a game', () => {
 
     expect(restore(testPuzzle, throughStorage(game))).toMatchObject({
       phase: 'guessing',
-      guesses: [{ lat: 1, lon: 2, extraClues: 0, labels: true }],
+      guesses: [{ lat: 1, lon: 2, extraClues: 0 }],
       pin: { lat: 48.5, lon: -4.25 },
       extraClues: 2,
     });
@@ -66,7 +65,7 @@ describe('saving a game', () => {
 it('writes down the points of every round, to look back on later', () => {
   const threeRounds = [1, 2, 3].flatMap((): GameEvent[] => [
     { type: 'movePin', at: { lat: 0, lon: 10 } },
-    { type: 'confirm', labels: false },
+    { type: 'confirm' },
     { type: 'next' },
   ]);
 
@@ -75,19 +74,20 @@ it('writes down the points of every round, to look back on later', () => {
   ]);
 });
 
-it('reads a game from before there were labels', () => {
+it('reads a game from when labels were still a choice', () => {
   const old = { version: 1, phase: 'revealed', current: null };
-  const guesses = [{ id: 'Q1', lat: 1, lon: 2, extraClues: 0 }];
+  const guesses = [{ id: 'Q1', lat: 1, lon: 2, extraClues: 0, labels: true }];
 
-  expect(restore(testPuzzle, { ...old, guesses })).toMatchObject({
+  expect(restore(testPuzzle, { ...old, guesses })).toEqual({
     phase: 'revealed',
-    guesses: [{ labels: false }],
+    puzzle: testPuzzle,
+    guesses: [{ lat: 1, lon: 2, extraClues: 0 }],
   });
 });
 
 describe('a save that cannot be used', () => {
   const pin = { lat: 1, lon: 2 };
-  const guess = { id: 'Q1', ...pin, extraClues: 0, labels: true };
+  const guess = { id: 'Q1', ...pin, extraClues: 0 };
   const allGuesses = [1, 2, 3, 4, 5].map((n) => ({ ...guess, id: `Q${n}` }));
 
   // The first round is confirmed, and the second has a pin and an extra clue.
@@ -106,7 +106,7 @@ describe('a save that cannot be used', () => {
     expect(restore(testPuzzle, secondRound)).toEqual({
       phase: 'guessing',
       puzzle: testPuzzle,
-      guesses: [{ ...pin, extraClues: 0, labels: true }],
+      guesses: [{ ...pin, extraClues: 0 }],
       pin,
       extraClues: 1,
     });
@@ -127,7 +127,6 @@ describe('a save that cannot be used', () => {
       'no round left to play, and no current one',
       { phase: 'guessing', guesses: allGuesses, version: 1, current: null },
     ],
-    ['labels that are neither on nor off', { ...secondRound, guesses: [{ ...guess, labels: 1 }] }],
     ['a sixth guess', { ...secondRound, phase: 'finished', guesses: [...allGuesses, guess] }],
     ['a result with no guess', { ...secondRound, phase: 'revealed', guesses: [] }],
     ['a finished game with one guess', { ...secondRound, phase: 'finished' }],

@@ -1,11 +1,4 @@
-import {
-  type GameEvent,
-  RULES,
-  results,
-  type StartedGame,
-  totalPoints,
-  usedLabels,
-} from '@wikiplace/core';
+import { type GameEvent, RULES, results, type StartedGame, totalPoints } from '@wikiplace/core';
 import type { RefObject } from 'react';
 import type { ChosenGame } from '../chooseGame.ts';
 import { formatDistance, formatPoints, pointsWord } from '../format.ts';
@@ -34,10 +27,7 @@ export function Summary({ game, send, heading, chosen }: Props) {
         </h1>
         <p id="total">
           <strong>{formatPoints(totalPoints(game))}</strong>{' '}
-          <span>
-            of {formatPoints(RULES.roundsPerDay * RULES.maxRoundPoints)} points
-            {usedLabels(game) && ', with labels'}
-          </span>
+          <span>of {formatPoints(RULES.roundsPerDay * RULES.maxRoundPoints)} points</span>
         </p>
       </div>
 

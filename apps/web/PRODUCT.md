@@ -16,7 +16,7 @@ People looking at the project as a portfolio piece come second. When the two pul
 
 ## Product Purpose
 
-A daily map game. You see the Wikipedia categories a place is filed under, and you pin that place on a map that shows no names unless you ask for them. It works if players want to come back tomorrow.
+A daily map game. You see the Wikipedia categories a place is filed under, and you pin that place on a map. It works if players want to come back tomorrow.
 
 ## Positioning
 
@@ -33,9 +33,9 @@ The clues are real category names: vague, odd and true, such as "Penguin colonie
 ## Capabilities and Constraints
 
 - Each round starts with three clues. Up to three more can be bought, and each one lowers what the round is worth: 1,000, 850, 700, then 500 points.
-- The map shows shores, rivers, borders and roads. Players can turn on labels, which cost no points. The summary and the shared results then say "with labels".
+- The map shows shores, rivers, borders, roads and names.
 - The map's credits must stay visible. The About page credits everyone whose work the game uses, and says what is saved.
-- The words in use are **clue**, **pin**, **round** and **points**. A clue that can be bought is a **hint**. The names on the map are **labels**.
+- The words in use are **clue**, **pin**, **round** and **points**. A clue that can be bought is a **hint**.
 - No accounts, ads, third-party scripts or personal data.
 - The first screen needs less than 100 KB of compressed JavaScript. The map loads after the clues.
 - The results that players share have the total, a square for each round, and a link. A square is green from 700 points, yellow from 350, and red below that. No place or clue is named.

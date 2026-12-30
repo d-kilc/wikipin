@@ -11,7 +11,6 @@ import {
   type StartedGame,
   startGame,
   totalPoints,
-  usedLabels,
   visibleClues,
 } from './game.ts';
 import { testPuzzle } from './test-puzzle.ts';
@@ -19,7 +18,7 @@ import { testPuzzle } from './test-puzzle.ts';
 const fresh = startGame(testPuzzle);
 const movePin: GameEvent = { type: 'movePin', at: { lat: 0, lon: 10 } };
 const buyClue: GameEvent = { type: 'buyClue' };
-const confirm: GameEvent = { type: 'confirm', labels: false };
+const confirm: GameEvent = { type: 'confirm' };
 const next: GameEvent = { type: 'next' };
 
 const play = (game: Game, ...events: GameEvent[]): Game => events.reduce(reduce, game);
@@ -125,17 +124,6 @@ describe('reduce', () => {
 
     expect(play(once, confirm, confirm)).toBe(once);
     expect(once.guesses).toHaveLength(1);
-  });
-
-  it('remembers which rounds had labels, and scores them the same', () => {
-    const withLabels: GameEvent = { type: 'confirm', labels: true };
-    const game = playTo('revealed', movePin, withLabels, next, movePin, confirm);
-    const without = playTo('revealed', movePin, confirm, next, movePin, confirm);
-
-    expect(game.guesses.map(({ labels }) => labels)).toEqual([true, false]);
-    expect(usedLabels(game)).toBe(true);
-    expect(usedLabels(without)).toBe(false);
-    expect(totalPoints(game)).toBe(totalPoints(without));
   });
 
   it('starts over with the same puzzle', () => {

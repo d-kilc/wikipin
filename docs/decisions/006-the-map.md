@@ -2,7 +2,7 @@
 
 2026-12-29. Replaces our own satellite picture, and `world-atlas`, which the brief names.
 
-**What we chose.** MapLibre draws the world from the vector tiles of [OpenFreeMap](https://openfreemap.org), which are made from OpenStreetMap. [Our own style](../../apps/web/src/map/style.ts) picks what to show: land, water, rivers, borders and, up close, the main roads. Names stay hidden until the player turns them on, because they help a lot ([decision 9](009-labels-on-the-map.md)).
+**What we chose.** MapLibre draws the world from the vector tiles of [OpenFreeMap](https://openfreemap.org), which are made from OpenStreetMap. [Our own style](../../apps/web/src/map/style.ts) picks what to show: land, water, rivers, borders, names and, up close, the main roads.
 
 **Why**
 

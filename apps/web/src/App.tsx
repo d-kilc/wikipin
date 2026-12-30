@@ -20,7 +20,6 @@ import { Round } from './screens/Round.tsx';
 import { Summary } from './screens/Summary.tsx';
 import { useFirstRound } from './useFirstRound.ts';
 import { useGame } from './useGame.ts';
-import { useLabels } from './useLabels.ts';
 import { useNewDay } from './useNewDay.ts';
 
 /** Settled when the page opens. Whoever is still playing at midnight can finish. */
@@ -75,7 +74,6 @@ function Game({ game, send }: GameProps) {
 
   const heading = useFreshStart(`${game.phase} ${title}`);
   const isFirstRound = useFirstRound(game);
-  const [hasLabels, changeLabels] = useLabels();
   const map = useRef<HTMLDivElement>(null);
   const movePin = useCallback((at: LatLon) => send({ type: 'movePin', at }), [send]);
   const routes = useMemo(() => routesOf(game), [game]);
@@ -98,15 +96,12 @@ function Game({ game, send }: GameProps) {
           pin={isGuessing ? game.pin : null}
           onPin={isGuessing ? movePin : null}
           routes={routes}
-          hasLabels={hasLabels}
-          onLabels={changeLabels}
         />
         {game.phase === 'guessing' && (
           <Round
             game={game}
             send={send}
             isFirstRound={isFirstRound}
-            hasLabels={hasLabels}
             goToMap={() => map.current?.querySelector('canvas')?.focus()}
           />
         )}

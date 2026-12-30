@@ -17,7 +17,6 @@ export const pinOf = (page: Page) => page.getByRole('img', { name: /^Your pin/ }
 export const cluesOf = (page: Page) =>
   page.getByRole('region', { name: 'Clues' }).getByRole('listitem');
 export const helpOf = (page: Page) => page.getByRole('button', { name: 'How to play' });
-export const labelsOf = (page: Page) => page.getByRole('switch', { name: 'Labels' });
 export const confirmOf = (page: Page) => page.getByRole('button', { name: 'Confirm pin' });
 export const mainHeadingOf = (page: Page) => page.getByRole('heading', { level: 1 });
 

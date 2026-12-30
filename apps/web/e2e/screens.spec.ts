@@ -15,6 +15,7 @@ import {
   resume,
   seaBetween,
   setTextSize,
+  whiteInTheAtlantic,
 } from './play.ts';
 
 const SCREENS: Record<string, (page: Page) => Promise<unknown>> = {
@@ -93,6 +94,12 @@ for (const { phone, text, ...size } of [
     }
   });
 }
+
+test('the map shows names', async ({ page }) => {
+  await page.goto('/');
+  await expect(mapOf(page)).toBeVisible();
+  await expect.poll(() => whiteInTheAtlantic(page)).toBeGreaterThan(0);
+});
 
 test('rows that open can be told apart in high contrast', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });

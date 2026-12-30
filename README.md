@@ -1,20 +1,16 @@
 # Wikiplace
 
-A daily map game. You see the Wikipedia categories a place is filed under, and you pin that place on a blank world map.
+A daily map game. You see the Wikipedia categories a place is filed under, and you pin that place on a world map.
 
 For example, "Citadels", "Archaeoastronomy" and "1911 archaeological discoveries" all lead to Machu Picchu.
 
-![The result of a round on a laptop. On a dark map without names, a plane flies from the player's pin to the real place. Next to it: 405 km, 827 points, Pompeii.](docs/images/laptop-result.webp)
+![The result of a round on a laptop. On a dark map, a plane flies from the player's pin to the real place. Next to it: 405 km, 827 points, Pompeii.](docs/images/laptop-result.webp)
 
 <p>
-  <img src="docs/images/phone-round.webp" width="250" alt="A round on a phone: a world map without names, four clues with dots between them, a button for another hint that costs 150 points, and a button to confirm the pin." />
+  <img src="docs/images/phone-round.webp" width="250" alt="A round on a phone: a world map, four clues with dots between them, a button for another hint that costs 150 points, and a button to confirm the pin." />
   <img src="docs/images/phone-result.webp" width="250" alt="The result on a phone: 689 km away, 610 points, with the flight from the pin to the Terracotta Army." />
   <img src="docs/images/phone-total.webp" width="250" alt="The end of the game of December 29 on a phone: Thanks for Playing, 3,344 of 5,000 points, and the five places. Pompeii is open and links to its Wikipedia article. Below them it says that the next game comes in 8 hours 42 minutes, above a button to share the results." />
 </p>
-
-A switch turns on labels, for those who find that too hard:
-
-![The map with labels on a laptop. Countries and seas in Europe, Africa and the Middle East have their names, and a switch in the corner says Labels.](docs/images/laptop-labels.webp)
 
 New players are shown around in their first round:
 

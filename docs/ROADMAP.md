@@ -17,7 +17,7 @@ What is left to build, and in which order. [STATUS.md](STATUS.md) says what work
 
 ## What changed from the brief
 
-- **Already built:** one game a day, sharing, the final look and "How to play" were planned for Milestone 4. The tutorial and the labels are additions.
+- **Already built:** one game a day, sharing, the final look and "How to play" were planned for Milestone 4. The tutorial is an addition.
 - **The About page moves from 4 to 2.** The site has to credit Wikipedia as soon as other people can open it.
 - **Protecting future puzzles moves from 2 to 3.** Until then there are only practice puzzles, and their answers are public in this repo anyway. The live site gets simpler, and so friends can play sooner.
 - **One site at first.** Friends test at an address from AWS. The second site, with the real address, comes in Milestone 5. Games saved at the first address don't move along, which is fine for practice puzzles.
@@ -33,7 +33,7 @@ What is left to build, and in which order. [STATUS.md](STATUS.md) says what work
 - [ ] Create all of it in AWS and on GitHub, the budget alerts first. [DEPLOY.md](DEPLOY.md) has the steps.
 - [ ] A security review before the first deployment
 - [ ] Try it on real phones and in Edge
-- [ ] A few questions to send along with the link. Shared results show the total, a colour for each round and whether there were labels, but not how many hints a tester bought.
+- [ ] A few questions to send along with the link. Shared results show the total and how each round went, but not how many hints a tester bought.
 
 **Done when** at least five people have played, and their scores, hints and comments are written down.
 

@@ -12,7 +12,7 @@ Last updated: 2026-12-29
 - `?practice=1` and `?practice=2` open the practice puzzles, which can be played again and again.
 - In the summary, each answer opens to a line about the place and a link to its Wikipedia article.
 - Players can share their results as text: the total, a coloured square for each round, and a link. A phone opens its share menu, and a computer copies the text.
-- A switch on the map shows or hides the names of places. They cost no points, but the results say "with labels". See [decision 9](decisions/009-labels-on-the-map.md).
+- The map shows the names of countries, seas and cities. See [decision 11](decisions/011-labels-for-everyone.md).
 - New players are shown around in their first round, in three short steps. Their browser remembers that they have played. A question mark in the corner explains the same steps at any time.
 - An About page credits Wikipedia, Wikidata and the map, and says what the browser saves. Addresses that don't exist lead to a page that says so.
 - The pin can be placed by mouse, touch or keyboard. With the keyboard, arrow keys move a crosshair and Enter places the pin.
