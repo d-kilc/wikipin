@@ -15,6 +15,7 @@
     "build": "pnpm --filter @wikiplace/web build",
     "check": "pnpm run --no-bail \"/^check:/\"",
     "check:build": "pnpm build",
+    "check:infra": "pnpm --filter @wikiplace/infra synth",
     "check:lint": "biome ci --error-on-warnings",
     "check:secrets": "scripts/check-secrets.sh",
     "check:types": "tsc --build",
