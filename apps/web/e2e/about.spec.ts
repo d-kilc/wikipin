@@ -1,6 +1,15 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './fixtures.ts';
-import { aboutOf, helpOf, mainHeadingOf, pinOf, pressMap, resume, setTextSize } from './play.ts';
+import {
+  aboutOf,
+  helpOf,
+  mainHeadingOf,
+  pinOf,
+  pressMap,
+  resume,
+  saveOf,
+  setTextSize,
+} from './play.ts';
 
 test('leads from the game to its sources and back, without losing the round', async ({ page }) => {
   await page.goto('/');
@@ -29,19 +38,30 @@ test('the way back stays in sight', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Back to the game' })).toBeInViewport({ ratio: 1 });
 });
 
-test('its button is next to "How to play", also on a small phone', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 568 });
-  await page.goto('/');
-  const [help, about, title] = [
-    await helpOf(page).boundingBox(),
-    await aboutOf(page).boundingBox(),
-    await mainHeadingOf(page).boundingBox(),
-  ];
-  if (!help || !about || !title) throw new Error('Something is missing in the header');
+test.describe('on a small phone', () => {
+  // The longest date there is.
+  test.use({ opensAt: '2026-09-30T12:00:00', viewport: { width: 320, height: 568 } });
 
-  expect(about.y).toBe(help.y);
-  expect(about.x).toBeGreaterThan(help.x);
-  expect(help.x).toBeGreaterThan(title.x + title.width);
+  test('its button is in the same row as the date and "How to play"', async ({ page }) => {
+    await page.addInitScript(
+      (save) => localStorage.setItem('wikiplace:2026-09-30', save),
+      saveOf('finished', 5),
+    );
+    await page.goto('/');
+    const date = page.getByRole('banner').getByText('September 30');
+    await expect(date).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+
+    const [title, help, about] = [
+      await date.boundingBox(),
+      await helpOf(page).boundingBox(),
+      await aboutOf(page).boundingBox(),
+    ];
+    if (!title || !help || !about) throw new Error('Something is missing in the header');
+    expect(help.x).toBeGreaterThan(title.x + title.width);
+    expect(about.x).toBeGreaterThan(help.x + help.width);
+    expect(about.y).toBe(help.y);
+  });
 });
 
 test('credits everyone whose work the game uses', async ({ page }) => {

@@ -110,6 +110,13 @@ header {
   pointer-events: none;
 }
 
+/* On a small phone, "September 30" only fits like this. */
+@media (width < 22rem) {
+  header {
+    column-gap: 0.5rem;
+  }
+}
+
 /* Keeps the words readable on the map. */
 header::before {
   content: "";
