@@ -5,6 +5,7 @@ A daily map game. You see the Wikipedia categories a place is filed under, and y
 It is a portfolio project, so the code, the repo history and the finished site all matter.
 
 - **Read [docs/STATUS.md](docs/STATUS.md) first.** It says what works, what's next and what's broken. Update it at the end of every session.
+- **[docs/ROADMAP.md](docs/ROADMAP.md) has the milestones,** and every step that is left. Tick off what is done.
 - **[docs/BRIEF.md](docs/BRIEF.md) is the full specification.** The answers at the top override the rest.
 - **[docs/decisions/](docs/decisions/) explains choices** that aren't obvious from the code.
 
@@ -39,11 +40,11 @@ It is a portfolio project, so the code, the repo history and the finished site a
 | `packages/core/`  | The rules: scoring, distance, dates, round states, puzzle format |
 | `tools/pipeline/` | The puzzle pipeline and review page, from Milestone 3            |
 | `infra/`          | The AWS setup in CDK, from Milestone 2                           |
-| `docs/`           | Brief, status, ideas and decisions                               |
+| `docs/`           | Brief, status, roadmap, ideas and decisions                      |
 
 ## How we work
 
-- **Milestones:** build one at a time, as listed in the brief. At the end, show it working and say what isn't done or tested. Put good extra ideas in [docs/IDEAS.md](docs/IDEAS.md) instead of building them.
+- **Milestones:** build one at a time, as listed in the roadmap. At the end, show it working and say what isn't done or tested. Put good extra ideas in [docs/IDEAS.md](docs/IDEAS.md) instead of building them.
 - **Commits:** one logical change each, in the Conventional Commits style (`feat:`, `fix:`, `test:`). Every commit passes `pnpm check`.
 - **Pull requests:** short branches. Say what changed, why, and how it was tested, with screenshots for visual changes.
 - **Tests first** for scoring, distance, dates, round states, leak detection and the CloudFront Function. Fix the cause of a failure. Never skip, weaken or delete a test to get a pass.

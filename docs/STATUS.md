@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-29
 
-**Milestone 1, a playable prototype, is done.** The owner has played it, and the changes they asked for are in. Milestone 2, the AWS setup and a live site, comes next.
+**Milestone 1, a playable prototype, is done.** The owner has played it, and the changes they asked for are in. Milestone 2, a live site to test, comes next.
 
 ## What works
 
@@ -23,18 +23,16 @@ Last updated: 2026-12-29
 - `pnpm test:e2e` plays whole games in Chrome, Firefox and Safari's engine, at phone and desktop sizes.
 - GitHub Actions runs all of that on every pull request, and GitHub protects `main`. See [decision 5](decisions/005-go-public-early.md).
 
-## Not built yet
+## What's next
 
-- **Milestone 2:** the AWS setup and a live site. Before it goes live, the page has to credit Wikipedia and say that we aren't affiliated with the Wikimedia Foundation. The About page that will do this only comes in Milestone 4.
-- **Milestone 3:** the puzzle pipeline and real daily puzzles.
-- **Milestone 4:** stats, and the full accessibility and speed targets.
-- **After the launch:** a server for streaks and averages that can't get lost. The [plan](ideas/streaks-and-averages.md) says what it needs and what it would cost.
+**Milestone 2:** a live site on AWS, and at least five people who test it. It starts with finding out which kind of AWS account this is. The [roadmap](ROADMAP.md) has every step from here to the launch.
 
 ## Open questions
 
 - Do "November 1932 in Oceania" (Emu War) and "History of the Sahara" (Timbuktu) give too much away as starting clues? This matters again in Milestone 3, when the daily puzzles are chosen.
 - Is the AWS account new, and is it on the Free Tier? This has to be known before Milestone 2.
-- Which domain should the site use? It has to be chosen before Milestone 5.
+- Which domain should the site use? It has to be chosen before the first real players, because saved games belong to the address.
+- Where does the job run that uploads new puzzles? It is needed in Milestone 3, because no more than 14 days may be online ahead of time.
 
 ## Known problems
 
