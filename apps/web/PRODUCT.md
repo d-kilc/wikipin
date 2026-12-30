@@ -38,7 +38,7 @@ The clues are real category names: vague, odd and true, such as "Penguin colonie
 - The words in use are **clue**, **pin**, **round** and **points**. A clue that can be bought is a **hint**.
 - No accounts, ads, third-party scripts or personal data.
 - The first screen needs less than 100 KB of compressed JavaScript. The map loads after the clues.
-- The results that players share have the total, an emoji for each round, and a link: 🌟 from 900 points, 😲 from 700, 👍 from 400, 😂 from 150, and 💀 below that. No place or clue is named.
+- The results that players share have an emoji and the points for each round, the final score, and a link: 🌟 from 900 points, 😲 from 700, 👍 from 400, 😂 from 150, and 💀 below that. No place or clue is named.
 
 ## Brand Commitments
 

@@ -18,12 +18,20 @@ const gameWith = (kmOff: number[]): StartedGame => ({
   })),
 });
 
-it('gives the total, how every round went, and the link', () => {
-  // 1,000, 789, 614, 226 and 83 points.
+it('gives the points of every round, the final score, and the link', () => {
   const game = gameWith([0, 500, 1000, 3000, 5000]);
 
   expect(shareText(game, 'December 29', 'https://example.com/')).toBe(
-    'Wikipin December 29: 2,712/5,000\n🌟😲👍😂💀\nhttps://example.com/',
+    [
+      'Wikipin December 29',
+      '🌟 1,000',
+      '😲 789',
+      '👍 614',
+      '😂 226',
+      '💀 83',
+      'Final score: 2,712/5,000',
+      'https://example.com/',
+    ].join('\n'),
   );
 });
 
