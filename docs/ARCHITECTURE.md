@@ -96,7 +96,6 @@ sequenceDiagram
   Player->>CloudFront: The same address again
   CloudFront->>Bucket: Get the file
   Bucket-->>Player: The puzzle
-  Note over Player: Plays five rounds. The browser saves each step.
 ```
 
 A puzzle is one small file of about 3 KB, and it never changes. It has five places. Each has a name, a short description, its position, a link to its Wikipedia article, three clues to start with and three to buy. [`puzzle.ts`](../packages/core/src/puzzle.ts) is the exact format. Both the puzzle maker and the game check every file against it.
@@ -104,17 +103,6 @@ A puzzle is one small file of about 3 KB, and it never changes. It has five plac
 ## Part 1: making puzzles
 
 Nobody chooses the places by hand, because the owner plays too. The commands only report numbers.
-
-```mermaid
-flowchart LR
-  find["Find places<br/>by kind, known in<br/>20 languages"] --> look["Look up<br/>position, readers,<br/>categories"]
-  look --> places[("places.json")]
-  places --> fit["Leave out<br/>too large, too cruel,<br/>too recent"]
-  fit --> judge["Judge clues<br/>from vague<br/>to near"]
-  judge --> choose["Choose six<br/>per place"]
-  choose --> days["Put five places<br/>into a day"]
-  days --> files[("One file<br/>a day")]
-```
 
 | Step             | What happens                                                                                                                        | Code                                                                                                   |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -152,13 +140,13 @@ The AWS setup itself is code too, in [`infra/src/site-stack.ts`](../infra/src/si
 Every request goes through CloudFront, on its Free plan. In front of it stands a firewall that blocks known attacks and floods. Behind it are two private buckets, which nobody can open directly.
 
 ```mermaid
-flowchart LR
+flowchart TB
   request(["Request"]) --> firewall["Firewall"]
   firewall --> path{"Address begins with<br/>/puzzles/ ?"}
   path -- "yes" --> day{"A real date that has<br/>begun somewhere?"}
   day -- "no" --> notfound(["404"])
   day -- "yes" --> puzzles[("Bucket<br/>puzzles")]
-  path -- "no" --> page["/about becomes<br/>/about.html"]
+  path -- "no" --> page["/about becomes /about.html"]
   page --> site[("Bucket<br/>site")]
   puzzles --> headers["Add security headers"]
   site --> headers
