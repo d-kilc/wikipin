@@ -53,22 +53,38 @@ describe('makeRounds', () => {
     ]);
   });
 
-  it('asks the nearest place when a country is on two continents', () => {
-    const at = (lon: number, ...continents: string[]) => ({ ...citadel, lon, continents });
-    const places = [
-      at(10, 'Europe'),
-      at(100, 'Asia'),
-      at(30, 'Europe', 'Asia'),
-      at(90, 'Eurasia', 'Europe', 'Asia'),
-      at(110),
-    ];
-    expect(makeRounds({ areas, places }).map(({ continent }) => continent)).toEqual([
-      'Europe',
-      'Asia',
-      'Europe',
-      'Asia',
-      'Asia',
-    ]);
+  describe('finds the continent', () => {
+    const at = (lat: number, lon: number, country: string, ...continents: string[]) => ({
+      ...citadel,
+      ...{ lat, lon, countries: [country], continents },
+      categories: [...citadel.categories, `Ruins in ${country}`, `Tourism in ${country}`],
+    });
+    const continentsOf = (...places: Candidate[]) =>
+      makeRounds({ areas, places }).map(({ continent }) => continent);
+
+    it('of the nearest place when a country is on two', () => {
+      expect(
+        continentsOf(
+          at(60, 25, 'Finland', 'Europe'),
+          at(48, 107, 'Mongolia', 'Asia'),
+          at(60, 30, 'Russia', 'Europe', 'Asia'),
+          at(52, 104, 'Russia', 'Eurasia', 'Europe', 'Asia'),
+          at(59, 31, 'Russian Empire', 'Eurasia', 'North America'),
+          at(30, 130, 'Atlantis'),
+        ),
+      ).toEqual(['Europe', 'Asia', 'Europe', 'Asia', 'Europe', 'Asia']);
+    });
+
+    it('of the nearest place when an island is far from its country', () => {
+      expect(
+        continentsOf(
+          at(48, 2, 'France', 'Europe'),
+          at(47, 3, 'France', 'Europe'),
+          at(16, -61, 'France', 'Europe'),
+          at(18, -70, 'Dominican Republic', 'North America'),
+        ),
+      ).toEqual(['Europe', 'Europe', 'North America', 'North America']);
+    });
   });
 
   it('leaves out places that are not fit, or have too few clues', () => {

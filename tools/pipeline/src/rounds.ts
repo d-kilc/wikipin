@@ -1,10 +1,11 @@
-import { distanceKm, type Place } from '@wikiplace/core';
+import { distanceKm, type LatLon, type Place } from '@wikiplace/core';
 import type { Candidate } from './candidates.ts';
 import { chooseClues } from './choose.ts';
 import { type Clue, judgeOf } from './clues.ts';
 import type { Collected } from './content.ts';
 import type { Playable } from './days.ts';
 import { isFit, toleranceKm } from './fit.ts';
+import { median } from './wikipedia.ts';
 
 /** A place that is ready to be played. */
 export interface Round extends Playable {
@@ -40,23 +41,38 @@ export function makeRounds({ areas, places }: Pick<Collected, 'areas' | 'places'
 }
 
 const CONTINENTS = /^(Africa|Antarctica|Asia|Europe|North America|Oceania|South America)$/;
+/** Beyond this from the middle of a country, its continent may be another one, as in Hawaii. */
+const FAR_FROM_HOME_KM = 2000;
 
 /**
- * Finds the continent of a place. Its country may be on two, like Russia, and at sea there is none.
- * Then the nearest place with only one decides.
+ * Finds the continent of a place. Wikidata only knows the ones of its country. Some are on two, some
+ * have islands on the other side of the Earth, and at sea there is none. For all of those, the
+ * nearest place that is sure decides.
  */
 function findContinents(places: readonly Candidate[]): (place: Candidate) => string {
-  const known = ({ continents }: Candidate) => continents.filter((name) => CONTINENTS.test(name));
-  const sure = places.filter((place) => known(place).length === 1);
+  const homes = new Map<string, LatLon>();
+  for (const [country, group] of Map.groupBy(places, ({ countries }) => countries[0] ?? '')) {
+    homes.set(country, {
+      lat: median(group.map(({ lat }) => lat)),
+      lon: median(group.map(({ lon }) => lon)),
+    });
+  }
+
+  const sure = places.flatMap((place) => {
+    const [continent = '', second] = place.continents.filter((name) => name !== 'Insular Oceania');
+    const home = homes.get(place.countries[0] ?? '');
+    const isNearHome = home && distanceKm(place, home) <= FAR_FROM_HOME_KM;
+    const isSure = CONTINENTS.test(continent) && !second && isNearHome;
+    return isSure ? [{ place, continent }] : [];
+  });
 
   return (place) => {
-    const [first, second] = known(place);
-    if (first && !second) return first;
-    let nearest: Candidate | undefined;
+    let nearest = { km: Number.POSITIVE_INFINITY, continent: '' };
     for (const other of sure) {
-      if (!nearest || distanceKm(place, other) < distanceKm(place, nearest)) nearest = other;
+      const km = distanceKm(place, other.place);
+      if (km < nearest.km) nearest = { km, continent: other.continent };
     }
-    return nearest ? (known(nearest)[0] ?? '') : '';
+    return nearest.continent;
   };
 }
 

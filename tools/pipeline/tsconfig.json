@@ -1,6 +1,6 @@
 {
   // Runs in Node, on the owner's computer. The live game never loads any of this.
   "extends": "../../tsconfig.base.json",
-  "compilerOptions": { "types": ["node"] },
+  "compilerOptions": { "lib": ["ES2024"], "types": ["node"] },
   "include": ["src"]
 }

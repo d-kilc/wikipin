@@ -1,6 +1,7 @@
-import { type Puzzle, parsePuzzle, RULES } from '@wikiplace/core';
+import { type Place, type Puzzle, parsePuzzle } from '@wikiplace/core';
 import { makeDays } from './days.ts';
 import type { Round } from './rounds.ts';
+import { hasName, wordsOf } from './words.ts';
 
 const DAYS_WITHOUT_REPEAT = 365;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -43,22 +44,13 @@ export function unused(rounds: readonly Round[], planned: readonly Puzzle[], day
   return rounds.filter(({ id }) => !used.has(id));
 }
 
-/** Looks at a finished puzzle once more, without trusting the steps that made it. */
-export function problemsOf(puzzle: Puzzle): string[] {
-  const problems: string[] = [];
-  if (new Set(puzzle.rounds.map(({ id }) => id)).size < RULES.roundsPerDay) {
-    problems.push('The same place twice');
-  }
-  for (const [i, { title, startingClues, extraClues }] of puzzle.rounds.entries()) {
-    const clues = [...startingClues, ...extraClues];
-    const name = title
-      .replace(/[,(].*/, '')
-      .trim()
-      .toLowerCase();
-    if (clues.some((clue) => clue.toLowerCase().includes(name))) {
-      problems.push(`Round ${i + 1} contains its answer`);
-    }
-    if (new Set(clues).size < clues.length) problems.push(`Round ${i + 1} repeats a clue`);
-  }
-  return problems;
+/**
+ * Looks for the answer and for repeated clues once more, without trusting the steps before. A place
+ * that fails is left out, and another one takes its turn.
+ */
+export function isSound({ title, startingClues, extraClues }: Place): boolean {
+  const clues = [...startingClues, ...extraClues];
+  const name = wordsOf(title.replace(/(?<=.)[,(].*/, '').toLowerCase());
+  const isLeak = clues.some((clue) => hasName(wordsOf(clue.toLowerCase()), name));
+  return !isLeak && new Set(clues).size === clues.length;
 }

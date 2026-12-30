@@ -1,6 +1,6 @@
 import type { Puzzle } from '@wikiplace/core';
 import { describe, expect, it } from 'vitest';
-import { addDays, planDays, problemsOf } from './plan.ts';
+import { addDays, isSound, planDays } from './plan.ts';
 import type { Round } from './rounds.ts';
 
 const CONTINENTS = ['Europe', 'Asia', 'Africa', 'South America', 'Oceania'];
@@ -69,27 +69,26 @@ describe('planDays', () => {
   });
 });
 
-describe('problemsOf', () => {
-  const [puzzle] = planDays(makeRounds(50), [], 1, '2027-01-01') as [Puzzle];
-  const withFirst = (changes: object): Puzzle => ({
-    ...puzzle,
-    rounds: puzzle.rounds.map((round, i) => (i === 0 ? { ...round, ...changes } : round)),
+describe('isSound', () => {
+  const [round] = makeRounds(1) as [Round];
+  const soundWith = (changes: object) => isSound({ ...round.place, ...changes });
+
+  it('accepts a good place', () => {
+    expect(soundWith({})).toBe(true);
   });
 
-  it('finds nothing wrong with a good puzzle', () => {
-    expect(problemsOf(puzzle)).toEqual([]);
+  it('refuses an answer in a clue, whatever its capitals and accents', () => {
+    const extraClues = ['d', 'e', 'History of pompeii'];
+    expect(soundWith({ title: 'Pompeii', extraClues })).toBe(false);
+    expect(soundWith({ title: 'Pómpeii (city)', extraClues })).toBe(false);
   });
 
-  it('finds an answer in a clue', () => {
-    const leak = { title: 'Pompeii', extraClues: ['d', 'e', 'History of pompeii'] };
-    expect(problemsOf(withFirst(leak))).toEqual(['Round 1 contains its answer']);
+  it('accepts a word that only contains the answer', () => {
+    expect(soundWith({ title: 'Troy', extraClues: ['d', 'e', 'Destroyed cities'] })).toBe(true);
   });
 
-  it('finds what is there twice', () => {
-    expect(problemsOf(withFirst({ extraClues: ['d', 'e', 'a'] }))).toEqual([
-      'Round 1 repeats a clue',
-    ]);
-    expect(problemsOf(withFirst({ id: puzzle.rounds[1]?.id }))).toEqual(['The same place twice']);
+  it('refuses the same clue twice', () => {
+    expect(soundWith({ extraClues: ['d', 'e', 'a'] })).toBe(false);
   });
 });
 
