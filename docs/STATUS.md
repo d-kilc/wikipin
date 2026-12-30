@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-30
 
-**Milestone 1, a playable prototype, is done.** The owner has played it, and the changes they asked for are in. Milestone 2 is under way: the site is live at https://d2hs8tyh1ip5pc.cloudfront.net, for testers. Search engines are asked to stay away until the launch. Milestone 3 is built: every day has a new puzzle, made by a program, and a job on GitHub puts them online. That job still has to run by itself for a week, until January 6, 2027. [ARCHITECTURE.md](ARCHITECTURE.md) explains how it all fits together.
+**Milestone 1, a playable prototype, is done.** The owner has played it, and the changes they asked for are in. Milestone 2 is under way: the site is live at https://wikipin.app, for testers. Search engines are asked to stay away until the launch. Milestone 3 is built: every day has a new puzzle, made by a program, and a job on GitHub puts them online. That job still has to run by itself for a week, until January 6, 2027. [ARCHITECTURE.md](ARCHITECTURE.md) explains how it all fits together.
 
 ## What works
 
@@ -30,13 +30,9 @@ Last updated: 2026-12-30
 
 ## What's next
 
-**Milestone 2:** a try on an Android phone and in Edge, and at least five people who test the live site. [The questions for them](TESTERS.md) are ready. They get the link once the site has its own address. The [roadmap](ROADMAP.md) has every step from here to the launch.
+**Milestone 2:** a try on an Android phone and in Edge, and at least five people who test the live site. [The questions for them](TESTERS.md) are ready. The [roadmap](ROADMAP.md) has every step from here to the launch.
 
 **Milestone 3, at the same time:** the owner looks at a few sample days, and the daily upload has to run by itself for a week.
-
-## Open questions
-
-- Which domain should the site use? It has to be chosen before the first real players, because saved games belong to the address.
 
 ## Known problems
 

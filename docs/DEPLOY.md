@@ -40,14 +40,22 @@ After the owner's OK, the same with `deploy` instead of `diff`:
 
 ```bash
 pnpm cdk deploy WikiplaceBudget --profile wikiplace
+pnpm cdk deploy WikipinDomain --profile wikiplace
 pnpm cdk deploy WikiplaceSite --profile wikiplace
 ```
 
 ## The first time
 
 1. On GitHub, add an environment called `live`. The owner has to approve its jobs, and only `main` may use it. This has to be there before AWS trusts it.
-2. Create the budget alerts, and then the site. Both commands are above.
-3. Copy what the command for the site printed to GitHub:
+2. Create the budget alerts, and then the domain. The commands are above. The second one prints four name servers.
+3. Where the domain was bought, replace the name servers with those four. This shows when it has worked:
+
+```bash
+dig +short NS wikipin.app
+```
+
+4. Create the site. This waits for the certificate, which AWS only hands out once the name servers are right.
+5. Copy what the command for the site printed to GitHub:
 
 | Printed as           | Goes to                                                  |
 | -------------------- | -------------------------------------------------------- |
@@ -60,7 +68,7 @@ pnpm cdk deploy WikiplaceSite --profile wikiplace
 
 Until `SITE_ADDRESS` is there, GitHub skips the upload. The roles contain the number of the AWS account, which doesn't belong in a public repo.
 
-4. In the private repo, add `.github/workflows/upload.yml`, and run it once. The game needs a puzzle before it goes online. From then on, it calls the job in this repo every day:
+6. In the private repo, add `.github/workflows/upload.yml`, and run it once. The game needs a puzzle before it goes online. From then on, it calls the job in this repo every day:
 
 ```yaml
 name: Upload

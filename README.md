@@ -4,7 +4,7 @@ A daily map game. You see the Wikipedia categories a place is filed under, and y
 
 For example, "Citadels", "Archaeoastronomy" and "1911 archaeological discoveries" all lead to Machu Picchu.
 
-**[Play today's game](https://d2hs8tyh1ip5pc.cloudfront.net)**. It is open for testers, and the address will change before the launch.
+**[Play today's game at wikipin.app](https://wikipin.app)**. It is open for testers, before the launch.
 
 ![The result of a round on a laptop. On a dark map, a plane flies from the player's pin to the real place. Next to it: 405 km, 827 points, Pompeii.](docs/images/laptop-result.webp)
 
@@ -43,7 +43,7 @@ flowchart TB
 - **It is only files.** There is no server, no database and no account. Saved games stay in the player's browser.
 - **A program makes the puzzles.** It collects well-known places from Wikidata and Wikipedia, sorts their categories by how much they give away, and puts five places into each day. I never see them, because I want to play too.
 - **Nobody can peek.** Puzzles are online two weeks ahead, so that nothing has to happen at midnight. A small function on CloudFront hands each one out only when its day has begun somewhere on Earth.
-- **It costs about $0 a month,** on CloudFront's Free plan, with a firewall and no surprise bills.
+- **It costs about $0 a month,** plus the domain. CloudFront's Free plan includes a firewall and has no surprise bills.
 
 **[How Wikipin works](docs/ARCHITECTURE.md)** explains all of this, with diagrams.
 

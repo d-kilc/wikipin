@@ -137,6 +137,8 @@ The AWS setup itself is code too, in [`infra/src/site-stack.ts`](../infra/src/si
 
 ## Part 3: handing them out
 
+The site is at `wikipin.app`. GoDaddy sold the domain, and AWS's DNS service, Route 53, answers for it. AWS also hands out the certificate and renews it. More about this: [decision 16](decisions/016-one-site-at-its-own-address.md).
+
 Every request goes through CloudFront, on its Free plan. In front of it stands a firewall that blocks known attacks and floods. Behind it are two private buckets, which nobody can open directly.
 
 ```mermaid
@@ -156,7 +158,7 @@ flowchart TB
 Three small functions run on CloudFront:
 
 - [`puzzle.js`](../infra/edge/puzzle.js) guards the puzzles. It only accepts `/puzzles/YYYY-MM-DD.json`, and only once that day has begun in the first time zone on Earth, 14 hours ahead of UTC. A future day and a disguised address get the same 404.
-- [`request.js`](../infra/edge/request.js) finds the file for a page.
+- [`request.js`](../infra/edge/request.js) finds the file for a page. At any other address than `wikipin.app`, it leads there.
 - [`response.js`](../infra/edge/response.js) adds the headers that say what the page may load.
 
 The puzzles are in a bucket of their own, so no trick with an address can lead from the site's files to one. More about this: [decision 10](decisions/010-hosting.md) and [decision 15](decisions/015-no-puzzle-before-its-day.md).
@@ -257,7 +259,7 @@ One thing is possible on purpose: today's answers are in the file that the brows
 
 ## What it costs, and where it ends
 
-**Costs:** about $0 a month. CloudFront's Free plan includes the firewall, 1 million requests and 100 GB a month, and the GitHub jobs fit into the free minutes.
+**Costs:** about $0 a month, plus the domain once a year. CloudFront's Free plan includes the firewall, 1 million requests and 100 GB a month, and the GitHub jobs fit into the free minutes.
 
 **Limits**
 
