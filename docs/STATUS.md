@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-29
 
-**Milestone 1, a playable prototype, is done.** The owner has played it, and the changes they asked for are in. Milestone 2, a live site to test, comes next.
+**Milestone 1, a playable prototype, is done.** The owner has played it, and the changes they asked for are in. Milestone 2 is under way: the site is live at https://d2hs8tyh1ip5pc.cloudfront.net, for testers. Search engines are asked to stay away until the launch.
 
 ## What works
 
@@ -21,26 +21,25 @@ Last updated: 2026-12-29
 - If the puzzle or the map doesn't load, the game says so and offers another try.
 - The map stays sharp up close. It comes from OpenFreeMap, the only other server that the game contacts. See [decision 6](decisions/006-the-map.md).
 - The browser refuses anything that isn't on a short list: the site's own files and the map server. The browser tests run with that list too.
-- The AWS setup is code, in `infra/`, with tests. A workflow for GitHub uploads the site once it exists. See [decision 10](decisions/010-hosting.md) and [DEPLOY.md](DEPLOY.md).
+- The AWS setup is code, in `infra/`, with tests. After a merge into `main` that changes the game, GitHub uploads it once the owner approves, and then checks the live site. See [decision 10](decisions/010-hosting.md) and [DEPLOY.md](DEPLOY.md).
 - `pnpm check` runs linting, type checks, unit tests, the build with its size limit, a dry run of the AWS setup, and the secret scan.
 - `pnpm test:e2e` plays whole games in Chrome, Firefox and Safari's engine, at phone and desktop sizes.
 - GitHub Actions runs all of that on every pull request, and GitHub protects `main`. See [decision 5](decisions/005-go-public-early.md).
 
 ## What's next
 
-**Milestone 2:** a live site on AWS, and at least five people who test it. The About page and the AWS setup are written, but nothing exists in AWS yet. That needs a security review and the owner's OK. The [roadmap](ROADMAP.md) has every step from here to the launch.
+**Milestone 2:** a try on real phones and in Edge, and at least five people who test the live site. The [roadmap](ROADMAP.md) has every step from here to the launch.
 
 ## Open questions
 
-- Do "November 1932 in Oceania" (Emu War) and "History of the Sahara" (Timbuktu) give too much away as starting clues? This matters again in Milestone 3, when the daily puzzles are chosen.
+- Do "November 1932 in Oceania" (Emu War) and "History of the Sahara" (Timbuktu) give too much away as starting clues? This matters again in Milestone 3, for the rules that pick the clues.
 - Which domain should the site use? It has to be chosen before the first real players, because saved games belong to the address.
-- Where does the job run that uploads new puzzles? It is needed in Milestone 3, because no more than 14 days may be online ahead of time.
 
 ## Known problems
 
 - Everything a player has done is saved in their browser. Another browser, cleared data, or seven days without a visit in Safari starts them over, and so does moving the site to another address. [Decision 8](decisions/008-one-game-a-day.md) explains why that is fine for now.
 - Edge and real phones haven't been tested.
-- The AWS setup and the upload have never run for real. Tests and a dry run are all there is so far.
+- Going back to an older version is written down in [DEPLOY.md](DEPLOY.md), but nobody has tried it yet.
 - After a reload the map starts with its first view again. On a phone that view ends before Japan and New Zealand, so a pin placed there is out of sight until the player moves the map. It still counts.
 - Getting from the map to "Confirm pin" takes about eight presses of the Tab key.
 - When the last clue is bought, its button disappears and the keyboard focus is lost. The next press of Tab still goes to "Confirm pin".

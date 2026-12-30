@@ -8,9 +8,9 @@ What is left to build, and in which order. [STATUS.md](STATUS.md) says what work
 | ----------------------------- | ---------------------------------------------- | ----------- |
 | 0. Foundation                 | Repo, tools and checks                         | Done        |
 | 1. Playable prototype         | The whole game, with ten practice rounds       | Done        |
-| **2. A live site to test**    | A link for friends, and what they think        | **Next**    |
+| **2. A live site to test**    | A link for friends, and what they think        | **Now**     |
 | _Stop and decide_             | Is it fun enough to go on?                     |             |
-| 3. Real daily puzzles         | 30 days of new places, and a way to make more  | Not started |
+| 3. Real daily puzzles         | New places every day, without anyone choosing  | Not started |
 | 4. Streaks and finishing work | A reason to come back, accessibility and speed | Partly done |
 | 5. Launch                     | The real address, open to everyone             | Not started |
 | After the launch              | A server for comparing players, if people play | An idea     |
@@ -21,6 +21,7 @@ What is left to build, and in which order. [STATUS.md](STATUS.md) says what work
 - **The About page moves from 4 to 2.** The site has to credit Wikipedia as soon as other people can open it.
 - **Protecting future puzzles moves from 2 to 3.** Until then there are only practice puzzles, and their answers are public in this repo anyway. The live site gets simpler, and so friends can play sooner.
 - **One site at first.** Friends test at an address from AWS. The second site, with the real address, comes in Milestone 5. Games saved at the first address don't move along, which is fine for practice puzzles.
+- **Code picks the puzzles, and not the owner.** The brief says that people must choose them. But the owner wants to play too, without knowing the answers.
 - **New:** uploading puzzles on a schedule, a list of questions for testers, and a preview picture for shared links.
 
 ## Milestone 2: a live site to test
@@ -30,8 +31,9 @@ What is left to build, and in which order. [STATUS.md](STATUS.md) says what work
 - [x] An About page: credits for Wikipedia and the map, no affiliation with the Wikimedia Foundation, what the browser saves, and the contact address
 - [x] Write the setup as code: budget alerts at $1, $5 and $10, a private bucket, CloudFront with a firewall, strict security headers, and no search engines until the launch
 - [x] Write the upload from GitHub, with short-lived credentials and only after the owner approves it there. Afterwards it checks that the site works.
-- [ ] Create all of it in AWS and on GitHub, the budget alerts first. [DEPLOY.md](DEPLOY.md) has the steps.
-- [ ] A security review before the first deployment
+- [x] Create all of it in AWS and on GitHub, the budget alerts first. [DEPLOY.md](DEPLOY.md) has the steps.
+- [x] A security review before the first deployment
+- [x] Put the site online, at an address from AWS
 - [ ] Try it on real phones and in Edge
 - [ ] A few questions to send along with the link. Shared results show the total and how each round went, but not how many hints a tester bought.
 
@@ -43,18 +45,27 @@ Go on if most people want to play again tomorrow, typical rounds score 350 to 70
 
 ## Milestone 3: real daily puzzles
 
+Nobody chooses the places by hand, and the owner can play every day without having seen an answer. Making more days takes one command.
+
+**Make them**
+
 - [ ] A private repo for the puzzles, because this one is public
 - [ ] Collect places from Wikipedia's lists, and fetch their categories and coordinates
-- [ ] Leave out what can't be a round, such as countries and rivers, and rank the rest by how well known they are
+- [ ] Leave out what can't be a round, such as countries and rivers, and what shouldn't be one, such as recent tragedies. Rank the rest by how well known they are.
 - [ ] Sort the clues by how much they give away, and catch the ones that contain the answer
-- [ ] A page on the owner's computer to approve, reject and reorder places
-- [ ] Put approved places into days: five places on at least three continents, from easy to hard, with no repeats for a year
-- [ ] Refuse to publish a day that fails any check
+- [ ] Put the places into days: five places on at least three continents, from easy to hard, with no repeats for a year
+- [ ] Refuse a day that fails any check, and take another place instead
+- [ ] One command that does all of this and reports only numbers, such as "30 days added, ready until March 12". It never names a place.
+- [ ] Try it out with a batch that the owner may see, and change the rules until the rounds are good. Those places are used up afterwards.
+
+**Bring them online**
+
 - [ ] A bucket of its own for puzzles, and a rule in CloudFront that never hands out a future day
 - [ ] The game loads the day's own puzzle, instead of taking turns between two
-- [ ] Upload on a schedule, at most 14 days ahead, and warn when fewer than 14 days are ready. Where this runs is still open.
+- [ ] A job in the private repo that uploads the next 14 days, every day. It fails when fewer than 14 days are ready, and GitHub then writes to the owner.
+- [ ] A list of places to leave out from now on, for rounds that were no fun
 
-**Done when** 30 days of puzzles are reviewed, and another week is quick to make. 30 days are 150 places, and the owner approves each one.
+**Done when** 30 days are ready, the job has run for a week by itself, and another month takes one command.
 
 ## Milestone 4: streaks and finishing work
 
@@ -89,13 +100,10 @@ Only if people play. The [plan for streaks, averages and a server](ideas/streaks
 
 ## What only the owner can do
 
-| What                                                      | Needed for      |
-| --------------------------------------------------------- | --------------- |
-| Turn on MFA for the AWS root account, with no access keys | Milestone 2     |
-| Sign in to AWS with a new profile called `wikiplace`      | Milestone 2     |
-| Approve the AWS plan and its costs                        | Milestone 2     |
-| Find at least five people to test                         | Milestone 2     |
-| Decide whether it is fun                                  | Stop and decide |
-| Approve the private repo for puzzles                      | Milestone 3     |
-| Approve 150 places                                        | Milestone 3     |
-| Choose and buy the domain                                 | Milestone 5     |
+| What                                 | Needed for      |
+| ------------------------------------ | --------------- |
+| Find at least five people to test    | Milestone 2     |
+| Decide whether it is fun             | Stop and decide |
+| Approve the private repo for puzzles | Milestone 3     |
+| Look at one batch of sample rounds   | Milestone 3     |
+| Choose and buy the domain            | Milestone 5     |

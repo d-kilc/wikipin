@@ -26,6 +26,7 @@
 > - **Labels:** the map shows names, for everyone ([why](decisions/011-labels-for-everyone.md)).
 > - **Shared results** have an emoji for each round instead of a coloured square: 💀 😂 👍 😲 🌟.
 > - **The total** has a colour, from red over yellow to green.
+> - **Puzzles** are picked by code and not by the owner, who wants to play without knowing the answers. This replaces "People must choose the final puzzles" in section 4 and the review in section 5.
 > - **The milestones** in section 12 have moved on. The [roadmap](ROADMAP.md) has the current list, and what changed.
 
 ---
