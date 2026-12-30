@@ -79,6 +79,7 @@ const areas: Areas = {
     'United States': ['United States', 'American'].map(wordsOf),
     Mexico: ['Mexico', 'Mexican'].map(wordsOf),
   },
+  territories: { Greenland: ['Greenland', 'Greenlandic'].map(wordsOf) },
   regions: ['Inca Empire', 'Inca', 'Latin', 'Roman', 'Sahara'].map(wordsOf),
 };
 
@@ -93,7 +94,7 @@ describe('judgeOf', () => {
       Archaeoastronomy: 'vague',
       'Archaeological sites in the Department of Cusco': 'near',
       Citadels: 'vague',
-      Inca: 'region',
+      Inca: 'hint',
       'Populated places established in the 1450s': 'vague',
       'Ruins in Peru': 'country',
     });
@@ -129,13 +130,62 @@ describe('judgeOf', () => {
     expect(levelsOf(alcatraz)).toMatchObject({ 'Prison islands': 'vague' });
   });
 
+  it('takes a region for a hint if most of its places are in one country', () => {
+    const at = (country: string, i: number, ...categories: string[]) => ({
+      ...{ title: `${country} field`, description: 'field', names: [], inside: [] },
+      ...{ lat: 0, lon: i * 60, countries: [country], categories },
+    });
+    const both = ['History of the Sahara', 'Roman bridges'];
+    const places = [
+      ...['Peru', 'Italy', 'Mexico'].map((country, i) => at(country, i, ...both)),
+      ...['Italy', 'Kingdom of Italy', 'Italy'].map((name, i) => at(name, i + 3, 'Roman bridges')),
+    ];
+    const levelsWith = (more: typeof places) =>
+      judgeOf(areas, [...places, ...more])(at('Peru', 0, ...both)).map(({ level }) => level);
+    expect(levelsWith([])).toEqual(['region', 'hint']);
+
+    // Places at sea, or in countries that are gone, don't say how many share a region today.
+    const atSea = places.map((place) => ({
+      ...place,
+      countries: [],
+      categories: ['Roman bridges'],
+    }));
+    expect(levelsWith(atSea)).toEqual(['region', 'hint']);
+    const empires = ['Ancient Rome', 'Ottoman Empire'];
+    const longAgo = atSea.map((place, i) => ({
+      ...place,
+      countries: empires.slice(i % 2, (i % 2) + 1),
+    }));
+    expect(levelsWith(longAgo)).toEqual(['region', 'hint']);
+  });
+
+  it('notices a town or another strong hint next to the name of a region', () => {
+    const at = (lon: number, country: string, ...categories: string[]) => ({
+      ...{
+        title: `${country} field`,
+        description: 'field',
+        names: [],
+        inside: [`${country}ville`],
+      },
+      ...{ lat: 0, lon, countries: [country], categories },
+    });
+    const places = [
+      at(0, 'Peru', 'Sahara roads', 'Sahara roads to Italyville', 'Grade I roads in the Sahara'),
+      at(1, 'Italy', 'Sahara roads', 'Roads in South Sahara'),
+      { ...at(2, 'Mexico', 'Sahara roads'), inside: ['South Sahara', 'Sahara'] },
+    ];
+    const [first, second] = places.map(judgeOf(areas, [...places, ...others]));
+    expect(first?.map(({ level }) => level)).toEqual(['region', 'near', 'hint']);
+    expect(second?.map(({ level }) => level)).toEqual(['region', 'near']);
+  });
+
   it('takes a name that is only used in one part of the world for a hint', () => {
     const british = [51, 52, 53].map((lat) => ({
       ...{ title: `Manor ${lat}`, description: 'manor', names: [], countries: [], inside: [] },
       ...{ lat, lon: -1, categories: ['Grade I listed halls', 'Citadels'] },
     }));
     const [first] = british.map(judgeOf(areas, [...british, ...others]));
-    expect(first?.map(({ level }) => level)).toEqual(['region', 'vague']);
+    expect(first?.map(({ level }) => level)).toEqual(['hint', 'vague']);
   });
 
   it('notices two ordinary names that only one part of the world has together', () => {
@@ -146,11 +196,39 @@ describe('judgeOf', () => {
     const american = [at(40, -90, 'Major League grounds'), at(41, -90, 'Major League grounds')];
     const elsewhere = [at(1, 30, 'Major ports', 'League cups'), at(2, 150, 'Major cups, League')];
     const [first] = american.map(judgeOf(areas, [...american, ...elsewhere, ...others]));
-    expect(first?.map(({ level }) => level)).toEqual(['region']);
+    expect(first?.map(({ level }) => level)).toEqual(['hint']);
   });
 
   it('leaves out what Wikipedia only uses for its own work', () => {
     expect(levelsOf({ ...pompeii, categories: ['Archaeology stubs'] })).toEqual({});
+  });
+
+  it("knows the short name of a country, even if it's a region too", () => {
+    const china = "People's Republic of China";
+    const judge = judgeOf({ ...areas, countries: { [china]: [['PRC']] }, regions: [['China']] }, [
+      machuPicchu,
+      ...others,
+    ]);
+    const categories = ['Parks in China'];
+    expect(judge({ ...machuPicchu, countries: [china], categories })).toEqual([
+      { text: 'Parks in China', level: 'country' },
+    ]);
+    expect(judge({ ...machuPicchu, categories })).toEqual([
+      { text: 'Parks in China', level: 'hint' },
+    ]);
+  });
+
+  it('knows a country of the past by its name of today', () => {
+    const place = { ...pompeii, countries: ['Kingdom of Italy'], categories: ['Italian humour'] };
+    expect(levelsOf(place)).toEqual({ 'Italian humour': 'country' });
+  });
+
+  it('knows territories too', () => {
+    const categories = ['Greenlandic culture'];
+    expect(levelsOf({ ...pompeii, categories })).toEqual({ 'Greenlandic culture': 'hint' });
+    expect(levelsOf({ ...pompeii, countries: ['Greenland'], categories })).toEqual({
+      'Greenlandic culture': 'country',
+    });
   });
 
   it('takes any town or district for a strong clue', () => {
@@ -160,7 +238,7 @@ describe('judgeOf', () => {
 
   it('takes a country that is somewhere else for a hint, not for the answer', () => {
     const place = { ...pompeii, categories: ['Battles involving Mexico'] };
-    expect(levelsOf(place)).toEqual({ 'Battles involving Mexico': 'region' });
+    expect(levelsOf(place)).toEqual({ 'Battles involving Mexico': 'hint' });
   });
 });
 

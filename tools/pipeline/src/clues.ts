@@ -3,8 +3,12 @@ import type { Areas } from './areas.ts';
 import type { Candidate } from './candidates.ts';
 import { hasName, isRelated, wordsOf } from './words.ts';
 
-/** How much a clue gives away, from nothing to nearly everything. */
-export const LEVELS = ['vague', 'region', 'country', 'near'] as const;
+/**
+ * How much a clue gives away, from nothing to nearly everything. A `region` is a part of the world
+ * that several countries share, like the Sahara. A `hint` names something that points to one place
+ * on the map in another way, like a river in one country, a different country, or a football club.
+ */
+export const LEVELS = ['vague', 'region', 'hint', 'country', 'near'] as const;
 export type Level = (typeof LEVELS)[number];
 
 export interface Clue {
@@ -32,9 +36,11 @@ export function judgeOf(areas: Areas, places: readonly ClueSource[]) {
   const isCommonInAreas = commonWordsOf(areaNames, withoutCapital);
   const isCommonArea = (word: string) => isCommon(word) || isCommonInAreas(word);
 
-  const countryNames = lookUpBy(Object.values(areas.countries).flat());
+  const countries = Object.keys({ ...areas.countries, ...areas.territories });
+  const countryNames = lookUpBy(countries.flatMap((name) => namesOfCountry(areas, name)));
   const townNames = lookUpBy(areaNames.map(wordsOf));
   const regionNames = lookUpBy(areas.regions);
+  const isShared = sharedNamesOf(places, regionNames, new Set(countries.map(shortName)));
   const isLocal = localNamesOf(places);
 
   /** The clues that may be used for a place. The ones that contain its name are missing. */
@@ -43,11 +49,10 @@ export function judgeOf(areas: Areas, places: readonly ClueSource[]) {
     const ownNames = [place.title, ...place.names].map((name) =>
       wordsOf(name.replace(/ \(.*/, '')),
     );
-    const ownCountries = place.countries.flatMap((name) => [
-      wordsOf(name),
-      ...(areas.countries[name] ?? []),
-    ]);
-    const around = place.inside.filter((name) => !place.countries.includes(name)).map(wordsOf);
+    const ownCountries = place.countries.flatMap((name) => namesOfCountry(areas, name));
+    const around = place.inside
+      .map(wordsOf)
+      .filter((name) => !ownCountries.some((country) => country.join(' ') === name.join(' ')));
     const wordsAround = around.flat().filter((word) => word.length >= 4 && !isCommonArea(word));
 
     return place.categories.flatMap((text): Clue[] => {
@@ -63,13 +68,31 @@ export function judgeOf(areas: Areas, places: readonly ClueSource[]) {
         words.some((word) => isCapital(word) && wordsAround.some((own) => isRelated(word, own, 1)));
       if (isNear) return [{ text, level: 'near' }];
       if (ownCountries.some((name) => hasName(words, name))) return [{ text, level: 'country' }];
-      if (countryNames(words) || regionNames(words)) return [{ text, level: 'region' }];
-      // Wikidata doesn't always say that a place is in a district, but Wikipedia just did.
-      if (townNames(words)) return [{ text, level: 'near' }];
-      return [{ text, level: isLocal(words) ? 'region' : 'vague' }];
+      if (countryNames(words).length > 0) return [{ text, level: 'hint' }];
+
+      const regions = regionNames(words);
+      // Wikidata doesn't always say that a place is in a district, but Wikipedia just did. "South
+      // Tyrol" is a district, even though Tyrol is a region.
+      const towns = townNames(words).filter((town) => !regions.some((name) => hasName(name, town)));
+      if (towns.length > 0) return [{ text, level: 'near' }];
+      const inRegions = new Set(regions.flat());
+      const others = words.map((word) => (inRegions.has(word) ? '' : word));
+      if (isLocal(others) || !regions.every(isShared)) return [{ text, level: 'hint' }];
+      return [{ text, level: regions.length > 0 ? 'region' : 'vague' }];
     });
   };
 }
+
+/** "People's Republic of China" is also "China", which Wikidata only knows as a region. */
+const LONG_NAME = /^.*\b(?:Republic|Kingdom|States|State|Sultanate) of (?:the )?/;
+
+const shortName = (country: string) => country.replace(LONG_NAME, '');
+
+const namesOfCountry = (areas: Areas, name: string): string[][] =>
+  [...new Set([name, shortName(name)])].flatMap((either) => [
+    wordsOf(either),
+    ...(areas.countries[either] ?? areas.territories[either] ?? []),
+  ]);
 
 const isCapital = (word: string) => /^\p{Lu}/u.test(word);
 
@@ -91,6 +114,36 @@ function commonWordsOf(
   return (word) =>
     !isCapital(word) ||
     ((times.get(word) ?? 0) >= COMMON_FROM && withoutCapital.has(word.toLowerCase()));
+}
+
+/** If this many of the places that mention a region are in one country, it gives that one away. */
+const MOST_IN_ONE_COUNTRY = 0.5;
+
+/** Tells regions that several countries share, like the Sahara, from ones like the River Severn. */
+function sharedNamesOf(
+  places: readonly ClueSource[],
+  regionNames: (words: readonly string[]) => string[][],
+  countriesOfToday: ReadonlySet<string>,
+): (region: readonly string[]) => boolean {
+  const total = new Map<string, number>();
+  const inCountry = new Map<string, Map<string, number>>();
+  for (const place of places) {
+    const names = place.countries.map(shortName);
+    const countries = new Set(names.filter((name) => countriesOfToday.has(name)));
+    if (countries.size === 0) continue;
+    const mentioned = place.categories.flatMap((text) => regionNames(wordsOf(text)));
+    for (const region of new Set(mentioned.map((name) => name.join(' ')))) {
+      total.set(region, (total.get(region) ?? 0) + 1);
+      const times = inCountry.get(region) ?? new Map<string, number>();
+      for (const country of countries) times.set(country, (times.get(country) ?? 0) + 1);
+      inCountry.set(region, times);
+    }
+  }
+  return (region) => {
+    const name = region.join(' ');
+    const most = Math.max(0, ...(inCountry.get(name)?.values() ?? []));
+    return most < (total.get(name) ?? 0) * MOST_IN_ONE_COUNTRY;
+  };
 }
 
 /**
@@ -156,12 +209,14 @@ export function closeness(places: readonly LatLon[]): number {
 }
 
 /** Looks for many names at once. */
-function lookUpBy(names: readonly string[][]) {
+function lookUpBy(names: readonly string[][]): (words: readonly string[]) => string[][] {
   const byFirstWord = new Map<string, string[][]>();
   for (const name of names) {
     const [first] = name;
     if (first) byFirstWord.set(first, [...(byFirstWord.get(first) ?? []), name]);
   }
-  return (words: readonly string[]) =>
-    words.some((word) => byFirstWord.get(word)?.some((name) => hasName(words, name)));
+  return (words) =>
+    [...new Set(words)].flatMap((word) =>
+      (byFirstWord.get(word) ?? []).filter((name) => hasName(words, name)),
+    );
 }

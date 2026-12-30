@@ -49,7 +49,7 @@ Nobody chooses the places by hand, and the owner can play every day without havi
 
 **Make them**
 
-- [ ] A private repo for the puzzles, because this one is public
+- [x] A private repo for the puzzles, because this one is public
 - [x] Collect well-known places, with their categories and coordinates. They come from Wikidata's lists, and [decision 13](decisions/013-puzzles-from-a-program.md) says why.
 - [x] Leave out what can't be a round, such as countries and rivers, and what shouldn't be one, such as recent tragedies. Rank the rest by how well known they are.
 - [x] Sort the clues by how much they give away, and catch the ones that contain the answer
@@ -100,10 +100,9 @@ Only if people play. The [plan for streaks, averages and a server](ideas/streaks
 
 ## What only the owner can do
 
-| What                                 | Needed for      |
-| ------------------------------------ | --------------- |
-| Find at least five people to test    | Milestone 2     |
-| Decide whether it is fun             | Stop and decide |
-| Approve the private repo for puzzles | Milestone 3     |
-| Look at one batch of sample rounds   | Milestone 3     |
-| Choose and buy the domain            | Milestone 5     |
+| What                               | Needed for      |
+| ---------------------------------- | --------------- |
+| Find at least five people to test  | Milestone 2     |
+| Decide whether it is fun           | Stop and decide |
+| Look at one batch of sample rounds | Milestone 3     |
+| Choose and buy the domain          | Milestone 5     |

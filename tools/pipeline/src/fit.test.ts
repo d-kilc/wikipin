@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import type { Candidate } from './candidates.ts';
 import { isFit, toleranceKm } from './fit.ts';
 
-const areas = { countries: { Cuba: [['Cuba'], ['Cuban']] }, regions: [] };
+const areas = {
+  countries: { Cuba: [['Cuba'], ['Cuban']] },
+  territories: { Greenland: [['Greenland']] },
+  regions: [],
+};
 const place: Candidate = {
   id: 'Q1',
   title: 'Somewhere',
@@ -23,6 +27,11 @@ const place: Candidate = {
 const fits = (changes: Partial<Candidate>) => isFit({ ...place, ...changes }, areas);
 
 describe('isFit', () => {
+  it('refuses countries, but not small territories', () => {
+    expect(fits({ title: 'Cuba' })).toBe(false);
+    expect(fits({ title: 'Greenland' })).toBe(true);
+  });
+
   it('accepts an ordinary place', () => {
     expect(fits({})).toBe(true);
     expect(fits({ kinds: ['event'], year: 1908 })).toBe(true);
