@@ -21,15 +21,7 @@ export function planDays(
 ): Puzzle[] {
   const last = planned.at(-1);
   const start = last?.date ? addDays(last.date, 1) : firstDay;
-  const recently = addDays(start, -DAYS_WITHOUT_REPEAT);
-  const used = new Set(
-    planned
-      .filter(({ date = '' }) => date > recently)
-      .flatMap((puzzle) => puzzle.rounds.map(({ id }) => id)),
-  );
-
-  const left = rounds.filter(({ id }) => !used.has(id));
-  const days = makeDays(left, howMany, random);
+  const days = makeDays(unused(rounds, planned, start), howMany, random);
   if (days.length < howMany) {
     throw new Error(`Only enough places for ${days.length} more days, not for ${howMany}.`);
   }
@@ -41,6 +33,14 @@ export function planDays(
       rounds: day.map(({ place }) => place),
     }),
   );
+}
+
+/** The places that weren't in a puzzle in the year before a day. */
+export function unused(rounds: readonly Round[], planned: readonly Puzzle[], day: string): Round[] {
+  const yearBefore = addDays(day, -DAYS_WITHOUT_REPEAT);
+  const recent = planned.filter(({ date = '' }) => date > yearBefore);
+  const used = new Set(recent.flatMap((puzzle) => puzzle.rounds.map(({ id }) => id)));
+  return rounds.filter(({ id }) => !used.has(id));
 }
 
 /** Looks at a finished puzzle once more, without trusting the steps that made it. */
