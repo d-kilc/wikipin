@@ -2,12 +2,16 @@ import { App } from 'aws-cdk-lib';
 import { Template } from 'aws-cdk-lib/assertions';
 import { describe, expect, test } from 'vitest';
 import { BudgetStack } from './budget-stack.ts';
+import { DomainStack } from './domain-stack.ts';
 import { puzzleCode } from './edge.ts';
 import { SiteStack } from './site-stack.ts';
 
 const env = { region: 'us-east-1' };
 const budget = Template.fromStack(new BudgetStack(new App(), 'Budget', { env }));
-const site = Template.fromStack(new SiteStack(new App(), 'Site', { env }));
+const app = new App();
+const domainStack = new DomainStack(app, 'Domain', { env });
+const site = Template.fromStack(new SiteStack(app, 'Site', { env, zone: domainStack.zone }));
+const domain = Template.fromStack(domainStack);
 
 /** The one resource of this type, or the one whose name starts like this. */
 const idOf = (type: string, name = ''): string => {
@@ -41,6 +45,48 @@ test('an email goes out at $1, $5 and $10', () => {
       [{ Address: 'devcullen@proton.me', SubscriptionType: 'EMAIL' }],
     ]),
   );
+});
+
+describe('the domain', () => {
+  test('stays when the rest is taken down, because the seller knows its name servers', () => {
+    const [zone, ...others] = Object.values(domain.findResources('AWS::Route53::HostedZone'));
+    expect(others).toEqual([]);
+    expect(zone?.Properties.Name).toBe('wikipin.app.');
+    expect(zone?.DeletionPolicy).toBe('Retain');
+    expect(domainStack.terminationProtection).toBe(true);
+  });
+
+  test('leads to the site, with and without www, for old and new networks', () => {
+    const records = Object.values(site.findResources('AWS::Route53::RecordSet'));
+    expect(records.map(({ Properties: { Name, Type } }) => `${Name} ${Type}`).toSorted()).toEqual([
+      'wikipin.app. A',
+      'wikipin.app. AAAA',
+      'www.wikipin.app. A',
+      'www.wikipin.app. AAAA',
+    ]);
+    for (const { Properties } of records) {
+      expect(JSON.stringify(Properties.AliasTarget.DNSName)).toContain(
+        idOf('AWS::CloudFront::Distribution'),
+      );
+    }
+  });
+
+  test('has a certificate that renews itself', () => {
+    const certificate = propertiesOf('AWS::CertificateManager::Certificate');
+    expect(certificate).toMatchObject({
+      DomainName: 'wikipin.app',
+      SubjectAlternativeNames: ['www.wikipin.app'],
+      // AWS renews it as long as the records of the domain prove that it is ours.
+      ValidationMethod: 'DNS',
+    });
+    const { DistributionConfig } = propertiesOf('AWS::CloudFront::Distribution');
+    expect(DistributionConfig.Aliases).toEqual(['wikipin.app', 'www.wikipin.app']);
+    expect(DistributionConfig.ViewerCertificate).toEqual({
+      AcmCertificateArn: { Ref: idOf('AWS::CertificateManager::Certificate') },
+      MinimumProtocolVersion: 'TLSv1.2_2021',
+      SslSupportMethod: 'sni-only',
+    });
+  });
 });
 
 test('there are two buckets, so that no address of the site can lead to a puzzle', () => {
@@ -170,14 +216,15 @@ describe('the site', () => {
     expect(propertiesOf('AWS::WAFv2::WebACL').Rules.length).toBeLessThanOrEqual(5);
   });
 
-  test('is on the Free plan, together with its firewall', () => {
+  test('is on the Free plan, together with its firewall and its domain', () => {
     const { PlanFamily, PlanTier, ResourceArns } = propertiesOf(
       'AWS::PricingPlanManager::Subscription',
     );
     expect([PlanFamily, PlanTier]).toEqual(['CloudFront', 'FREE']);
-    expect(ResourceArns).toHaveLength(2);
+    expect(ResourceArns).toHaveLength(3);
     expect(JSON.stringify(ResourceArns[0])).toContain(idOf('AWS::CloudFront::Distribution'));
     expect(JSON.stringify(ResourceArns[1])).toContain(idOf('AWS::WAFv2::WebACL'));
+    expect(JSON.stringify(ResourceArns[2])).toContain(':hostedzone/');
   });
 });
 

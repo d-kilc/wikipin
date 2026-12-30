@@ -7,7 +7,8 @@ const bucket = 'files';
 const puzzleBucket = 'days';
 const now = new Date('2027-02-27T12:00:00Z');
 const page = '<script type="module" src="/assets/index-abc.js"></script>';
-const site = { address, bucket, puzzleBucket, page, now };
+const oldAddress = 'https://old.example.com';
+const site = { address, otherAddresses: [oldAddress], bucket, puzzleBucket, page, now };
 
 type Answer = { status: number; headers?: Record<string, string>; body?: string };
 
@@ -41,6 +42,7 @@ const siteWith = (changes: Record<string, Partial<Answer>> = {}) => {
     ),
     [`${address}/nothing-here`]: { status: 404 },
     'http://site.example.com': { status: 301, headers: { location: `${address}/` } },
+    [`${oldAddress}/`]: { status: 301, headers: { location: `${address}/` } },
     'https://files.s3.us-east-1.amazonaws.com/index.html': { status: 403 },
     'https://days.s3.us-east-1.amazonaws.com/puzzles/2027-03-02.json': { status: 403 },
   };
@@ -68,6 +70,11 @@ test.each<[string, Record<string, Partial<Answer>>, RegExp]>([
   ['lists its files', { [`${address}/?list-type=2`]: { body: '<Contents>' } }, /list-type/],
   ['shows the game anywhere', { [`${address}/nothing-here`]: { status: 200 } }, /wrong address/],
   ['works unencrypted', { 'http://site.example.com': { status: 200 } }, /Without encryption/],
+  [
+    'is still at an old address',
+    { [`${oldAddress}/`]: { status: 200 } },
+    /https:\/\/old.example.com: got 200/,
+  ],
   [
     'has an open bucket',
     { 'https://files.s3.us-east-1.amazonaws.com/index.html': { status: 200 } },

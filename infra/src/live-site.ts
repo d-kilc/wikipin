@@ -5,6 +5,8 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 interface Site {
   /** Such as "https://example.com". */
   address: string;
+  /** They all lead to the real one. */
+  otherAddresses: string[];
   bucket: string;
   /** The one with the daily puzzles. */
   puzzleBucket: string;
@@ -22,7 +24,7 @@ const HEADERS_FROM_AWS = {
 
 /** Looks at the site from outside, like a visitor, and returns everything that is wrong. */
 export async function problemsOf(
-  { address, bucket, puzzleBucket, page, now = new Date() }: Site,
+  { address, otherAddresses, bucket, puzzleBucket, page, now = new Date() }: Site,
   get = fetch,
 ): Promise<string[]> {
   const problems: string[] = [];
@@ -67,9 +69,13 @@ export async function problemsOf(
   // CloudFront may list the files in the bucket. Visitors may not.
   expect('/?list-type=2 is the game', (await (await ask('/?list-type=2')).text()) === page, true);
 
-  const insecure = await get(address.replace('https:', 'http:'), { redirect: 'manual' });
-  expect('Without encryption', insecure.status, 301);
-  expect('Without encryption, leads to', insecure.headers.get('location'), `${address}/`);
+  const checkMove = async (what: string, from: string) => {
+    const answer = await get(from, { redirect: 'manual' });
+    expect(what, answer.status, 301);
+    expect(`${what}, leads to`, answer.headers.get('location'), `${address}/`);
+  };
+  await checkMove('Without encryption', address.replace('https:', 'http:'));
+  for (const other of otherAddresses) await checkMove(other, `${other}/`);
 
   for (const [name, file] of [
     [bucket, 'index.html'],
