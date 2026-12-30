@@ -41,6 +41,7 @@ describe('makeRounds', () => {
         lon: -72,
         kinds: ['ruin'],
         continent: 'South America',
+        isVolcanic: false,
         fame: 3000,
         place: {
           id: 'Q1',
@@ -63,8 +64,23 @@ describe('makeRounds', () => {
       ...{ lat, lon, countries: [country], continents },
       categories: [...citadel.categories, `Ruins in ${country}`, `Tourism in ${country}`],
     });
+    // Places that start with the same clues would be left out.
+    const starts = [
+      ['citadels', 'terraced farms'],
+      ['mountain passes', 'hidden cities'],
+      ['salt mines', 'wooden bridges'],
+      ['ancient wells', 'royal tombs'],
+      ['fishing villages', 'copper roofs'],
+      ['sunken harbours', 'glass domes'],
+    ];
     const continentsOf = (...places: Candidate[]) =>
-      makeRounds({ areas, places }).map(({ continent }) => continent);
+      makeRounds({
+        areas,
+        places: places.map((place, i) => ({
+          ...place,
+          categories: [...(starts[i] ?? []), ...place.categories.slice(2)],
+        })),
+      }).map(({ continent }) => continent);
 
     it('of the nearest place when a country is on two', () => {
       expect(
@@ -105,6 +121,37 @@ describe('makeRounds', () => {
     const categories = [...citadel.categories, 'hidden cities'];
     const [round] = makeRounds({ areas, places: [{ ...citadel, categories }, ...others] });
     expect(round?.place.startingClues).toEqual(['citadels', 'terraced farms', 'hidden cities']);
+  });
+});
+
+describe('makeRounds, for places that are alike', () => {
+  const [citadels = '', farms = '', year = '', ...others] = citadel.categories;
+  const idsOf = (...places: Candidate[]) => makeRounds({ areas, places }).map(({ id }) => id);
+
+  it('keeps only the best known of those that start with nearly the same clues', () => {
+    const lessKnown = { ...citadel, id: 'Q2', views: 99 };
+    const bestKnown = { ...citadel, id: 'Q3', views: 101 };
+    const oneOtherClue = {
+      ...citadel,
+      ...{ id: 'Q4', views: 98, categories: [citadels, farms, 'hidden cities', ...others] },
+    };
+    expect(idsOf(citadel, lessKnown, bestKnown, oneOtherClue)).toEqual(['Q3']);
+  });
+
+  it('keeps both when only one of the clues is the same', () => {
+    const twoOtherClues = {
+      ...citadel,
+      ...{ id: 'Q2', categories: ['mountain passes', 'hidden cities', year, ...others] },
+    };
+    expect(idsOf(citadel, twoOtherClues)).toEqual(['Q1', 'Q2']);
+  });
+
+  it('knows a volcano by its clues or its description, whatever its kind', () => {
+    const isVolcanic = (changes: Partial<Candidate>) =>
+      makeRounds({ areas, places: [{ ...citadel, ...changes }] })[0]?.isVolcanic;
+    expect(isVolcanic({})).toBe(false);
+    expect(isVolcanic({ description: 'Stratovolcano in Peru' })).toBe(true);
+    expect(isVolcanic({ categories: ['Volcanic islands', ...citadel.categories] })).toBe(true);
   });
 });
 

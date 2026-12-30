@@ -15,20 +15,25 @@ export interface Round extends Playable {
 /** A tenth of all places is only for trying out the rules. They never become a real puzzle. */
 export const isForTrying = ({ id }: { id: string }): boolean => id.endsWith('0');
 
-/** Makes a round of every place that is fit for one and has enough good clues. */
+/** Two places are too alike if this many of their three starting clues are the same. */
+const TOO_MANY_SHARED = 2;
+
+/** Makes a round of every place that is fit for one, has enough good clues and stands out. */
 export function makeRounds({ areas, places }: Pick<Collected, 'areas' | 'places'>): Round[] {
   const judge = judgeOf(areas, places);
   const howCommon = countClues(places);
   const continentOf = findContinents(places);
 
-  return places
+  const rounds = places
     .filter((place) => isFit(place, areas))
-    .flatMap((place) => {
+    .flatMap((place): Round[] => {
       const clues = chooseClues(judge(place), howCommon);
       if (!clues) return [];
       const { id, title, description, lat, lon, kinds } = place;
-      return {
+      const texts = [description, ...clues.startingClues, ...clues.extraClues];
+      const round = {
         ...{ id, lat, lon, kinds, continent: continentOf(place) },
+        isVolcanic: texts.some((text) => /volcan/i.test(text)),
         // Some places are read about a lot in one language, others are known all over the world.
         fame: place.views * place.languages,
         place: {
@@ -37,7 +42,19 @@ export function makeRounds({ areas, places }: Pick<Collected, 'areas' | 'places'
           ...clues,
         },
       };
+      return [round];
     });
+  return rounds.filter((round) => !rounds.some((other) => isOvershadowed(round, other)));
+}
+
+/**
+ * Whether a better known place starts with nearly the same clues. Many race tracks do, for example,
+ * and then the best known one is the only fair answer.
+ */
+function isOvershadowed(round: Round, other: Round): boolean {
+  const clues = new Set(other.place.startingClues);
+  const shared = round.place.startingClues.filter((clue) => clues.has(clue)).length;
+  return shared >= TOO_MANY_SHARED && other.fame > round.fame;
 }
 
 const CONTINENTS = /^(Africa|Antarctica|Asia|Europe|North America|Oceania|South America)$/;

@@ -13,6 +13,8 @@
 
 - They come from Wikidata's own lists: ruins, battles, castles, islands, volcanoes, theatres and so on, with an article in at least 20 languages. The brief wanted to start from lists of important articles, but those mix in people and ideas, which someone would have to sort out.
 - Left out are places too large for one point, places that fewer than 50 people a day read about, anything cruel, accidents that people caused, and events after 1990.
+- A day has at most two places of a kind, and at most two volcanoes. Those need a rule of their own, because they are filed under islands, mountains and nature.
+- If two places share two of their three starting clues, only the better known one stays. Nobody could tell a race track in Canada from one in Florida, so the best known one is the only fair answer. This costs an eighth of the places.
 - Fame is the number of daily readers times the number of languages. The readers are from the last two months, not twelve, because Wikipedia hands those out for 50 articles at once instead of one.
 
 **How clues are sorted**
@@ -22,7 +24,7 @@
 - A region is something that several countries share, like the Sahara. The River Severn is in one country, so it gives away as much as that country's name.
 - Any other name is a strong hint too if all the places that share it are in one part of the world. "Olympics" is everywhere, but only Britain has "Grade I listed buildings".
 - Three vague clues start, and the others give away more and more. Clues that few places share come first, because they say more.
-- Most places don't have three vague clues. With only two, the third may name a region, such as "History of the Sahara". The brief wanted all three to be vague, but the owner agreed to this. The first 15,660 places are now enough for about 105 days instead of 80.
+- Most places don't have three vague clues. With only two, the third may name a region, such as "History of the Sahara". The brief wanted all three to be vague, but the owner agreed to this. The first 15,660 places were then enough for about 105 days instead of 80. With the rule about places that start alike, it is about 95.
 
 **What else we considered**
 

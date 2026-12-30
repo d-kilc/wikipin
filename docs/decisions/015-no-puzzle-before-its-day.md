@@ -23,4 +23,4 @@ A job on GitHub uploads the next days, every day. [The job](../../.github/workfl
 
 - **Uploading each puzzle at midnight.** One late job, and players in the first time zones have no game.
 - **Encrypted puzzles, with the key handed out on the day.** It hides no more than the function does, and it has more parts that can break.
-- **Letting the job make new days by itself.** It would need the right to change the private repo, and the places run out after about 105 days anyway. One command a month is fine.
+- **Letting the job make new days by itself.** It would need the right to change the private repo, and the places run out after about 95 days anyway. One command a month is fine.
