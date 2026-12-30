@@ -1,0 +1,12 @@
+{
+  "name": "@wikiplace/pipeline",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "collect": "node src/collect.ts"
+  },
+  "dependencies": {
+    "@wikiplace/core": "workspace:*",
+    "zod": "4.6.7"
+  }
+}
