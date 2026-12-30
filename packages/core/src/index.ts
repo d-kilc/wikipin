@@ -1,9 +1,12 @@
+export { dayNumber, dayOf, endOfDay } from './day.ts';
 export {
   currentRound,
   type Game,
   type GameEvent,
   type Guessing,
+  isStarted,
   latestResult,
+  progressOf,
   type Revealed,
   type RoundResult,
   reduce,

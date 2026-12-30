@@ -14,11 +14,16 @@ export const MAP_SOURCE = {
 /** Rough coasts and borders from Natural Earth, which is in the public domain. */
 const WORLD = readFileSync(new URL('./world.pbf', import.meta.url));
 
+/** A day with the first practice puzzle. For the tests it is always this day. */
+export const TODAY = '2026-12-29';
+
 interface Fixtures {
   /** Matches the errors that a test causes on purpose. */
   expectedErrors: RegExp | undefined;
   /** Whether nobody has played in this browser before. Then the first round has a tutorial. */
   isFirstVisit: boolean;
+  /** When the page opens, in local time. Tests that set `page.clock` themselves turn it off. */
+  opensAt: string | null;
   quietPage: undefined;
 }
 
@@ -32,9 +37,10 @@ interface Fixtures {
 export const test = base.extend<Fixtures>({
   expectedErrors: [undefined, { option: true }],
   isFirstVisit: [false, { option: true }],
+  opensAt: [`${TODAY}T12:00:00`, { option: true }],
 
   quietPage: [
-    async ({ context, baseURL, expectedErrors, isFirstVisit }, use) => {
+    async ({ context, baseURL, expectedErrors, isFirstVisit, opensAt }, use) => {
       const otherSites: string[] = [];
       const errors: string[] = [];
 
@@ -68,6 +74,21 @@ export const test = base.extend<Fixtures>({
           console.error = () => {};
         });
       });
+
+      if (opensAt) {
+        // Only the date is different. Playwright's own clock also replaces the timers, which slows
+        // down the map.
+        await context.addInitScript((start) => {
+          const ahead = Date.parse(start) - Date.now();
+          window.Date = class extends Date {
+            constructor(...parts: Parameters<typeof Date.UTC> | [number | string | Date] | []) {
+              // @ts-expect-error: Date takes all of these, but TypeScript wants one kind at a time.
+              super(...(parts.length ? parts : [Date.now()]));
+            }
+            static override now = () => super.now() + ahead;
+          } as DateConstructor;
+        }, opensAt);
+      }
 
       if (!isFirstVisit) {
         await context.addInitScript(() => {

@@ -36,8 +36,8 @@ describe('distanceKm', () => {
     expect(distanceKm({ lat: 10, lon: 180 }, { lat: 10, lon: -180 })).toBeCloseTo(0, 6);
   });
 
-  it('is the same in both directions and never more than half way round the Earth', () => {
-    fc.assert(
+  it('is the same in both directions and never more than half way round the Earth', async () => {
+    await fc.assert(
       fc.property(anywhere, anywhere, (a, b) => {
         const km = distanceKm(a, b);
         expect(km).toBeCloseTo(distanceKm(b, a), 6);
@@ -93,8 +93,8 @@ describe('shortestPath', () => {
     expect(longestJump(westward)).toBeLessThan(5);
   });
 
-  it('is as long as the distance between the two places', () => {
-    fc.assert(
+  it('is as long as the distance between the two places', async () => {
+    await fc.assert(
       fc.property(anywhere, anywhere, (a, b) => {
         expect(Math.abs(lengthKm(shortestPath(a, b)) - distanceKm(a, b))).toBeLessThan(0.5);
       }),

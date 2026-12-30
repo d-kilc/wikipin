@@ -9,14 +9,14 @@ For example, "Citadels", "Archaeoastronomy" and "1911 archaeological discoveries
 <p>
   <img src="docs/images/phone-round.webp" width="250" alt="A round on a phone: a world map without names, four clues with dots between them, a button for another hint that costs 150 points, and a button to confirm the pin." />
   <img src="docs/images/phone-result.webp" width="250" alt="The result on a phone: 689 km away, 610 points, with the flight from the pin to the Terracotta Army." />
-  <img src="docs/images/phone-total.webp" width="250" alt="The end of a game on a phone: Thanks for Playing, 3,325 of 5,000 points, and the five places. Pompeii is open and links to its Wikipedia article. Below them is a button to share the results." />
+  <img src="docs/images/phone-total.webp" width="250" alt="The end of the game of December 29 on a phone: Thanks for Playing, 3,344 of 5,000 points, and the five places. Pompeii is open and links to its Wikipedia article. Below them it says that the next game comes in 8 hours 42 minutes, above a button to share the results." />
 </p>
 
 New players are shown around in their first round:
 
 <img src="docs/images/phone-tutorial.webp" width="774" alt="Three steps on a phone. Read the clues: they are Wikipedia categories, and one place is in all of them. The map is still dark. Pin the place: the map is lit, and the button for another hint too. Confirm your pin: a yellow pin is on Italy, and the closer it is, the more points it gets." />
 
-**Status:** a prototype you can play on your own computer, with two practice puzzles. There are no daily puzzles and no website yet. [docs/STATUS.md](docs/STATUS.md) has the details.
+**Status:** a prototype you can play on your own computer. There is one game a day, but until there are real daily puzzles it takes turns between two practice ones. There is no website yet. [docs/STATUS.md](docs/STATUS.md) has the details.
 
 ## Run it
 

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { parsePuzzle } from '@wikiplace/core';
 import { describe, expect, it } from 'vitest';
-import { choosePractice, PRACTICE_PUZZLES } from './practice.ts';
+import { chooseGame, PUZZLES } from './chooseGame.ts';
 
 const folder = new URL('../public/puzzles/', import.meta.url);
 const files = readdirSync(folder).filter((name) => name.endsWith('.json'));
@@ -9,7 +9,7 @@ const read = (name: string) => parsePuzzle(JSON.parse(readFileSync(new URL(name,
 
 describe('the practice puzzles', () => {
   it('are the only puzzles in this public repo', () => {
-    expect(files).toEqual(PRACTICE_PUZZLES.map((name) => `${name}.json`));
+    expect(files).toEqual(PUZZLES.map((name) => `${name}.json`));
   });
 
   it.each(files)('%s is complete and has the right number', (name) => {
@@ -34,19 +34,45 @@ describe('the practice puzzles', () => {
   });
 });
 
-describe('choosePractice', () => {
+describe('chooseGame', () => {
+  const noon = new Date('2026-12-29T12:00:00');
+
+  it("plays today's game", () => {
+    expect(chooseGame('', noon)).toEqual({
+      puzzle: 'practice-1',
+      day: '2026-12-29',
+      saveName: '2026-12-29',
+      title: 'December 29',
+      link: '/',
+    });
+  });
+
+  it('has another puzzle from midnight on', () => {
+    const lastMinute = chooseGame('', new Date('2026-12-29T23:59:00'));
+    const midnight = chooseGame('', new Date('2026-12-30T00:00:00'));
+
+    expect(lastMinute).toEqual(chooseGame('', noon));
+    expect(midnight).toMatchObject({ puzzle: 'practice-2', day: '2026-12-30' });
+  });
+
   it.each([
-    ['', 'practice-1', '?practice=1', '?practice=2'],
-    ['?practice=1', 'practice-1', '?practice=1', '?practice=2'],
-    ['?practice=2', 'practice-2', '?practice=2', '?practice=1'],
-  ])('opens the puzzle in "%s" and links to both', (search, name, link, linkToNext) => {
-    expect(choosePractice(search)).toMatchObject({ name, link, linkToNext });
+    ['?practice=1', 'practice-1', 'Practice 1', '?practice=2'],
+    ['?practice=2', 'practice-2', 'Practice 2', '?practice=1'],
+  ])('plays the practice puzzle in "%s"', (search, puzzle, title, linkToNext) => {
+    expect(chooseGame(search, noon)).toEqual({
+      puzzle,
+      day: null,
+      saveName: puzzle,
+      title,
+      link: search,
+      linkToNext,
+    });
   });
 
   it.each(['?practice=0', '?practice=3', '?practice=1.5', '?practice=length', '?practice='])(
-    'opens the first puzzle for "%s"',
+    'plays today\'s game for "%s"',
     (search) => {
-      expect(choosePractice(search).name).toBe('practice-1');
+      expect(chooseGame(search, noon).day).toBe('2026-12-29');
     },
   );
 });

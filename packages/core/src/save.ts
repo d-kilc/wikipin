@@ -1,5 +1,5 @@
 import * as z from 'zod/mini';
-import { placeAt, type StartedGame, startGame } from './game.ts';
+import { placeAt, results, type StartedGame, startGame } from './game.ts';
 import { latitude, longitude, type Puzzle } from './puzzle.ts';
 
 const latLon = z.object({ lat: latitude, lon: longitude });
@@ -14,22 +14,27 @@ const saveSchema = z.object({
   current: z.nullable(z.object({ id: z.string(), pin: z.nullable(latLon), extraClues })),
 });
 
-type Save = z.infer<typeof saveSchema>;
-
-/** Everything needed to carry on later, as plain data that can be turned into JSON. */
-export function toSave(game: StartedGame): Save {
+/**
+ * Everything needed to carry on later, as plain data that can be turned into JSON.
+ *
+ * The points are only there to look back on. New rules mustn't change what an old game was worth.
+ */
+export function toSave(game: StartedGame) {
   const { phase, puzzle, guesses } = game;
-  const idOf = (index: number) => placeAt(puzzle, index).id;
 
   return {
     version: 1,
     phase,
-    guesses: guesses.map((guess, i) => ({ id: idOf(i), ...guess })),
+    guesses: results(game).map(({ place, guess, points }) => ({ id: place.id, ...guess, points })),
     current:
       phase === 'guessing'
-        ? { id: idOf(guesses.length), pin: game.pin, extraClues: game.extraClues }
+        ? {
+            id: placeAt(puzzle, guesses.length).id,
+            pin: game.pin,
+            extraClues: game.extraClues,
+          }
         : null,
-  };
+  } satisfies z.input<typeof saveSchema>;
 }
 
 /** Carries on from a save. If it is missing, damaged or for another puzzle, starts a fresh game. */

@@ -34,6 +34,7 @@ const oneRound = [movePin, confirm, next];
 const fourRounds = [...oneRound, ...oneRound, ...oneRound, ...oneRound];
 
 describe('reduce', () => {
+  const finished = playTo('finished', ...fourRounds, ...oneRound);
   const events: GameEvent[] = [
     { type: 'loaded', game: fresh },
     { type: 'failed' },
@@ -43,6 +44,7 @@ describe('reduce', () => {
     confirm,
     next,
     { type: 'playAgain' },
+    { type: 'playedElsewhere', game: finished },
   ];
 
   // Everything a player or the network can do, in every state. Whatever isn't listed is ignored.
@@ -56,31 +58,36 @@ describe('reduce', () => {
     {
       name: 'guessing without a pin',
       game: fresh,
-      moves: { movePin: 'guessing', buyClue: 'guessing' },
+      moves: { movePin: 'guessing', buyClue: 'guessing', playedElsewhere: 'finished' },
     },
     {
       name: 'guessing with a pin',
       game: play(fresh, movePin),
-      moves: { movePin: 'guessing', buyClue: 'guessing', confirm: 'revealed' },
+      moves: {
+        movePin: 'guessing',
+        buyClue: 'guessing',
+        confirm: 'revealed',
+        playedElsewhere: 'finished',
+      },
     },
     {
       name: 'guessing with every clue bought',
       game: play(fresh, movePin, buyClue, buyClue, buyClue),
-      moves: { movePin: 'guessing', confirm: 'revealed' },
+      moves: { movePin: 'guessing', confirm: 'revealed', playedElsewhere: 'finished' },
     },
     {
       name: 'revealed',
       game: play(fresh, movePin, confirm),
-      moves: { next: 'guessing' },
+      moves: { next: 'guessing', playedElsewhere: 'finished' },
     },
     {
       name: 'revealed after the last round',
       game: play(fresh, ...fourRounds, movePin, confirm),
-      moves: { next: 'finished' },
+      moves: { next: 'finished', playedElsewhere: 'finished' },
     },
     {
       name: 'finished',
-      game: play(fresh, ...fourRounds, ...oneRound),
+      game: finished,
       moves: { playAgain: 'guessing' },
     },
   ];
@@ -120,11 +127,27 @@ describe('reduce', () => {
   });
 
   it('starts over with the same puzzle', () => {
-    expect(play(fresh, ...fourRounds, ...oneRound, { type: 'playAgain' })).toEqual(fresh);
+    expect(play(finished, { type: 'playAgain' })).toEqual(fresh);
   });
 
-  it('never scores more rounds than there are, whatever happens in whatever order', () => {
-    fc.assert(
+  it('follows a game in another tab forwards, and never back', () => {
+    // Every step that can't be undone, from the first screen to the last.
+    const round = [[buyClue], [buyClue], [buyClue], [movePin, confirm], [next]];
+    const games: StartedGame[] = [fresh];
+    for (const step of [round, round, round, round, round].flat()) {
+      games.push(play(games.at(-1) ?? fresh, ...step) as StartedGame);
+    }
+
+    for (const [i, here] of games.entries()) {
+      for (const [j, there] of games.entries()) {
+        const after = reduce(here, { type: 'playedElsewhere', game: there });
+        expect(after, `step ${i} here, and ${j} there`).toBe(j > i ? there : here);
+      }
+    }
+  });
+
+  it('never scores more rounds than there are, whatever happens in whatever order', async () => {
+    await fc.assert(
       fc.property(fc.array(fc.constantFrom(...events), { maxLength: 80 }), (anyEvents) => {
         const game = play({ phase: 'loading' }, ...anyEvents);
         if (game.phase === 'loading' || game.phase === 'error') return;

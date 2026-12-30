@@ -33,8 +33,8 @@ const anyEvent: fc.Arbitrary<GameEvent> = fc.oneof(
 );
 
 describe('saving a game', () => {
-  it('brings back exactly the same game, wherever it was left', () => {
-    fc.assert(
+  it('brings back exactly the same game, wherever it was left', async () => {
+    await fc.assert(
       fc.property(fc.array(anyEvent, { maxLength: 60 }), (events) => {
         const game = play(...events);
         // JSON has no -0, and to the game it is the same as 0.
@@ -60,6 +60,18 @@ describe('saving a game', () => {
       extraClues: 2,
     });
   });
+});
+
+it('writes down the points of every round, to look back on later', () => {
+  const threeRounds = [1, 2, 3].flatMap((): GameEvent[] => [
+    { type: 'movePin', at: { lat: 0, lon: 10 } },
+    { type: 'confirm' },
+    { type: 'next' },
+  ]);
+
+  expect(toSave(play(...threeRounds)).guesses.map(({ points }) => points)).toEqual([
+    1000, 581, 333,
+  ]);
 });
 
 describe('a save that cannot be used', () => {

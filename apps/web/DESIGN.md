@@ -162,6 +162,10 @@ A small triangle in front of a row says that it opens, and it turns when the row
 
 The main button of the summary. On a phone it says "Share results" and opens the phone's own share menu. On a computer it says "Copy results", and then "Copied" for three seconds.
 
+### The next game
+
+A day's game can't be played again. Above the main button of its summary stands "Next game in 3 hours 12 minutes", in sky blue. At midnight a quiet button takes its place: "Play today's game".
+
 ### On the map
 
 - **Pin:** yellow, 30 by 40 pixels. A mouse can drag it. Fingers reach the map behind it, because on a phone the pin can cover half a continent.

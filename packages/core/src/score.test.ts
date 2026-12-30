@@ -25,8 +25,8 @@ describe('points', () => {
     expect(points(40, 0, 60)).toBe(1000);
   });
 
-  it('is always a whole number from 0 to 1,000', () => {
-    fc.assert(
+  it('is always a whole number from 0 to 1,000', async () => {
+    await fc.assert(
       fc.property(distance, extraClues, (km, clues) => {
         const score = points(km, clues);
         expect(Number.isInteger(score)).toBe(true);
@@ -36,16 +36,16 @@ describe('points', () => {
     );
   });
 
-  it('never rises with distance', () => {
-    fc.assert(
+  it('never rises with distance', async () => {
+    await fc.assert(
       fc.property(distance, distance, extraClues, (a, b, clues) => {
         expect(points(Math.max(a, b), clues)).toBeLessThanOrEqual(points(Math.min(a, b), clues));
       }),
     );
   });
 
-  it('never rises with more clues', () => {
-    fc.assert(
+  it('never rises with more clues', async () => {
+    await fc.assert(
       fc.property(distance, extraClues, extraClues, (km, a, b) => {
         const [fewer, more] = a < b ? [a, b] : [b, a];
         expect(points(km, more)).toBeLessThanOrEqual(points(km, fewer));
