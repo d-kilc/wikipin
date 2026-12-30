@@ -35,7 +35,7 @@ What is left to build, and in which order. [STATUS.md](STATUS.md) says what work
 - [x] A security review before the first deployment
 - [x] Put the site online, at an address from AWS
 - [ ] Try it on real phones and in Edge
-- [ ] A few questions to send along with the link. Shared results show the total and how each round went, but not how many hints a tester bought.
+- [ ] A few questions to send along with the link. Shared results show the points of each round, but not how many hints a tester bought.
 
 **Done when** at least five people have played, and their scores, hints and comments are written down.
 
@@ -56,7 +56,7 @@ Nobody chooses the places by hand, and the owner can play every day without havi
 - [x] Put the places into days: five places on at least three continents, from easy to hard, with no repeats for a year
 - [x] Refuse a day that fails any check, and take another place instead
 - [x] One command that does all of this and reports only numbers, such as "30 days added, ready until March 12". It never names a place.
-- [ ] Try it out with a batch that the owner may see, and change the rules until the rounds are good. Those places are used up afterwards.
+- [x] Try it out with a batch that the owner may see, and change the rules until the rounds are good
 
 **Bring them online**
 
@@ -102,9 +102,8 @@ Only if people play. The [plan for streaks, averages and a server](ideas/streaks
 
 ## What only the owner can do
 
-| What                               | Needed for      |
-| ---------------------------------- | --------------- |
-| Find at least five people to test  | Milestone 2     |
-| Decide whether it is fun           | Stop and decide |
-| Look at one batch of sample rounds | Milestone 3     |
-| Choose and buy the domain          | Milestone 5     |
+| What                              | Needed for      |
+| --------------------------------- | --------------- |
+| Find at least five people to test | Milestone 2     |
+| Decide whether it is fun          | Stop and decide |
+| Choose and buy the domain         | Milestone 5     |
