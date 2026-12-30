@@ -12,7 +12,7 @@
 **How places are chosen**
 
 - They come from Wikidata's own lists: ruins, battles, castles, islands, volcanoes, theatres and so on, with an article in at least 20 languages. The brief wanted to start from lists of important articles, but those mix in people and ideas, which someone would have to sort out.
-- Left out are places too large for one point, anything cruel, and events after 1990.
+- Left out are places too large for one point, places that fewer than 50 people a day read about, anything cruel, and events after 1990.
 - Fame is the number of daily readers times the number of languages. The readers are from the last two months, not twelve, because Wikipedia hands those out for 50 articles at once instead of one.
 
 **How clues are sorted**
@@ -21,7 +21,7 @@
 - The rest are vague, or name a region, the country or an area close by. The names of countries, seas and peoples come from Wikidata.
 - Any other name counts as a region if all the places that share it are in one part of the world. "Olympics" is everywhere, but only Britain has "Grade I listed buildings".
 - Three vague clues start, and the others give away more and more. Clues that few places share come first, because they say more.
-- Most places don't have three vague clues, so only about one in twenty can be used. One starting clue that names a part of the world would nearly triple that. It would also make the start easier, so the owner decides.
+- Most places don't have three vague clues. The first try, with 15,660 places, was enough for about 80 days. With one starting clue that names a part of the world, it would be about 190. That also makes the start easier, so the owner decides.
 
 **What else we considered**
 

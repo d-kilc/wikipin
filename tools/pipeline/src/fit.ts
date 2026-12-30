@@ -4,6 +4,8 @@ import type { Candidate } from './candidates.ts';
 
 /** A larger place can't be one point on the map. */
 const LARGEST_RADIUS_KM = 100;
+/** On an ordinary day, this many people read about it. Nobody enjoys places that no one knows. */
+const LEAST_READERS = 50;
 /** What happened later still hurts people, so it is no game. */
 const LATEST_YEAR = 1990;
 
@@ -28,6 +30,7 @@ const PRACTICE = new Set([
 /** Whether a place can be a round. */
 export function isFit(place: Candidate, areas: Areas): boolean {
   if (PRACTICE.has(place.id) || place.title in areas.countries) return false;
+  if (place.views < LEAST_READERS) return false;
   if (CRUEL.test([place.title, place.description, ...place.categories].join('\n'))) return false;
 
   const isEvent = place.kinds.includes('event') || place.kinds.includes('battle');

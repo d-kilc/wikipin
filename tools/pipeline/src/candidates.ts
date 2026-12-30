@@ -18,6 +18,10 @@ export interface Candidate extends Facts {
 /** Wikipedia and Wikidata may disagree by this much. Beyond that, one of them is wrong. */
 const MOST_KM_APART = 50;
 
+/** Wikidata's description, unless it only says "castle" and Wikipedia's says more. */
+const describe = (wikidata: string, wikipedia: string) =>
+  wikidata.split(' ').length < 4 && wikipedia.length > wikidata.length ? wikipedia : wikidata;
+
 /** Puts together what the two sites say. Returns nothing for a place that isn't known well enough. */
 export function toCandidate(
   { id, title, kinds, languages }: Found,
@@ -26,7 +30,7 @@ export function toCandidate(
   article: Article | undefined,
 ): Candidate | null {
   if (!facts || !article || article.categories.length === 0) return null;
-  const description = names?.description || article.description;
+  const description = describe(names?.description ?? '', article.description);
   if (!description) return null;
 
   // Wikipedia's points are checked by more people. For events it often has none.

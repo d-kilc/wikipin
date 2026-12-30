@@ -14,7 +14,7 @@ export interface Clue {
 
 type ClueSource = Pick<
   Candidate,
-  'title' | 'names' | 'categories' | 'countries' | 'inside' | 'lat' | 'lon'
+  'title' | 'description' | 'names' | 'categories' | 'countries' | 'inside' | 'lat' | 'lon'
 >;
 
 /** Categories that Wikipedia's writers use among themselves. */
@@ -22,9 +22,14 @@ const HOUSEKEEPING = /\bstubs$/;
 
 /** Finds out what clues give away. It needs all places, to know which words are only for one. */
 export function judgeOf(areas: Areas, places: readonly ClueSource[]) {
-  const isCommon = commonWordsOf(places.map(({ title }) => title));
+  const texts = places.flatMap(({ description, categories }) => [description, ...categories]);
+  const withoutCapital = new Set(texts.flatMap(wordsOf).filter((word) => !isCapital(word)));
   const areaNames = [...new Set(places.flatMap(({ inside }) => inside))];
-  const isCommonInAreas = commonWordsOf(areaNames);
+  const isCommon = commonWordsOf(
+    places.map(({ title }) => title),
+    withoutCapital,
+  );
+  const isCommonInAreas = commonWordsOf(areaNames, withoutCapital);
   const isCommonArea = (word: string) => isCommon(word) || isCommonInAreas(word);
 
   const countryNames = lookUpBy(Object.values(areas.countries).flat());
@@ -58,9 +63,10 @@ export function judgeOf(areas: Areas, places: readonly ClueSource[]) {
         words.some((word) => isCapital(word) && wordsAround.some((own) => isRelated(word, own, 1)));
       if (isNear) return [{ text, level: 'near' }];
       if (ownCountries.some((name) => hasName(words, name))) return [{ text, level: 'country' }];
-      const isSomewhere =
-        [countryNames, regionNames, townNames].some((has) => has(words)) || isLocal(words);
-      return [{ text, level: isSomewhere ? 'region' : 'vague' }];
+      if (countryNames(words) || regionNames(words)) return [{ text, level: 'region' }];
+      // Wikidata doesn't always say that a place is in a district, but Wikipedia just did.
+      if (townNames(words)) return [{ text, level: 'near' }];
+      return [{ text, level: isLocal(words) ? 'region' : 'vague' }];
     });
   };
 }
@@ -70,12 +76,21 @@ const isCapital = (word: string) => /^\p{Lu}/u.test(word);
 /** A word in this many names doesn't belong to one of them, like "Castle" or "Province". */
 const COMMON_FROM = 6;
 
-function commonWordsOf(names: readonly string[]): (word: string) => boolean {
+/**
+ * Tells names from words. "Castle" is in many names, and people also write "castle". Many sieges
+ * were in Constantinople, but it always has a capital, so it is a name.
+ */
+function commonWordsOf(
+  names: readonly string[],
+  withoutCapital: ReadonlySet<string>,
+): (word: string) => boolean {
   const times = new Map<string, number>();
   for (const name of names) {
     for (const word of new Set(wordsOf(name))) times.set(word, (times.get(word) ?? 0) + 1);
   }
-  return (word) => !isCapital(word) || (times.get(word) ?? 0) >= COMMON_FROM;
+  return (word) =>
+    !isCapital(word) ||
+    ((times.get(word) ?? 0) >= COMMON_FROM && withoutCapital.has(word.toLowerCase()));
 }
 
 /**

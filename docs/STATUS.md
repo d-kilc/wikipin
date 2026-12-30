@@ -35,7 +35,7 @@ Last updated: 2026-12-30
 
 ## Open questions
 
-- May a starting clue name a part of the world, like "November 1932 in Oceania" (Emu War) and "History of the Sahara" (Timbuktu)? The program never does that, as the brief says. If it did, many more places could be used.
+- May a starting clue name a part of the world, like "November 1932 in Oceania" (Emu War) and "History of the Sahara" (Timbuktu)? The program never does that, as the brief says. If it did, the places so far would be enough for about 190 days instead of 80.
 - Is Wikiplace the final name? The owner is thinking about it. It has to be settled before the domain.
 - Which domain should the site use? It has to be chosen before the first real players, because saved games belong to the address.
 

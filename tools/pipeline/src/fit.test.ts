@@ -36,6 +36,11 @@ describe('isFit', () => {
     expect(fits({ title: 'Cuba', areaKm2: 1 })).toBe(false);
   });
 
+  it('refuses what hardly anyone knows', () => {
+    expect(fits({ views: 50 })).toBe(true);
+    expect(fits({ views: 49 })).toBe(false);
+  });
+
   it('refuses cruelty, wherever it is mentioned', () => {
     expect(fits({ title: 'Somewhere massacre' })).toBe(false);
     expect(fits({ description: 'site of a mass murder' })).toBe(false);

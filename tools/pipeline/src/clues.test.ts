@@ -7,6 +7,7 @@ import { wordsOf } from './words.ts';
 const machuPicchu = {
   ...{ lat: -13.2, lon: -72.5 },
   title: 'Machu Picchu',
+  description: 'Inca citadel in the Andes',
   names: ['Machu Pichu', 'Lost City of the Incas'],
   countries: ['Peru'],
   inside: ['Machupicchu District', 'Urubamba Province', 'Cusco Department', 'Peru'],
@@ -24,6 +25,7 @@ const machuPicchu = {
 const pompeii = {
   ...{ lat: 40.8, lon: 14.5 },
   title: 'Pompeii',
+  description: 'ancient Roman city near modern Naples, Italy',
   names: ['Pompeji', 'Ancient Roman city of Pompeii'],
   countries: ['Italy'],
   inside: ['Pompei', 'Metropolitan City of Naples', 'Campania', 'Italy'],
@@ -40,6 +42,7 @@ const pompeii = {
 const alcatraz = {
   ...{ lat: 37.8, lon: -122.4 },
   title: 'Alcatraz Island',
+  description: 'island in San Francisco Bay with a former prison',
   names: ['Alcatraz', 'The Rock (prison)'],
   countries: ['United States'],
   inside: ['San Francisco', 'California', 'United States'],
@@ -56,6 +59,7 @@ const alcatraz = {
 const others = ['Chile', 'Egypt', 'India', 'Japan', 'Kenya', 'Spain'].map((country, i) => ({
   ...{ lat: 0, lon: i * 60 },
   title: `${country}land Island`,
+  description: 'island',
   names: [],
   countries: [country],
   inside: [],
@@ -100,6 +104,18 @@ describe('judgeOf', () => {
     expect(Object.keys(levelsOf(machuPicchu))).not.toContain('Machu Picchu');
   });
 
+  it('knows a name even when many places share it', () => {
+    const sieges = [626, 674, 717, 1203, 1235, 1422, 1453].map((year) => ({
+      ...pompeii,
+      title: `Siege of Constantinople (${year})`,
+      description: 'siege of the capital of an empire',
+      names: [],
+      categories: ['Sieges of Constantinople', 'Sieges by year'],
+    }));
+    const [first] = sieges.map(judgeOf(areas, [...sieges, ...others]));
+    expect(first?.map(({ text }) => text)).toEqual(['Sieges by year']);
+  });
+
   it('never uses another name of the place', () => {
     expect(Object.keys(levelsOf(alcatraz))).not.toContain('The Rock in popular culture');
   });
@@ -115,7 +131,7 @@ describe('judgeOf', () => {
 
   it('takes a name that is only used in one part of the world for a hint', () => {
     const british = [51, 52, 53].map((lat) => ({
-      ...{ title: `Manor ${lat}`, names: [], countries: [], inside: [] },
+      ...{ title: `Manor ${lat}`, description: 'manor', names: [], countries: [], inside: [] },
       ...{ lat, lon: -1, categories: ['Grade I listed halls', 'Citadels'] },
     }));
     const [first] = british.map(judgeOf(areas, [...british, ...others]));
@@ -124,7 +140,7 @@ describe('judgeOf', () => {
 
   it('notices two ordinary names that only one part of the world has together', () => {
     const at = (lat: number, lon: number, ...categories: string[]) => ({
-      ...{ title: `Field ${lat}`, names: [], countries: [], inside: [] },
+      ...{ title: `Field ${lat}`, description: 'field', names: [], countries: [], inside: [] },
       ...{ lat, lon, categories },
     });
     const american = [at(40, -90, 'Major League grounds'), at(41, -90, 'Major League grounds')];
@@ -135,6 +151,11 @@ describe('judgeOf', () => {
 
   it('leaves out what Wikipedia only uses for its own work', () => {
     expect(levelsOf({ ...pompeii, categories: ['Archaeology stubs'] })).toEqual({});
+  });
+
+  it('takes any town or district for a strong clue', () => {
+    const place = { ...pompeii, categories: ['Tourist attractions in San Francisco'] };
+    expect(levelsOf(place)).toEqual({ 'Tourist attractions in San Francisco': 'near' });
   });
 
   it('takes a country that is somewhere else for a hint, not for the answer', () => {

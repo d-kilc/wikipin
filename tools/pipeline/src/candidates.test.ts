@@ -13,7 +13,7 @@ const facts: Facts = {
   continents: ['Europe'],
   inside: ['Campania', 'Italy'],
 };
-const names: Names = { description: 'ancient Roman city', aliases: ['Pompeji', 'Pompeya'] };
+const names: Names = { description: 'ruins of a Roman city', aliases: ['Pompeji', 'Pompeya'] };
 const article: Article = {
   title: 'Pompeii',
   description: 'Ancient Roman city near modern Naples, Italy',
@@ -30,15 +30,18 @@ describe('toCandidate', () => {
       ...facts,
       ...found,
       ...article,
-      description: 'ancient Roman city',
+      description: 'ruins of a Roman city',
       names: ['Pompeji', 'Pompeya'],
     });
   });
 
-  it("takes Wikipedia's description when Wikidata has none", () => {
-    const place = toCandidate(found, facts, { ...names, description: '' }, article);
-    expect(place?.description).toBe(article.description);
-  });
+  it.each(['', 'city'])(
+    "takes Wikipedia's description when Wikidata only says %j",
+    (description) => {
+      const place = toCandidate(found, facts, { ...names, description }, article);
+      expect(place?.description).toBe(article.description);
+    },
+  );
 
   it('takes the point from Wikidata when Wikipedia has none', () => {
     const place = toCandidate(found, facts, names, { ...article, lat: null, lon: null });
