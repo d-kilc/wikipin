@@ -60,10 +60,11 @@ Nobody chooses the places by hand, and the owner can play every day without havi
 
 **Bring them online**
 
-- [ ] A bucket of its own for puzzles, and a rule in CloudFront that never hands out a future day
-- [ ] The game loads the day's own puzzle, instead of taking turns between two
-- [ ] A job in the private repo that uploads the next 14 days, every day. It fails when fewer than 14 days are ready, and GitHub then writes to the owner.
-- [ ] A list of places to leave out from now on, for rounds that were no fun
+- [x] A bucket of its own for puzzles, and a rule in CloudFront that never hands out a future day
+- [x] The game loads the day's own puzzle, instead of taking turns between two
+- [x] A job that uploads the next 14 days, every day. It fails when fewer than 14 days are ready, and GitHub then writes to the owner. [Decision 15](decisions/015-no-puzzle-before-its-day.md) has the details.
+- [x] A list of places to leave out from now on, for rounds that were no fun: `pnpm leave-out Pompeii`
+- [ ] Watch the job for a week
 
 **Done when** 30 days are ready, the job has run for a week by itself, and another month takes one command.
 

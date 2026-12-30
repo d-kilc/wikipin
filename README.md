@@ -16,7 +16,7 @@ New players are shown around in their first round:
 
 <img src="docs/images/phone-tutorial.webp" width="774" alt="Three steps on a phone. Read the clues: they are Wikipedia categories, and one place is in all of them. The map is still dark. Pin the place: the map is lit, and the button for another hint too. Confirm your pin: a yellow pin is on Italy, and the closer it is, the more points it gets." />
 
-**Status:** a prototype, online for testers at an address that will change. There is one game a day, but until there are real daily puzzles it takes turns between two practice ones. [docs/STATUS.md](docs/STATUS.md) says what works, and [docs/ROADMAP.md](docs/ROADMAP.md) what comes next.
+**Status:** a prototype, online for testers at an address that will change. There is a new game every day, with places that a program picks. [docs/STATUS.md](docs/STATUS.md) says what works, and [docs/ROADMAP.md](docs/ROADMAP.md) what comes next.
 
 ## Run it
 
@@ -29,7 +29,7 @@ pnpm install
 pnpm dev
 ```
 
-Then open http://localhost:5173.
+Then open http://localhost:5173. The real puzzles aren't in this repo, because they contain the answers. Two practice puzzles take turns instead.
 
 To play on a phone, run `pnpm phone` and open the "Network" address it prints. The phone has to be on the same Wi-Fi.
 

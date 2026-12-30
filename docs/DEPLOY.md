@@ -6,7 +6,17 @@
 
 1. Merge to `main`. GitHub builds the site and then waits.
 2. The owner opens the run under [Actions](https://github.com/d-kilc/wikipin/actions/workflows/deploy.yml) and approves it.
-3. GitHub uploads the files and looks at the live site from outside: the pages and a puzzle load, the security headers are there, a wrong address gives an error, and the bucket can't be opened directly.
+3. GitHub uploads the files and looks at the live site from outside: the pages and today's puzzle load, a puzzle three days ahead doesn't, the security headers are there, a wrong address gives an error, and the buckets can't be opened directly.
+
+## New puzzles
+
+GitHub uploads the next 14 days every day, without anyone's approval. When fewer are ready, the job fails and GitHub writes to the owner. This makes another month and sends it to the private repo:
+
+```bash
+pnpm puzzles 30
+```
+
+The next upload takes them along. To upload at once, run "Upload" under Actions in the private repo.
 
 ## Back to an older version
 
@@ -37,11 +47,36 @@ pnpm cdk deploy WikiplaceSite --profile wikiplace
 2. Create the budget alerts, and then the site. Both commands are above.
 3. Copy what the command for the site printed to GitHub:
 
-| Printed as       | Goes to                                        |
-| ---------------- | ---------------------------------------------- |
-| `UploaderRole`   | A secret of the environment, called `AWS_ROLE` |
-| `BucketName`     | A variable of the repo, called `SITE_BUCKET`   |
-| `DistributionId` | A variable of the repo, `SITE_DISTRIBUTION`    |
-| `Address`        | A variable of the repo, called `SITE_ADDRESS`  |
+| Printed as           | Goes to                                                  |
+| -------------------- | -------------------------------------------------------- |
+| `UploaderRole`       | A secret of the environment, called `AWS_ROLE`           |
+| `BucketName`         | A variable of the repo, called `SITE_BUCKET`             |
+| `PuzzleBucketName`   | A variable of the repo, called `PUZZLE_BUCKET`           |
+| `DistributionId`     | A variable of the repo, `SITE_DISTRIBUTION`              |
+| `Address`            | A variable of the repo, called `SITE_ADDRESS`            |
+| `PuzzleUploaderRole` | A secret of the **private** repo, also called `AWS_ROLE` |
 
-Until `SITE_ADDRESS` is there, GitHub skips the upload. The role contains the number of the AWS account, which doesn't belong in a public repo.
+Until `SITE_ADDRESS` is there, GitHub skips the upload. The roles contain the number of the AWS account, which doesn't belong in a public repo.
+
+4. In the private repo, add `.github/workflows/upload.yml`. It calls the job in this repo every day:
+
+```yaml
+name: Upload
+on:
+  schedule:
+    - cron: "37 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  puzzles:
+    uses: d-kilc/wikipin/.github/workflows/upload-puzzles.yml@main
+    with:
+      address: # SITE_ADDRESS
+      bucket: # PUZZLE_BUCKET
+    secrets:
+      role: ${{ secrets.AWS_ROLE }}
+```

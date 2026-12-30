@@ -14,7 +14,7 @@
 - **The plan allows no headers of our own.** AWS's ready-made ones cover the basics. A small function on CloudFront adds the rest, such as the list of what the page may load.
 - **That list is strict:** our own files and the map server, and nothing else. The browser tests run with the same list, so a change that breaks it fails there.
 - **CloudFront skips the function when a page doesn't exist.** The error page therefore lacks our own headers. It has no script and shows nothing from the visitor, so there is nothing to protect.
-- **GitHub can only add files.** It has no lasting key. AWS lets in one kind of job, which only runs on `main` and only after the owner approves it, and that job can't read or delete anything. The rest of the setup is only changed from the owner's computer.
+- **GitHub can only add files.** It has no lasting key. AWS lets in one kind of job, which only runs on `main` and only after the owner approves it, and that job can't read or delete anything. [Decision 15](015-no-puzzle-before-its-day.md) adds a second one, which can only add puzzles. The rest of the setup is only changed from the owner's computer.
 - **Old files stay in the bucket,** so a tab that was open during an update keeps working. A version of the site is about 2 MB, and 5 GB are included.
 - **The budget alerts cover the whole AWS account,** at $1, $5 and $10 a month. It also has other projects, whose costs would count too.
 
