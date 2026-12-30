@@ -1,4 +1,4 @@
-import { type LatLon, shortestPath } from '@wikiplace/core';
+import { type LatLon, shortestPath } from '@wikipin/core';
 
 /** A guess and the place it was meant for. */
 export interface Route {

@@ -1,7 +1,7 @@
 > **Answers and changes, 2026-12-28.** These override the original brief, which follows unchanged below the line. The numbers match the questions in section 13.
 >
-> 1. **Name:** the game is called **Wikiplace** ([why](decisions/004-the-name.md)). "Filed Under" was only a working title, so read "Filed Under" and `filed-under` below as "Wikiplace" and `wikiplace`. Choosing a domain can wait.
-> 2. **Repo:** `d-kilc/wikiplace`, public ([why](decisions/005-go-public-early.md)).
+> 1. **Name:** the game is called **Wikipin** ([why](decisions/014-a-better-name.md)). "Filed Under" was only a working title, so read "Filed Under" and `filed-under` below as "Wikipin" and `wikipin`. Until 2026-12-30 it was called Wikiplace. Choosing a domain can wait.
+> 2. **Repo:** `d-kilc/wikipin`, public ([why](decisions/005-go-public-early.md)).
 > 3. **Folder:** the existing local `mapfishing` folder.
 > 4. **AWS:** a new profile called `wikiplace`, set up at Milestone 2. Whether the account is new and on the Free Tier is still unknown.
 > 5. **Wikimedia contact:** `devcullen@proton.me`.

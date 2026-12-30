@@ -1,4 +1,4 @@
-import type { Place } from '@wikiplace/core';
+import type { Place } from '@wikipin/core';
 import { startSentence } from '../format.ts';
 
 /** What a place is, in one line, and where to read more about it. */

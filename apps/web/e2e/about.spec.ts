@@ -16,7 +16,7 @@ test('leads from the game to its sources and back, without losing the round', as
   await pressMap(page, 0.6, 0.5);
   await aboutOf(page).click();
 
-  await expect(page.getByRole('heading', { level: 1, name: 'About Wikiplace' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'About Wikipin' })).toBeVisible();
   await page.getByRole('link', { name: 'Back to the game' }).click();
   await expect(pinOf(page)).toBeVisible();
 });
@@ -44,7 +44,7 @@ test.describe('on a small phone', () => {
 
   test('its button is in the same row as the date and "How to play"', async ({ page }) => {
     await page.addInitScript(
-      (save) => localStorage.setItem('wikiplace:2026-09-30', save),
+      (save) => localStorage.setItem('wikipin:2026-09-30', save),
       saveOf('finished', 5),
     );
     await page.goto('/');

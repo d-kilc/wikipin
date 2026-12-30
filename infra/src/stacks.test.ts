@@ -154,7 +154,7 @@ describe('GitHub', () => {
       StringEquals: {
         'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
         'token.actions.githubusercontent.com:sub':
-          'repo:d-kilc@59614787/wikiplace@1515597210:environment:live',
+          'repo:d-kilc@59614787/wikipin@1515597210:environment:live',
         'token.actions.githubusercontent.com:ref': 'refs/heads/main',
       },
     });

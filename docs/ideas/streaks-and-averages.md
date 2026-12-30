@@ -28,7 +28,7 @@ An idea for after the launch. The owner asked for it on 2026-12-29: keep track o
 
 ## What is saved today
 
-One entry a day, under a name such as `wikiplace:2026-12-29`:
+One entry a day, under a name such as `wikipin:2026-12-29`:
 
 ```json
 {

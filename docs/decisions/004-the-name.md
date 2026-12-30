@@ -1,6 +1,6 @@
 # 4. Call the game Wikiplace
 
-2026-12-28
+2026-12-28. Replaced by [decision 14](014-a-better-name.md).
 
 **What we chose.** The game is called Wikiplace. Its working titles were Filed Under and Mapfishing.
 

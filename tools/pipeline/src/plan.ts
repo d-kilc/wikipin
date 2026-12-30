@@ -1,4 +1,4 @@
-import { type Place, type Puzzle, parsePuzzle } from '@wikiplace/core';
+import { type Place, type Puzzle, parsePuzzle } from '@wikipin/core';
 import { makeDays } from './days.ts';
 import type { Round } from './rounds.ts';
 import { hasName, wordsOf } from './words.ts';

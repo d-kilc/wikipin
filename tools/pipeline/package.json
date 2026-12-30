@@ -1,5 +1,5 @@
 {
-  "name": "@wikiplace/pipeline",
+  "name": "@wikipin/pipeline",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,7 @@
     "sample": "node src/sample.ts"
   },
   "dependencies": {
-    "@wikiplace/core": "workspace:*",
+    "@wikipin/core": "workspace:*",
     "zod": "4.6.7"
   }
 }

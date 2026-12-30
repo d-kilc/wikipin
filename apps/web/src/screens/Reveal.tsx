@@ -1,4 +1,4 @@
-import { currentRound, type GameEvent, latestResult, type Revealed } from '@wikiplace/core';
+import { currentRound, type GameEvent, latestResult, type Revealed } from '@wikipin/core';
 import type { RefObject } from 'react';
 import { formatDistance, formatPoints, pointsWord } from '../format.ts';
 import { AboutPlace } from './AboutPlace.tsx';

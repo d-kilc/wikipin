@@ -23,8 +23,8 @@ test('plays a whole game', async ({ page }) => {
   test.slow();
 
   await page.goto('/');
-  await expect(page).toHaveTitle('Wikiplace');
-  await expect(page.getByRole('banner')).toContainText('Wikiplace');
+  await expect(page).toHaveTitle('Wikipin');
+  await expect(page.getByRole('banner')).toContainText('Wikipin');
 
   const rounds = [
     { across: 0.5, down: 0.4, extraClues: 0, multiplier: 1 },

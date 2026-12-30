@@ -1,4 +1,4 @@
-import type { StartedGame } from '@wikiplace/core';
+import type { StartedGame } from '@wikipin/core';
 import { useEffect, useState } from 'react';
 import { hasPlayed, rememberPlayer } from './storage.ts';
 

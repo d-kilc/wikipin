@@ -1,6 +1,6 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import './map.css';
-import type { LatLon } from '@wikiplace/core';
+import type { LatLon } from '@wikipin/core';
 import {
   type ErrorEvent,
   Map as MapLibre,

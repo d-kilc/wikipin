@@ -1,4 +1,4 @@
-import { type GameEvent, RULES, results, type StartedGame, totalPoints } from '@wikiplace/core';
+import { type GameEvent, RULES, results, type StartedGame, totalPoints } from '@wikipin/core';
 import { type RefObject, useEffect, useRef } from 'react';
 import type { ChosenGame } from '../chooseGame.ts';
 import { formatDistance, formatPoints, pointsWord } from '../format.ts';

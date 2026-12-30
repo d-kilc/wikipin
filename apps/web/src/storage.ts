@@ -1,10 +1,10 @@
-import { type StartedGame, toSave } from '@wikiplace/core';
+import { type StartedGame, toSave } from '@wikipin/core';
 
 // Browsers can block storage or run out of it, and then every use of it throws. The game doesn't
 // depend on it: it plays on, and only a refresh starts it over.
 
-/** Every day has an entry of its own, such as "wikiplace:2026-12-29". They all stay, as a history. */
-const keyOf = (saveName: string) => `wikiplace:${saveName}`;
+/** Every day has an entry of its own, such as "wikipin:2026-12-29". They all stay, as a history. */
+const keyOf = (saveName: string) => `wikipin:${saveName}`;
 
 /** What was saved for this game, unchecked. `restore` in the core decides whether it is usable. */
 export function readSave(saveName: string): unknown {
@@ -23,7 +23,7 @@ export function writeSave(saveName: string, game: StartedGame): void {
   }
 }
 
-const HAS_PLAYED = 'wikiplace:has-played';
+const HAS_PLAYED = 'wikipin:has-played';
 
 /** Whether someone has confirmed a pin in this browser before. Nothing about them is kept. */
 export function hasPlayed(): boolean {

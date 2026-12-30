@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { parsePuzzle, type StartedGame } from '@wikiplace/core';
+import { parsePuzzle, type StartedGame } from '@wikipin/core';
 import { expect, it } from 'vitest';
 import { shareText } from './share.ts';
 
@@ -23,7 +23,7 @@ it('gives the total, how every round went, and the link', () => {
   const game = gameWith([0, 500, 1000, 3000, 5000]);
 
   expect(shareText(game, 'December 29', 'https://example.com/')).toBe(
-    'Wikiplace December 29: 2,712/5,000\n🌟😲👍😂💀\nhttps://example.com/',
+    'Wikipin December 29: 2,712/5,000\n🌟😲👍😂💀\nhttps://example.com/',
   );
 });
 

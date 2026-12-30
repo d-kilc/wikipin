@@ -1,4 +1,4 @@
-import { type Puzzle, parsePuzzle } from '@wikiplace/core';
+import { type Puzzle, parsePuzzle } from '@wikipin/core';
 
 const PATIENCE_MS = 10_000;
 

@@ -1,4 +1,4 @@
-import { type GameEvent, type Guessing, roundWorth, visibleClues } from '@wikiplace/core';
+import { type GameEvent, type Guessing, roundWorth, visibleClues } from '@wikipin/core';
 import { useEffect, useRef, useState } from 'react';
 import { formatPoints } from '../format.ts';
 import { Actions } from './Actions.tsx';

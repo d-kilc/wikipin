@@ -1,4 +1,4 @@
-import type { LatLon } from '@wikiplace/core';
+import type { LatLon } from '@wikipin/core';
 import {
   type CameraOptions,
   LngLatBounds,

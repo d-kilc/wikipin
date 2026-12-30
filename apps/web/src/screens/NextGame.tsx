@@ -1,4 +1,4 @@
-import { dayOf, endOfDay } from '@wikiplace/core';
+import { dayOf, endOfDay } from '@wikipin/core';
 import { useEffect, useState } from 'react';
 import { formatWait } from '../format.ts';
 

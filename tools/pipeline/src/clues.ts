@@ -1,4 +1,4 @@
-import type { LatLon } from '@wikiplace/core';
+import type { LatLon } from '@wikipin/core';
 import type { Areas } from './areas.ts';
 import type { Candidate } from './candidates.ts';
 import { hasName, isRelated, wordsOf } from './words.ts';

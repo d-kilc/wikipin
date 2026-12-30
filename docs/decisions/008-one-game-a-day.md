@@ -2,7 +2,7 @@
 
 2026-12-29
 
-**What we chose.** The site opens on today's game. "Today" is the date on the player's device, so the next game comes at their own midnight. Every day has its own entry in the browser, such as `wikiplace:2026-12-29`. It is the saved game, and it is also how the site knows that today's game has been played. A finished game opens on its summary, which says how long it is until the next one.
+**What we chose.** The site opens on today's game. "Today" is the date on the player's device, so the next game comes at their own midnight. Every day has its own entry in the browser, such as `wikipin:2026-12-29`. It is the saved game, and it is also how the site knows that today's game has been played. A finished game opens on its summary, which says how long it is until the next one.
 
 **Why**
 

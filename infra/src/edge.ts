@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { SECURITY_HEADERS } from '@wikiplace/web/headers';
+import { SECURITY_HEADERS } from '@wikipin/web/headers';
 
 /** The code of the two CloudFront Functions. They can't import anything, so it has to be complete. */
 const read = (name: string) => readFileSync(new URL(`../edge/${name}`, import.meta.url), 'utf8');

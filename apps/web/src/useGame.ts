@@ -1,4 +1,4 @@
-import { type Game, isStarted, reduce, restore } from '@wikiplace/core';
+import { type Game, isStarted, reduce, restore } from '@wikipin/core';
 import { useEffect, useEffectEvent, useReducer } from 'react';
 import type { ChosenGame } from './chooseGame.ts';
 import { loadPuzzle } from './loadPuzzle.ts';

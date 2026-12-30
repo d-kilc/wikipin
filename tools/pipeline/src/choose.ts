@@ -1,4 +1,4 @@
-import type { Place } from '@wikiplace/core';
+import type { Place } from '@wikipin/core';
 import { type Clue, LEVELS, type Level } from './clues.ts';
 import { isRelated, wordsOf } from './words.ts';
 

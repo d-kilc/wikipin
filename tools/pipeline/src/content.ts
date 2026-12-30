@@ -1,7 +1,7 @@
 /** The private folder. Git ignores it here, because it is a private repo of its own. */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { type Puzzle, parsePuzzle } from '@wikiplace/core';
+import { type Puzzle, parsePuzzle } from '@wikipin/core';
 import type { Areas } from './areas.ts';
 import type { Candidate } from './candidates.ts';
 

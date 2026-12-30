@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
-import { type LatLon, type Puzzle, parsePuzzle } from '@wikiplace/core';
+import { type LatLon, type Puzzle, parsePuzzle } from '@wikipin/core';
 import { TODAY } from './fixtures.ts';
 
 const read = (name: string): Puzzle =>
@@ -16,7 +16,7 @@ export const mapOf = (page: Page) => page.getByRole('application', { name: 'Worl
 export const pinOf = (page: Page) => page.getByRole('img', { name: /^Your pin/ });
 export const cluesOf = (page: Page) =>
   page.getByRole('region', { name: 'Clues' }).getByRole('listitem');
-export const aboutOf = (page: Page) => page.getByRole('link', { name: 'About Wikiplace' });
+export const aboutOf = (page: Page) => page.getByRole('link', { name: 'About Wikipin' });
 export const helpOf = (page: Page) => page.getByRole('button', { name: 'How to play' });
 export const confirmOf = (page: Page) => page.getByRole('button', { name: 'Confirm pin' });
 export const mainHeadingOf = (page: Page) => page.getByRole('heading', { level: 1 });
@@ -177,7 +177,7 @@ export async function resume(
   { inPractice = false } = {},
 ) {
   await page.addInitScript(
-    ([name = '', save = '']) => localStorage.setItem(`wikiplace:${name}`, save),
+    ([name = '', save = '']) => localStorage.setItem(`wikipin:${name}`, save),
     [inPractice ? 'practice-1' : TODAY, saveOf(phase, rounds)],
   );
   await page.goto(inPractice ? '/?practice=1' : '/');

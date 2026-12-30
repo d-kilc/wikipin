@@ -1,4 +1,4 @@
-import { RULES } from '@wikiplace/core';
+import { RULES } from '@wikipin/core';
 import { type MouseEvent, useEffect, useRef, useState } from 'react';
 import { Actions } from './Actions.tsx';
 import { STEPS, wordsOf } from './steps.ts';

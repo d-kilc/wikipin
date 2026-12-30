@@ -1,5 +1,5 @@
 {
-  "name": "wikiplace",
+  "name": "wikipin",
   "private": true,
   "license": "MIT",
   "type": "module",
@@ -12,25 +12,25 @@
     }
   },
   "scripts": {
-    "build": "pnpm --filter @wikiplace/web build",
+    "build": "pnpm --filter @wikipin/web build",
     "check": "pnpm run --no-bail \"/^check:/\"",
-    "check-live": "pnpm --filter @wikiplace/infra check-live",
+    "check-live": "pnpm --filter @wikipin/infra check-live",
     "check:build": "pnpm build",
-    "check:infra": "pnpm --filter @wikiplace/infra synth",
+    "check:infra": "pnpm --filter @wikipin/infra synth",
     "check:lint": "biome ci --error-on-warnings",
     "check:secrets": "scripts/check-secrets.sh",
     "check:types": "tsc --build",
     "check:unit": "vitest run",
-    "collect": "pnpm --filter @wikiplace/pipeline collect",
-    "dev": "pnpm --filter @wikiplace/web dev",
+    "collect": "pnpm --filter @wikipin/pipeline collect",
+    "dev": "pnpm --filter @wikipin/web dev",
     "format": "biome check --write",
-    "phone": "pnpm --filter @wikiplace/web phone",
+    "phone": "pnpm --filter @wikipin/web phone",
     "prepare": "git config core.hooksPath .githooks || true",
-    "puzzles": "pnpm --filter @wikiplace/pipeline puzzles",
-    "sample": "pnpm --filter @wikiplace/pipeline sample",
+    "puzzles": "pnpm --filter @wikipin/pipeline puzzles",
+    "sample": "pnpm --filter @wikipin/pipeline sample",
     "test": "vitest",
-    "test:e2e": "pnpm --filter @wikiplace/web test:e2e",
-    "test:e2e:install": "pnpm --filter @wikiplace/web exec playwright install --only-shell chromium firefox webkit"
+    "test:e2e": "pnpm --filter @wikipin/web test:e2e",
+    "test:e2e:install": "pnpm --filter @wikipin/web exec playwright install --only-shell chromium firefox webkit"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",

@@ -1,5 +1,5 @@
 import { runInNewContext } from 'node:vm';
-import { SECURITY_HEADERS } from '@wikiplace/web/headers';
+import { SECURITY_HEADERS } from '@wikipin/web/headers';
 import { describe, expect, test } from 'vitest';
 import { requestCode, responseCode } from './edge.ts';
 
