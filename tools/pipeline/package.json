@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "collect": "node src/collect.ts"
+    "collect": "node src/collect.ts",
+    "puzzles": "node src/add-days.ts",
+    "sample": "node src/sample.ts"
   },
   "dependencies": {
     "@wikiplace/core": "workspace:*",
