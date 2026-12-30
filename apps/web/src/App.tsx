@@ -9,9 +9,11 @@ import {
   RULES,
   results,
   type StartedGame,
+  totalPoints,
 } from '@wikipin/core';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { chooseGame } from './chooseGame.ts';
+import { formatPoints } from './format.ts';
 import { MapArea } from './map/MapArea.tsx';
 import type { Route } from './map/route.ts';
 import { Answer } from './screens/Answer.tsx';
@@ -96,13 +98,21 @@ function Game({ game, send }: GameProps) {
   return (
     <Frame
       title={
-        isGuessing ? (
-          <h1 ref={heading} tabIndex={-1} aria-describedby="clues">
-            {title}
-          </h1>
-        ) : (
-          <p>{title}</p>
-        )
+        <>
+          {isGuessing ? (
+            <h1 ref={heading} tabIndex={-1} aria-describedby="score clues">
+              {title}
+            </h1>
+          ) : (
+            <p>{title}</p>
+          )}
+          {/* At the end, the total is in the panel, much bigger. */}
+          {!isFinished && (
+            <p className="score" id="score">
+              Score <b>{formatPoints(totalPoints(game))}</b>
+            </p>
+          )}
+        </>
       }
     >
       <main className="game">
@@ -162,7 +172,7 @@ function Frame({ title, children }: { title?: ReactNode; children: ReactNode }) 
             </a>
           </div>
         )}
-        {title}
+        {title && <div className="progress">{title}</div>}
       </header>
       {children}
     </>

@@ -21,6 +21,9 @@ export const helpOf = (page: Page) => page.getByRole('button', { name: 'How to p
 export const confirmOf = (page: Page) => page.getByRole('button', { name: 'Confirm pin' });
 export const mainHeadingOf = (page: Page) => page.getByRole('heading', { level: 1 });
 
+/** The points of all rounds so far, at the top of the screen. */
+export const scoreOf = (page: Page) => page.getByRole('banner').getByText(/^Score/);
+
 /** The pop-up on the map with one of the five answers. */
 export const answerOf = (page: Page) => page.getByRole('dialog');
 export const roundOf = (page: Page, title: string) =>
