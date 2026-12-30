@@ -1,4 +1,4 @@
-import type { LatLon } from '@wikiplace/core';
+import type { LatLon } from '@wikipin/core';
 import type { Map as MapLibre } from 'maplibre-gl';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { formatPlace } from '../format.ts';

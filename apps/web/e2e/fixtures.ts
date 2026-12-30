@@ -98,7 +98,7 @@ export const test = base.extend<Fixtures>({
       if (!isFirstVisit) {
         await context.addInitScript(() => {
           // A new tab starts out empty, and an empty page has no storage.
-          if (location.href !== 'about:blank') localStorage.setItem('wikiplace:has-played', 'yes');
+          if (location.href !== 'about:blank') localStorage.setItem('wikipin:has-played', 'yes');
         });
       }
 

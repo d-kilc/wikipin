@@ -1,4 +1,4 @@
-import { dayNumber, dayOf } from '@wikiplace/core';
+import { dayNumber, dayOf } from '@wikipin/core';
 import { formatDay } from './format.ts';
 
 /** Every puzzle there is so far. The files are in public/puzzles. */

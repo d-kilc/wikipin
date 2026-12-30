@@ -1,5 +1,5 @@
 ---
-name: Wikiplace
+name: Wikipin
 description: The map on the back of an airline seat, and your guess is a flight.
 colors:
   cabin: "#071b33"
@@ -63,7 +63,7 @@ components:
     height: "3rem"
 ---
 
-# Design System: Wikiplace
+# Design System: Wikipin
 
 This describes what is built. [PRODUCT.md](PRODUCT.md) says who it is for, and the values live in [src/style.css](src/style.css) and [src/map/map.css](src/map/map.css).
 

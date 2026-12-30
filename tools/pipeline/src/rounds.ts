@@ -1,4 +1,4 @@
-import { distanceKm, type LatLon, type Place } from '@wikiplace/core';
+import { distanceKm, type LatLon, type Place } from '@wikipin/core';
 import type { Candidate } from './candidates.ts';
 import { chooseClues } from './choose.ts';
 import { type Clue, judgeOf } from './clues.ts';

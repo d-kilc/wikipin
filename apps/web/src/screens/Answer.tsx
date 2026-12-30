@@ -1,4 +1,4 @@
-import { type RoundResult, RULES } from '@wikiplace/core';
+import { type RoundResult, RULES } from '@wikipin/core';
 import { type RefCallback, useId } from 'react';
 import { formatDistance, formatPoints, pointsWord } from '../format.ts';
 import { colorOf } from '../mood.ts';

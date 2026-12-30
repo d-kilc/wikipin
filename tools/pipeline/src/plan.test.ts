@@ -1,4 +1,4 @@
-import type { Puzzle } from '@wikiplace/core';
+import type { Puzzle } from '@wikipin/core';
 import { describe, expect, it } from 'vitest';
 import { addDays, isSound, planDays } from './plan.ts';
 import type { Round } from './rounds.ts';

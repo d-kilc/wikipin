@@ -1,4 +1,4 @@
-import { distanceKm, RULES } from '@wikiplace/core';
+import { distanceKm, RULES } from '@wikipin/core';
 import type { Kind } from './kinds.ts';
 
 /** What counts when places are put together. */

@@ -9,7 +9,7 @@ import {
   RULES,
   results,
   type StartedGame,
-} from '@wikiplace/core';
+} from '@wikipin/core';
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { chooseGame } from './chooseGame.ts';
 import { MapArea } from './map/MapArea.tsx';
@@ -152,12 +152,12 @@ function Frame({ title, children }: { title?: ReactNode; children: ReactNode }) 
   return (
     <>
       <header>
-        <p className="name">Wikiplace</p>
+        <p className="name">Wikipin</p>
         {/* Before the title, so that Tab leads from there to the map and not to these. */}
         {title && (
           <div className="corner">
             <HowToPlay />
-            <a className="corner-button" href="/about" aria-label="About Wikiplace">
+            <a className="corner-button" href="/about" aria-label="About Wikipin">
               i
             </a>
           </div>

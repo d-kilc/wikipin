@@ -1,4 +1,4 @@
-import { distanceKm } from '@wikiplace/core';
+import { distanceKm } from '@wikipin/core';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { isVaried, makeDays, type Playable } from './days.ts';

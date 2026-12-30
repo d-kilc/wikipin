@@ -29,7 +29,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@wikiplace/core':
+      '@wikipin/core':
         specifier: workspace:*
         version: link:../../packages/core
       maplibre-gl:
@@ -63,7 +63,7 @@ importers:
 
   infra:
     dependencies:
-      '@wikiplace/web':
+      '@wikipin/web':
         specifier: workspace:*
         version: link:../apps/web
       aws-cdk-lib:
@@ -85,7 +85,7 @@ importers:
 
   tools/pipeline:
     dependencies:
-      '@wikiplace/core':
+      '@wikipin/core':
         specifier: workspace:*
         version: link:../../packages/core
       zod:

@@ -1,4 +1,4 @@
-import { distanceKm } from '@wikiplace/core';
+import { distanceKm } from '@wikipin/core';
 import type { Kind } from './kinds.ts';
 import type { Facts, Found, Names } from './wikidata.ts';
 import type { Article } from './wikipedia.ts';

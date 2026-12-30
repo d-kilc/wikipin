@@ -31,7 +31,7 @@ test('a tab that was asleep catches up', async ({ page }) => {
   // No other tab says anything here, just as when the browser has put this one to sleep.
   await page.evaluate(
     ([key = '', save = '']) => localStorage.setItem(key, save),
-    [`wikiplace:${TODAY}`, saveOf('finished', 5)],
+    [`wikipin:${TODAY}`, saveOf('finished', 5)],
   );
   await expect(mainHeadingOf(page)).toContainText('away');
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));

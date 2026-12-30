@@ -2,7 +2,7 @@
 
 <!-- impeccable:product-schema 1 -->
 
-Confirmed product facts for anyone designing Wikiplace. The full specification is in [docs/BRIEF.md](../../docs/BRIEF.md).
+Confirmed product facts for anyone designing Wikipin. The full specification is in [docs/BRIEF.md](../../docs/BRIEF.md).
 
 ## Platform
 
@@ -42,7 +42,7 @@ The clues are real category names: vague, odd and true, such as "Penguin colonie
 
 ## Brand Commitments
 
-- The name is Wikiplace. The Wikipedia name and logo are never part of the branding, and the site says it isn't affiliated with the Wikimedia Foundation.
+- The name is Wikipin. The Wikipedia name and logo are never part of the branding, and the site says it isn't affiliated with the Wikimedia Foundation.
 - The voice is plain. "212 km away. 911 points." No jokes, no cheering, no exclamation marks. There are two exceptions, which the owner chose: "Thanks for Playing!" at the end of a game, and the emoji in the results that players share.
 - It must not feel like a school quiz, a library, an app template, or a screen crowded with panels and numbers.
 

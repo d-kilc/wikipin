@@ -1,4 +1,4 @@
-import { dayOf } from '@wikiplace/core';
+import { dayOf } from '@wikipin/core';
 import { useEffect } from 'react';
 
 /** Whoever comes back on another day to a game that they never started gets the new one instead. */

@@ -1,4 +1,4 @@
-import { RULES } from '@wikiplace/core';
+import { RULES } from '@wikipin/core';
 import type { Areas } from './areas.ts';
 import type { Candidate } from './candidates.ts';
 

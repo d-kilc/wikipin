@@ -1,4 +1,4 @@
-import { RULES, results, type StartedGame, totalPoints } from '@wikiplace/core';
+import { RULES, results, type StartedGame, totalPoints } from '@wikipin/core';
 import { formatPoints } from './format.ts';
 import { emojiFor } from './mood.ts';
 
@@ -8,5 +8,5 @@ export function shareText(game: StartedGame, puzzle: string, link: string): stri
   const total = `${formatPoints(totalPoints(game))}/${formatPoints(most)}`;
   const rounds = results(game).map(({ points }) => emojiFor(points));
 
-  return `Wikiplace ${puzzle}: ${total}\n${rounds.join('')}\n${link}`;
+  return `Wikipin ${puzzle}: ${total}\n${rounds.join('')}\n${link}`;
 }

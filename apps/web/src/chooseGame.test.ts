@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from 'node:fs';
-import { parsePuzzle } from '@wikiplace/core';
+import { parsePuzzle } from '@wikipin/core';
 import { describe, expect, it } from 'vitest';
 import { chooseGame, PUZZLES } from './chooseGame.ts';
 

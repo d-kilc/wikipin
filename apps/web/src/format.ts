@@ -1,4 +1,4 @@
-import type { LatLon } from '@wikiplace/core';
+import type { LatLon } from '@wikipin/core';
 
 const KM_PER_MILE = 1.609344;
 

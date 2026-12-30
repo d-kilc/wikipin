@@ -2,7 +2,7 @@
 
 2026-12-28
 
-**What we chose.** After every change the game writes one entry to the browser's `localStorage`, for example `wikiplace:2026-12-29` ([one for each day](008-one-game-a-day.md)). It holds the guesses, the open round's pin and how many clues were bought. When it reads a save, the game works out distances and points again from the guesses and the puzzle.
+**What we chose.** After every change the game writes one entry to the browser's `localStorage`, for example `wikipin:2026-12-29` ([one for each day](008-one-game-a-day.md)). It holds the guesses, the open round's pin and how many clues were bought. When it reads a save, the game works out distances and points again from the guesses and the puzzle.
 
 **Why**
 
@@ -16,7 +16,7 @@
 - A save is checked like any outside data. A damaged one also starts a fresh game.
 - Browsers can block storage. Then the game still works, but a refresh starts it over.
 - The points of each guess are saved as well, but only to look back on: to add up old days, the browser would otherwise need all their puzzles. The game never reads them.
-- Another entry, `wikiplace:has-played`, only says that someone has confirmed a pin in this browser. Without it, the first round has a tutorial. It isn't written any earlier, so someone who left before their first guess still gets the tutorial next time.
+- Another entry, `wikipin:has-played`, only says that someone has confirmed a pin in this browser. Without it, the first round has a tutorial. It isn't written any earlier, so someone who left before their first guess still gets the tutorial next time.
 
 **What else we considered**
 
