@@ -11,6 +11,7 @@ import {
   mapOf,
   pressMap,
   resume,
+  setTextSize,
 } from './play.ts';
 
 test.use({ isFirstVisit: true });
@@ -114,7 +115,7 @@ test('every step fits a small phone with double-size text', async ({ page }) => 
   for (const { title, reach } of STEPS) {
     await reach(page);
     await expect(mapOf(page)).toBeVisible();
-    await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+    await setTextSize(page, '200%');
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
@@ -126,7 +127,7 @@ test('large text stays in sight until the button leads to the map', async ({ pag
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto('/');
   await expect(mapOf(page)).toBeVisible();
-  await page.addStyleTag({ content: 'html { font-size: 150%; }' });
+  await setTextSize(page, '150%');
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
 
   const words = tutorialOf(page).getByRole('paragraph');

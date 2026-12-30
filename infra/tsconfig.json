@@ -1,0 +1,10 @@
+{
+  // Runs in Node, both to describe the AWS setup and to test it.
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    // CDK's own types don't fit each other with this on.
+    "exactOptionalPropertyTypes": false
+  },
+  "include": ["src"]
+}

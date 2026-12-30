@@ -14,6 +14,7 @@ import {
   readPin,
   resume,
   seaBetween,
+  setTextSize,
 } from './play.ts';
 
 const SCREENS: Record<string, (page: Page) => Promise<unknown>> = {
@@ -35,7 +36,7 @@ for (const [name, open] of Object.entries(SCREENS)) {
       );
     expect(await overflow()).toBe(0);
 
-    await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+    await setTextSize(page, '200%');
     expect(await overflow()).toBe(0);
   });
 
@@ -84,7 +85,7 @@ for (const { phone, text, ...size } of [
   test(`${phone} shows what opens in the summary`, async ({ page }) => {
     await page.setViewportSize(size);
     await resume(page, 'finished', 5);
-    await page.addStyleTag({ content: `html { font-size: ${text}; }` });
+    await setTextSize(page, text);
 
     for (const { title } of puzzle.rounds) {
       await page.getByText(title, { exact: true }).click();
@@ -109,7 +110,7 @@ test('rows that open can be told apart in high contrast', async ({ page }) => {
 test('a new screen starts at its top', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await resume(page, 'revealed', 1);
-  await page.addStyleTag({ content: 'html { font-size: 150%; }' });
+  await setTextSize(page, '150%');
   const scrollY = () => page.evaluate(() => window.scrollY);
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   expect(await scrollY()).toBeGreaterThan(0);

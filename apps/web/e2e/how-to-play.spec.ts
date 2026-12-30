@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
-import { cluesOf, helpOf, isInSight, mapOf, pinOf, resume } from './play.ts';
+import { cluesOf, helpOf, isInSight, mapOf, pinOf, resume, setTextSize } from './play.ts';
 
 const dialogOf = (page: Page) => page.getByRole('dialog', { name: 'How to play' });
 const closeOf = (page: Page) => dialogOf(page).getByRole('button', { name: 'Got it' });
@@ -74,7 +74,7 @@ for (const { phone, text, ...size } of [
   test(`how to play can be read from start to end on ${phone}`, async ({ page }) => {
     await page.setViewportSize(size);
     await page.goto('/');
-    await page.addStyleTag({ content: `html { font-size: ${text}; }` });
+    await setTextSize(page, text);
     await helpOf(page).click();
 
     const title = dialogOf(page).getByRole('heading', { level: 2 });

@@ -1,0 +1,173 @@
+import {
+  Annotations,
+  CfnOutput,
+  Duration,
+  RemovalPolicy,
+  Stack,
+  type StackProps,
+} from 'aws-cdk-lib';
+import {
+  AccessLevel,
+  CachePolicy,
+  Distribution,
+  Function as EdgeFunction,
+  FunctionCode,
+  FunctionEventType,
+  FunctionRuntime,
+  HttpVersion,
+  ResponseHeadersPolicy,
+  ViewerProtocolPolicy,
+} from 'aws-cdk-lib/aws-cloudfront';
+import { S3BucketOrigin } from 'aws-cdk-lib/aws-cloudfront-origins';
+import { PolicyStatement, Role, WebIdentityPrincipal } from 'aws-cdk-lib/aws-iam';
+import { CfnSubscription } from 'aws-cdk-lib/aws-pricingplanmanager';
+import { BlockPublicAccess, Bucket, BucketEncryption } from 'aws-cdk-lib/aws-s3';
+import { CfnWebACL } from 'aws-cdk-lib/aws-wafv2';
+import type { Construct } from 'constructs';
+import { requestCode, responseCode } from './edge.ts';
+
+/**
+ * How GitHub signs a job of this repo that the owner has approved. The numbers are the ids of the
+ * owner and the repo, so someone who takes over an old name still can't get in.
+ */
+const APPROVED_JOB = 'repo:d-kilc@59614787/wikiplace@1515597210:environment:live';
+const GITHUB = 'token.actions.githubusercontent.com';
+
+/** The website: a private bucket with the files, and CloudFront, which serves them to everyone. */
+export class SiteStack extends Stack {
+  constructor(scope: Construct, id: string, props: StackProps) {
+    super(scope, id, props);
+
+    const bucket = new Bucket(this, 'Files', {
+      blockPublicAccess: BlockPublicAccess.BLOCK_ALL,
+      encryption: BucketEncryption.S3_MANAGED,
+      enforceSSL: true,
+      minimumTLSVersion: 1.2,
+      versioned: true,
+      lifecycleRules: [
+        {
+          noncurrentVersionExpiration: Duration.days(90),
+          abortIncompleteMultipartUploadAfter: Duration.days(1),
+        },
+      ],
+      removalPolicy: RemovalPolicy.RETAIN,
+    });
+
+    const firewall = this.#createFirewall();
+
+    // CloudFront's Free plan has no headers or caching rules of our own. AWS's ready-made ones cover
+    // most of it, and a function adds the rest.
+    const distribution = new Distribution(this, 'Site', {
+      comment: 'Wikiplace',
+      defaultRootObject: 'index.html',
+      httpVersion: HttpVersion.HTTP2_AND_3,
+      webAclId: firewall.attrArn,
+      defaultBehavior: {
+        // Without the right to list files, a missing one would look like a forbidden one.
+        origin: S3BucketOrigin.withOriginAccessControl(bucket, {
+          originAccessLevels: [AccessLevel.READ, AccessLevel.LIST],
+        }),
+        viewerProtocolPolicy: ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
+        cachePolicy: CachePolicy.CACHING_OPTIMIZED,
+        responseHeadersPolicy: ResponseHeadersPolicy.SECURITY_HEADERS,
+        functionAssociations: [
+          {
+            eventType: FunctionEventType.VIEWER_REQUEST,
+            function: this.#createFunction('FindPage', requestCode),
+          },
+          {
+            eventType: FunctionEventType.VIEWER_RESPONSE,
+            function: this.#createFunction('AddHeaders', responseCode),
+          },
+        ],
+      },
+      errorResponses: [{ httpStatus: 404, responseHttpStatus: 404, responsePagePath: '/404.html' }],
+    });
+
+    // The warning is about "/", which would list the files if there were no `defaultRootObject`.
+    Annotations.of(distribution).acknowledgeWarning(
+      '@aws-cdk/aws-cloudfront-origins:listBucketSecurityRisk',
+    );
+
+    // A fixed price of nothing, firewall included. With too many visitors the site gets slower, but
+    // it never costs more.
+    new CfnSubscription(this, 'FreePlan', {
+      planFamily: 'CloudFront',
+      planTier: 'FREE',
+      resourceArns: [distribution.distributionArn, firewall.attrArn],
+    });
+
+    // The account already knows GitHub, because another project uses it too.
+    const provider = `arn:${this.partition}:iam::${this.account}:oidc-provider/${GITHUB}`;
+    const uploader = new Role(this, 'Uploader', {
+      description: 'Lets an approved GitHub job upload the Wikiplace site',
+      assumedBy: new WebIdentityPrincipal(provider, {
+        StringEquals: {
+          [`${GITHUB}:aud`]: 'sts.amazonaws.com',
+          [`${GITHUB}:sub`]: APPROVED_JOB,
+          [`${GITHUB}:ref`]: 'refs/heads/main',
+        },
+      }),
+      maxSessionDuration: Duration.hours(1),
+    });
+    // It can't delete or even read anything.
+    uploader.addToPolicy(
+      new PolicyStatement({ actions: ['s3:PutObject'], resources: [bucket.arnForObjects('*')] }),
+    );
+    uploader.addToPolicy(
+      new PolicyStatement({
+        actions: ['cloudfront:CreateInvalidation', 'cloudfront:GetInvalidation'],
+        resources: [distribution.distributionArn],
+      }),
+    );
+
+    new CfnOutput(this, 'Address', { value: `https://${distribution.distributionDomainName}` });
+    new CfnOutput(this, 'BucketName', { value: bucket.bucketName });
+    new CfnOutput(this, 'DistributionId', { value: distribution.distributionId });
+    new CfnOutput(this, 'UploaderRole', { value: uploader.roleArn });
+  }
+
+  #createFunction(id: string, code: string) {
+    return new EdgeFunction(this, id, {
+      code: FunctionCode.fromInline(code),
+      runtime: FunctionRuntime.JS_2_0,
+    });
+  }
+
+  /** Blocks known attacks, and anyone who asks for far more than a player needs. */
+  #createFirewall() {
+    const seen = (metricName: string) => ({
+      metricName,
+      cloudWatchMetricsEnabled: true,
+      sampledRequestsEnabled: true,
+    });
+    const listsFromAws = [
+      'AWSManagedRulesAmazonIpReputationList',
+      'AWSManagedRulesKnownBadInputsRuleSet',
+      'AWSManagedRulesCommonRuleSet',
+    ];
+
+    return new CfnWebACL(this, 'Firewall', {
+      scope: 'CLOUDFRONT',
+      defaultAction: { allow: {} },
+      visibilityConfig: seen('wikiplace'),
+      rules: [
+        {
+          name: 'TooManyRequests',
+          priority: 0,
+          // Someone's first game takes about 12 requests. A whole school can share one address.
+          statement: { rateBasedStatement: { aggregateKeyType: 'IP', limit: 2000 } },
+          action: { block: {} },
+          visibilityConfig: seen('TooManyRequests'),
+        },
+        ...listsFromAws.map((name, index) => ({
+          name,
+          priority: index + 1,
+          statement: { managedRuleGroupStatement: { vendorName: 'AWS', name } },
+          overrideAction: { none: {} },
+          visibilityConfig: seen(name),
+        })),
+      ],
+    });
+  }
+}

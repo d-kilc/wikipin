@@ -2,6 +2,9 @@
   "name": "@wikiplace/web",
   "private": true,
   "type": "module",
+  "exports": {
+    "./headers": "./headers.ts"
+  },
   "scripts": {
     "build": "vite build",
     "dev": "vite",

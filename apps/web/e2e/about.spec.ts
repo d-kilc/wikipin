@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './fixtures.ts';
-import { helpOf, pinOf, pressMap } from './play.ts';
+import { helpOf, pinOf, pressMap, setTextSize } from './play.ts';
 
 test('leads from the game to its sources and back, without losing the round', async ({ page }) => {
   await page.goto('/');
@@ -51,7 +51,7 @@ for (const address of ['/about', '/404']) {
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations).toEqual([]);
 
-    await page.addStyleTag({ content: 'html { font-size: 200%; }' });
+    await setTextSize(page, '200%');
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

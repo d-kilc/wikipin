@@ -43,7 +43,7 @@ export const test = base.extend<Fixtures>({
   opensAt: [`${TODAY}T12:00:00`, { option: true }],
 
   quietPage: [
-    async ({ context, baseURL, expectedErrors, isFirstVisit, opensAt }, use) => {
+    async ({ context, browserName, baseURL, expectedErrors, isFirstVisit, opensAt }, use) => {
       const otherSites: string[] = [];
       const errors: string[] = [];
 
@@ -62,10 +62,9 @@ export const test = base.extend<Fixtures>({
       });
       context.on('weberror', (error) => errors.push(error.error().message));
       context.on('console', (message) => {
-        // Playwright steers Firefox with a script of its own, which sometimes complains when a page is
-        // left while it is still loading. That isn't an error of the game.
-        const isPlaywrights = message.text().includes('chrome://juggler/');
-        if (message.type() === 'error' && !isPlaywrights) errors.push(message.text());
+        if (message.type() === 'error' && !isPlaywrights(browserName, message.text())) {
+          errors.push(message.text());
+        }
       });
 
       await context.addInitScript(() => {
@@ -113,5 +112,20 @@ export const test = base.extend<Fixtures>({
     { auto: true },
   ],
 });
+
+/** Two complaints that Playwright causes by itself, and not the game. */
+function isPlaywrights(browserName: string, message: string): boolean {
+  switch (browserName) {
+    case 'firefox':
+      // From the script that steers the browser, when a page is left while it is still loading.
+      return message.includes('chrome://juggler/');
+    case 'webkit':
+      // Before a screenshot it adds an empty style sheet, which the site's security rules refuse.
+      // If the site did that itself, the same tests would fail in Chrome.
+      return message.startsWith('Refused to apply a stylesheet');
+    default:
+      return false;
+  }
+}
 
 export { expect };
