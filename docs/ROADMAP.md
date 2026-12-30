@@ -34,8 +34,9 @@ What is left to build, and in which order. [STATUS.md](STATUS.md) says what work
 - [x] Create all of it in AWS and on GitHub, the budget alerts first. [DEPLOY.md](DEPLOY.md) has the steps.
 - [x] A security review before the first deployment
 - [x] Put the site online, at an address from AWS
-- [ ] Try it on real phones and in Edge
-- [ ] A few questions to send along with the link. Shared results show the points of each round, but not how many hints a tester bought.
+- [x] Try it on an iPhone, in Chrome
+- [ ] Try it on an Android phone and in Edge
+- [x] [A few questions](TESTERS.md) to send along with the link. Shared results show the points of each round, but not how many hints a tester bought.
 
 **Done when** at least five people have played, and their scores, hints and comments are written down.
 

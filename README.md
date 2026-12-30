@@ -98,16 +98,17 @@ New versions go online after a merge to `main`, once I approve them on GitHub. [
 | [`infra`](infra)                   | The AWS setup, as code                               |
 | [`docs`](docs)                     | Everything below                                     |
 
-| Page                                                            | What it answers                                         |
-| --------------------------------------------------------------- | ------------------------------------------------------- |
-| [How Wikipin works](docs/ARCHITECTURE.md)                       | How do the parts fit together?                          |
-| [Decisions](docs/decisions)                                     | Why is it built this way, and what else was considered? |
-| [Putting the site online](docs/DEPLOY.md)                       | How do new versions and puzzles get online?             |
-| [Status](docs/STATUS.md)                                        | What works today, and what doesn't?                     |
-| [Roadmap](docs/ROADMAP.md)                                      | What comes next?                                        |
-| [Ideas](docs/IDEAS.md)                                          | What could come later?                                  |
-| [Product](apps/web/PRODUCT.md) and [design](apps/web/DESIGN.md) | Who is it for, and how should it look?                  |
-| [Brief](docs/BRIEF.md)                                          | What was the plan at the start?                         |
+| Page                                                            | What it answers                                          |
+| --------------------------------------------------------------- | -------------------------------------------------------- |
+| [How Wikipin works](docs/ARCHITECTURE.md)                       | How do the parts fit together?                           |
+| [Decisions](docs/decisions)                                     | Why is it built this way, and what else was considered?  |
+| [Putting the site online](docs/DEPLOY.md)                       | How do new versions and puzzles get online?              |
+| [Status](docs/STATUS.md)                                        | What works today, and what doesn't?                      |
+| [Questions for testers](docs/TESTERS.md)                        | What do testers get asked, and what do the answers mean? |
+| [Roadmap](docs/ROADMAP.md)                                      | What comes next?                                         |
+| [Ideas](docs/IDEAS.md)                                          | What could come later?                                   |
+| [Product](apps/web/PRODUCT.md) and [design](apps/web/DESIGN.md) | Who is it for, and how should it look?                   |
+| [Brief](docs/BRIEF.md)                                          | What was the plan at the start?                          |
 
 Good decisions to start with: [the map](docs/decisions/006-the-map.md), [one game a day](docs/decisions/008-one-game-a-day.md), [the hosting](docs/decisions/010-hosting.md), [puzzles from a program](docs/decisions/013-puzzles-from-a-program.md) and [no puzzle before its day](docs/decisions/015-no-puzzle-before-its-day.md).
 
