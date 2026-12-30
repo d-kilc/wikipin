@@ -48,11 +48,13 @@ GitHub Actions runs `pnpm check` and the browser tests on every pull request.
 
 ## Find your way around
 
-| Folder                           | What's in it                                         |
-| -------------------------------- | ---------------------------------------------------- |
-| [`apps/web`](apps/web)           | The game, built with Vite, React and MapLibre        |
-| [`packages/core`](packages/core) | The game's rules, with no browser code               |
-| [`docs`](docs)                   | The full brief, status, roadmap, ideas and decisions |
+| Folder                             | What's in it                                         |
+| ---------------------------------- | ---------------------------------------------------- |
+| [`apps/web`](apps/web)             | The game, built with Vite, React and MapLibre        |
+| [`packages/core`](packages/core)   | The game's rules, with no browser code               |
+| [`tools/pipeline`](tools/pipeline) | Makes the daily puzzles, from Wikidata and Wikipedia |
+| [`infra`](infra)                   | The AWS setup, as code                               |
+| [`docs`](docs)                     | The full brief, status, roadmap, ideas and decisions |
 
 ## Licence and credits
 

@@ -24,11 +24,16 @@ describe('parsePuzzle', () => {
     expect(parsePuzzle(withFirstRound({ toleranceKm: 60 })).rounds[0]?.toleranceKm).toBe(60);
   });
 
+  it('keeps the date of a daily puzzle', () => {
+    expect(parsePuzzle({ ...rawPuzzle, date: '2027-02-01' }).date).toBe('2027-02-01');
+  });
+
   it.each([
     ['nothing at all', undefined],
     ['a web page instead of a puzzle', '<!doctype html>'],
     ['a format from the future', { ...rawPuzzle, schemaVersion: 2 }],
     ['too few rounds', { ...rawPuzzle, rounds: otherRounds }],
+    ['a date that is not one', { ...rawPuzzle, date: 'February 1' }],
     ['a missing clue', withFirstRound({ startingClues: ['a', 'b'] })],
     ['an empty clue', withFirstRound({ extraClues: ['d', 'e', ''] })],
     ['no title', withFirstRound({ title: undefined })],

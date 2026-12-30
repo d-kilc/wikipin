@@ -23,6 +23,8 @@ const placeSchema = z.object({
 const puzzleSchema = z.object({
   schemaVersion: z.literal(1),
   number: z.int().check(z.positive()),
+  /** The day it is for. The practice puzzles have none. */
+  date: z.optional(z.string().check(z.regex(/^\d{4}-\d\d-\d\d$/))),
   rounds: z.array(placeSchema).check(z.length(RULES.roundsPerDay)),
 });
 

@@ -21,10 +21,13 @@
     "check:secrets": "scripts/check-secrets.sh",
     "check:types": "tsc --build",
     "check:unit": "vitest run",
+    "collect": "pnpm --filter @wikiplace/pipeline collect",
     "dev": "pnpm --filter @wikiplace/web dev",
     "format": "biome check --write",
     "phone": "pnpm --filter @wikiplace/web phone",
     "prepare": "git config core.hooksPath .githooks || true",
+    "puzzles": "pnpm --filter @wikiplace/pipeline puzzles",
+    "sample": "pnpm --filter @wikiplace/pipeline sample",
     "test": "vitest",
     "test:e2e": "pnpm --filter @wikiplace/web test:e2e",
     "test:e2e:install": "pnpm --filter @wikiplace/web exec playwright install --only-shell chromium firefox webkit"
