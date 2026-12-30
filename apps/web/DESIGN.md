@@ -133,7 +133,7 @@ There are no shadows, and the map is flat. The names on it have a thin dark edge
 
 ## Shapes
 
-Buttons, zoom controls and the note about keys on the map have gently rounded corners (8px). Edges are thin (1.5px). There are no cards, boxes or badges.
+Buttons, zoom controls, the note about keys on the map and the dialog have gently rounded corners (8px). Edges are thin (1.5px). There are no cards, boxes or badges.
 
 ## Components
 
@@ -153,6 +153,13 @@ New players are shown around in their first real round, in three steps: "Read th
 - **It stands by what it explains:** the first step under the clues, the other two above the buttons. On a phone that is the same place, so nothing there moves from step to step.
 - **Nobody has to wait for it.** A pin on the map leads straight to the last step.
 - **On a low screen,** such as a phone held sideways, the last two steps are only a title.
+
+### How to play
+
+A question mark in the top right corner of every screen, with a thin edge like the zoom buttons. It opens the only dialog of the game: the tutorial's three steps in the same words, then a line about labels and one about the next game. The rest of the screen gets dark.
+
+- **It is one short page.** On most phones it fits without scrolling, and its button stays in sight.
+- **It closes easily:** with "Got it", with Escape, or with a press anywhere outside it.
 
 ### Rows that open
 
