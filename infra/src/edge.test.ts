@@ -1,13 +1,14 @@
 import { runInNewContext } from 'node:vm';
 import { SECURITY_HEADERS } from '@wikipin/web/headers';
 import { describe, expect, test } from 'vitest';
-import { puzzleCode, requestCode, responseCode } from './edge.ts';
+import { DOMAIN, puzzleCode, requestCode, responseCode } from './edge.ts';
 
 /** Runs the code the way CloudFront does: on its own, with one call to `handler`. */
 const run = (code: string, event: object) => runInNewContext(`${code}\nhandler(event)`, { event });
 
 describe('the address of a file', () => {
-  const fileFor = (uri: string) => run(requestCode, { request: { uri } }).uri;
+  const headers = { host: { value: DOMAIN } };
+  const fileFor = (uri: string) => run(requestCode, { request: { uri, headers } }).uri;
 
   test.each([
     ['/', '/'],
@@ -29,8 +30,34 @@ describe('the address of a file', () => {
   });
 
   test('the rest of the request is left alone', () => {
-    const request = { method: 'GET', uri: '/about', querystring: { a: { value: '1' } } };
+    const querystring = { a: { value: '1' } };
+    const request = { method: 'GET', uri: '/about', querystring, headers };
     expect(run(requestCode, { request })).toEqual({ ...request, uri: '/about.html' });
+  });
+});
+
+describe.each(['www.wikipin.app', 'd123.cloudfront.net'])('at %s', (host) => {
+  const ask = (uri: string, querystring = {}) => {
+    const request = { uri, querystring, headers: { host: { value: host } } };
+    return { request, answer: run(requestCode, { request }) };
+  };
+
+  test.each([
+    ['/', {}, 'https://wikipin.app/'],
+    ['/about', {}, 'https://wikipin.app/about'],
+    ['/', { practice: { value: '1' } }, 'https://wikipin.app/?practice=1'],
+    ['/', { a: { value: '1' }, b: { value: '%20' } }, 'https://wikipin.app/?a=1&b=%20'],
+    ['//evil.example/', {}, 'https://wikipin.app//evil.example/'],
+  ])('%s %j leads to the real address', (uri, querystring, location) => {
+    const { answer } = ask(uri, querystring);
+    expect(answer.statusCode).toBe(301);
+    expect(answer.headers.location.value).toBe(location);
+  });
+
+  // A page that was open during the move still needs its map.
+  test.each(['/assets/WorldMap-abc.js', '/practice/1.json'])('%s is still there', (uri) => {
+    const { request, answer } = ask(uri);
+    expect(answer).toBe(request);
   });
 });
 

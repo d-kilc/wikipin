@@ -6,6 +6,7 @@ import {
   Stack,
   type StackProps,
 } from 'aws-cdk-lib';
+import { Certificate, CertificateValidation } from 'aws-cdk-lib/aws-certificatemanager';
 import {
   AccessLevel,
   type AddBehaviorOptions,
@@ -17,15 +18,18 @@ import {
   FunctionRuntime,
   HttpVersion,
   ResponseHeadersPolicy,
+  SecurityPolicyProtocol,
   ViewerProtocolPolicy,
 } from 'aws-cdk-lib/aws-cloudfront';
 import { S3BucketOrigin } from 'aws-cdk-lib/aws-cloudfront-origins';
 import { PolicyStatement, Role, WebIdentityPrincipal } from 'aws-cdk-lib/aws-iam';
 import { CfnSubscription } from 'aws-cdk-lib/aws-pricingplanmanager';
+import { AaaaRecord, ARecord, type IHostedZone, RecordTarget } from 'aws-cdk-lib/aws-route53';
+import { CloudFrontTarget } from 'aws-cdk-lib/aws-route53-targets';
 import { BlockPublicAccess, Bucket, BucketEncryption } from 'aws-cdk-lib/aws-s3';
 import { CfnWebACL } from 'aws-cdk-lib/aws-wafv2';
 import type { Construct } from 'constructs';
-import { puzzleCode, requestCode, responseCode } from './edge.ts';
+import { DOMAIN, puzzleCode, requestCode, responseCode } from './edge.ts';
 
 /**
  * How GitHub signs a job of this repo that the owner has approved. The numbers are the ids of the
@@ -39,12 +43,17 @@ const APPROVED_JOB = 'repo:d-kilc@59614787/wikipin@1515597210:environment:live';
 const DAILY_JOB = 'repo:d-kilc@59614787/daily-puzzles@1518295282:ref:refs/heads/main';
 const GITHUB = 'token.actions.githubusercontent.com';
 
+interface SiteProps extends StackProps {
+  /** The address book of the domain. */
+  zone: IHostedZone;
+}
+
 /**
  * The website: a private bucket with its files, another one with the daily puzzles, and CloudFront,
  * which serves them to everyone.
  */
 export class SiteStack extends Stack {
-  constructor(scope: Construct, id: string, props: StackProps) {
+  constructor(scope: Construct, id: string, { zone, ...props }: SiteProps) {
     super(scope, id, props);
 
     const files = this.#createBucket('Files');
@@ -68,8 +77,18 @@ export class SiteStack extends Stack {
         ],
       }) satisfies AddBehaviorOptions;
 
+    // Free, and AWS renews it as long as the domain leads here.
+    const certificate = new Certificate(this, 'Certificate', {
+      domainName: DOMAIN,
+      subjectAlternativeNames: [`www.${DOMAIN}`],
+      validation: CertificateValidation.fromDns(zone),
+    });
+
     const distribution = new Distribution(this, 'Site', {
       comment: 'Wikipin',
+      domainNames: [DOMAIN, `www.${DOMAIN}`],
+      certificate,
+      minimumProtocolVersion: SecurityPolicyProtocol.TLS_V1_2_2021,
       defaultRootObject: 'index.html',
       httpVersion: HttpVersion.HTTP2_AND_3,
       webAclId: firewall.attrArn,
@@ -94,12 +113,21 @@ export class SiteStack extends Stack {
       '@aws-cdk/aws-cloudfront-origins:listBucketSecurityRisk',
     );
 
-    // A fixed price of nothing, firewall included. With too many visitors the site gets slower, but
+    const target = RecordTarget.fromAlias(new CloudFrontTarget(distribution));
+    for (const [name, recordName] of [
+      ['Main', DOMAIN],
+      ['Www', `www.${DOMAIN}`],
+    ] as const) {
+      new ARecord(this, `${name}Record`, { zone, recordName, target });
+      new AaaaRecord(this, `${name}RecordV6`, { zone, recordName, target });
+    }
+
+    // A fixed price of nothing, firewall and domain included. With too many visitors the site gets slower, but
     // it never costs more.
     new CfnSubscription(this, 'FreePlan', {
       planFamily: 'CloudFront',
       planTier: 'FREE',
-      resourceArns: [distribution.distributionArn, firewall.attrArn],
+      resourceArns: [distribution.distributionArn, firewall.attrArn, zone.hostedZoneArn],
     });
 
     const uploader = this.#createUploader('Uploader', {
@@ -120,7 +148,7 @@ export class SiteStack extends Stack {
       where: puzzles.arnForObjects('puzzles/*'),
     });
 
-    new CfnOutput(this, 'Address', { value: `https://${distribution.distributionDomainName}` });
+    new CfnOutput(this, 'Address', { value: `https://${DOMAIN}` });
     new CfnOutput(this, 'BucketName', { value: files.bucketName });
     new CfnOutput(this, 'DistributionId', { value: distribution.distributionId });
     new CfnOutput(this, 'UploaderRole', { value: uploader.roleArn });

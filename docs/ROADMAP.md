@@ -20,7 +20,7 @@ What is left to build, and in which order. [STATUS.md](STATUS.md) says what work
 - **Already built:** one game a day, sharing, the final look and "How to play" were planned for Milestone 4. The tutorial is an addition.
 - **The About page moves from 4 to 2.** The site has to credit Wikipedia as soon as other people can open it.
 - **Protecting future puzzles moves from 2 to 3.** Until then there are only practice puzzles, and their answers are public in this repo anyway. The live site gets simpler, and so friends can play sooner.
-- **One site at first.** Friends test at an address from AWS. The second site, with the real address, comes in Milestone 5. Games saved at the first address don't move along, which is fine for practice puzzles.
+- **One site instead of two.** It moved to its real address before the testers came. [Decision 16](decisions/016-one-site-at-its-own-address.md) says why there is no second one.
 - **Code picks the puzzles, and not the owner.** The brief says that people must choose them. But the owner wants to play too, without knowing the answers.
 - **New:** uploading puzzles on a schedule, a list of questions for testers, and a preview picture for shared links.
 
@@ -81,13 +81,14 @@ Nobody chooses the places by hand, and the owner can play every day without havi
 
 ## Milestone 5: launch
 
-- [ ] Choose and buy the domain. This has to come before the first real players, because saved games belong to the address.
-- [ ] The second site, at that address, with a firewall of its own
+- [x] Choose and buy the domain. This had to come before the first real players, because saved games belong to the address.
+- [x] Move the site to that address, with a certificate that renews itself
 - [ ] A security review, and a last search of the repo's history for secrets and answers
 - [ ] Write down how to go back to an older version, and practise it once
 - [ ] A preview picture for links in chats, which show only text now
 - [x] README: the link, a diagram of how it is built, the main decisions and what it costs. [ARCHITECTURE.md](ARCHITECTURE.md) has the details.
-- [ ] Put the final address into the README
+- [x] Put the final address into the README
+- [ ] Let search engines in
 
 **Done when** the site has run for seven days without a missing puzzle.
 
@@ -107,4 +108,4 @@ Only if people play. The [plan for streaks, averages and a server](ideas/streaks
 | --------------------------------- | --------------- |
 | Find at least five people to test | Milestone 2     |
 | Decide whether it is fun          | Stop and decide |
-| Choose and buy the domain         | Milestone 5     |
+| Renew the domain every year       | Every December  |
