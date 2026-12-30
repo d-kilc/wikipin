@@ -5,6 +5,7 @@ Good ideas that aren't in version 1. Add them here instead of building them.
 ## Next, after the launch
 
 - [Streaks, averages and a server](ideas/streaks-and-averages.md): one player's own numbers first, then everyone's results, then a history that can't get lost
+- Let the commit hooks refuse a real puzzle anywhere in this repo. Today a test only looks at the site's own files.
 
 ## Later, if people play
 

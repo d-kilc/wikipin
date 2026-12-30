@@ -217,15 +217,15 @@ This repo has no real puzzles. `pnpm dev` and the browser tests use the two prac
 
 ## Security and privacy
 
-| What could go wrong                    | What stands in the way                                                                                            |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Someone opens tomorrow's puzzle        | The function on CloudFront, a bucket of its own, and a private repo. Every upload tries it and fails if it works. |
-| A puzzle gets into this public repo    | Git ignores `content/`, and a test fails if there is any puzzle besides the two for practice                      |
-| A strange script gets into the page    | The browser refuses everything that isn't on a short list: our own files and the map server                       |
-| Someone gets hold of an AWS key        | There is none to get. Each job borrows one for a short time, and it can only add files.                           |
-| A dependency turns bad                 | Exact versions, a few days of waiting for new ones, and no foreign code in the upload jobs                        |
-| A secret is committed by mistake       | A scan before every commit and on GitHub                                                                          |
-| A flood of visitors makes it expensive | The Free plan has a fixed price of $0. Emails go out if the AWS account ever costs $1, $5 or $10 a month.         |
+| What could go wrong                    | What stands in the way                                                                                                                                      |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Someone opens tomorrow's puzzle        | The function on CloudFront, a bucket of its own, and a private repo. Every upload tries it and fails if it works.                                           |
+| A puzzle gets into this public repo    | Git ignores `content/`, the only folder that the puzzle maker writes to. A test fails if the site's own files hold any puzzle besides the two for practice. |
+| A strange script gets into the page    | The browser refuses everything that isn't on a short list: our own files and the map server                                                                 |
+| Someone gets hold of an AWS key        | There is none to get. Each job borrows one for a short time, and it can only add files.                                                                     |
+| A dependency turns bad                 | Exact versions, a few days of waiting for new ones, and no foreign code in the upload jobs                                                                  |
+| A secret is committed by mistake       | A scan before every commit and on GitHub                                                                                                                    |
+| A flood of visitors makes it expensive | The Free plan has a fixed price of $0. Emails go out if the AWS account ever costs $1, $5 or $10 a month.                                                   |
 
 We collect nothing about our players. There are no cookies, no accounts and no visitor counts. CloudFront and the map server see their IP address, as any server does, and the About page says so.
 
