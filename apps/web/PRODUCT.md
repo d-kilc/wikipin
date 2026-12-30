@@ -38,12 +38,12 @@ The clues are real category names: vague, odd and true, such as "Penguin colonie
 - The words in use are **clue**, **pin**, **round** and **points**. A clue that can be bought is a **hint**.
 - No accounts, ads, third-party scripts or personal data.
 - The first screen needs less than 100 KB of compressed JavaScript. The map loads after the clues.
-- The results that players share have the total, a square for each round, and a link. A square is green from 700 points, yellow from 350, and red below that. No place or clue is named.
+- The results that players share have the total, an emoji for each round, and a link: 🌟 from 900 points, 😲 from 700, 👍 from 400, 😂 from 150, and 💀 below that. No place or clue is named.
 
 ## Brand Commitments
 
 - The name is Wikiplace. The Wikipedia name and logo are never part of the branding, and the site says it isn't affiliated with the Wikimedia Foundation.
-- The voice is plain. "212 km away. 911 points." No jokes, no cheering, no exclamation marks. The one exception is "Thanks for Playing!" at the end of a game, which the owner chose.
+- The voice is plain. "212 km away. 911 points." No jokes, no cheering, no exclamation marks. There are two exceptions, which the owner chose: "Thanks for Playing!" at the end of a game, and the emoji in the results that players share.
 - It must not feel like a school quiz, a library, an app template, or a screen crowded with panels and numbers.
 
 ## Evidence on Hand

@@ -12,3 +12,12 @@ export function colorOf(share: number): string {
   const mixed = from.map((value, i) => Math.round(value + ((to[i] ?? value) - value) * along));
   return `rgb(${mixed.join(' ')})`;
 }
+
+/** How a round went, in one picture. Without hints, a star means less than 240 km off. */
+export function emojiFor(points: number): string {
+  if (points >= 900) return '🌟';
+  if (points >= 700) return '😲';
+  if (points >= 400) return '👍';
+  if (points >= 150) return '😂';
+  return '💀';
+}
