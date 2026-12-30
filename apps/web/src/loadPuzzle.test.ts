@@ -2,10 +2,8 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { loadPuzzle } from './loadPuzzle.ts';
 
-const practice = readFileSync(
-  new URL('../public/puzzles/practice-1.json', import.meta.url),
-  'utf8',
-);
+const FILE = '/practice/1.json';
+const practice = readFileSync(new URL(`../public${FILE}`, import.meta.url), 'utf8');
 const open = () => new AbortController().signal;
 
 const answerWith = (body: string, status = 200) =>
@@ -31,7 +29,7 @@ describe('loadPuzzle', () => {
   it('gives back the puzzle', async () => {
     answerWith(practice);
 
-    expect((await loadPuzzle('practice-1', open())).rounds[0]?.title).toBe('Pompeii');
+    expect((await loadPuzzle(FILE, open())).rounds[0]?.title).toBe('Pompeii');
   });
 
   it.each([
@@ -41,14 +39,14 @@ describe('loadPuzzle', () => {
   ])('refuses %s', async (_, body, status) => {
     answerWith(body, status);
 
-    await expect(loadPuzzle('practice-1', open())).rejects.toThrow();
+    await expect(loadPuzzle(FILE, open())).rejects.toThrow();
   });
 
   it('gives up after ten seconds', async () => {
     neverAnswer();
     const clock = new AbortController();
     const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(clock.signal);
-    const loading = loadPuzzle('practice-1', open());
+    const loading = loadPuzzle(FILE, open());
 
     expect(timeout).toHaveBeenCalledWith(10_000);
     clock.abort(new Error('Time is up'));
@@ -58,7 +56,7 @@ describe('loadPuzzle', () => {
   it('stops when nobody needs the puzzle any more', async () => {
     neverAnswer();
     const cancel = new AbortController();
-    const loading = loadPuzzle('practice-1', cancel.signal);
+    const loading = loadPuzzle(FILE, cancel.signal);
 
     cancel.abort(new Error('Cancelled'));
     await expect(loading).rejects.toThrow('Cancelled');

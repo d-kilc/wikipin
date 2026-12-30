@@ -5,12 +5,12 @@ import { TODAY } from './fixtures.ts';
 
 const read = (name: string): Puzzle =>
   parsePuzzle(
-    JSON.parse(readFileSync(new URL(`../public/puzzles/${name}.json`, import.meta.url), 'utf8')),
+    JSON.parse(readFileSync(new URL(`../public/practice/${name}.json`, import.meta.url), 'utf8')),
   );
 
 /** Today's puzzle, and tomorrow's. */
-export const puzzle = read('practice-1');
-export const nextPuzzle = read('practice-2');
+export const puzzle = read('1');
+export const nextPuzzle = read('2');
 
 export const mapOf = (page: Page) => page.getByRole('application', { name: 'World map' });
 export const pinOf = (page: Page) => page.getByRole('img', { name: /^Your pin/ });

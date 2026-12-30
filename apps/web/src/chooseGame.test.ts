@@ -1,19 +1,21 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { parsePuzzle } from '@wikipin/core';
 import { describe, expect, it } from 'vitest';
-import { chooseGame, PUZZLES } from './chooseGame.ts';
+import { chooseGame, PRACTICE_PUZZLES } from './chooseGame.ts';
 
-const folder = new URL('../public/puzzles/', import.meta.url);
+const folder = new URL('../public/practice/', import.meta.url);
 const files = readdirSync(folder).filter((name) => name.endsWith('.json'));
 const read = (name: string) => parsePuzzle(JSON.parse(readFileSync(new URL(name, folder), 'utf8')));
 
 describe('the practice puzzles', () => {
   it('are the only puzzles in this public repo', () => {
-    expect(files).toEqual(PUZZLES.map((name) => `${name}.json`));
+    expect(files).toEqual(Array.from({ length: PRACTICE_PUZZLES }, (_, i) => `${i + 1}.json`));
+    // The real ones would be here, for everyone to read.
+    expect(existsSync(new URL('../public/puzzles', import.meta.url))).toBe(false);
   });
 
   it.each(files)('%s is complete and has the right number', (name) => {
-    expect(name).toBe(`practice-${read(name).number}.json`);
+    expect(name).toBe(`${read(name).number}.json`);
   });
 
   it('never use a place twice', () => {
@@ -39,7 +41,7 @@ describe('chooseGame', () => {
 
   it("plays today's game", () => {
     expect(chooseGame('', noon)).toEqual({
-      puzzle: 'practice-1',
+      file: '/puzzles/2026-12-29.json',
       day: '2026-12-29',
       saveName: '2026-12-29',
       title: 'December 29',
@@ -52,17 +54,17 @@ describe('chooseGame', () => {
     const midnight = chooseGame('', new Date('2026-12-30T00:00:00'));
 
     expect(lastMinute).toEqual(chooseGame('', noon));
-    expect(midnight).toMatchObject({ puzzle: 'practice-2', day: '2026-12-30' });
+    expect(midnight).toMatchObject({ file: '/puzzles/2026-12-30.json', day: '2026-12-30' });
   });
 
   it.each([
-    ['?practice=1', 'practice-1', 'Practice 1', '?practice=2'],
-    ['?practice=2', 'practice-2', 'Practice 2', '?practice=1'],
-  ])('plays the practice puzzle in "%s"', (search, puzzle, title, linkToNext) => {
+    ['?practice=1', '/practice/1.json', 'practice-1', 'Practice 1', '?practice=2'],
+    ['?practice=2', '/practice/2.json', 'practice-2', 'Practice 2', '?practice=1'],
+  ])('plays the practice puzzle in "%s"', (search, file, saveName, title, linkToNext) => {
     expect(chooseGame(search, noon)).toEqual({
-      puzzle,
+      file,
       day: null,
-      saveName: puzzle,
+      saveName,
       title,
       link: search,
       linkToNext,

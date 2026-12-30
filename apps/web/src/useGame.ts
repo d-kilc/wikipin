@@ -5,21 +5,21 @@ import { loadPuzzle } from './loadPuzzle.ts';
 import { readSave, writeSave } from './storage.ts';
 
 /** Loads a puzzle, carries on where the player left off, and saves every change. */
-export function useGame({ puzzle: puzzleName, saveName }: ChosenGame) {
+export function useGame({ file, saveName }: ChosenGame) {
   const [game, send] = useReducer(reduce, { phase: 'loading' } satisfies Game);
 
   useEffect(() => {
     if (game.phase !== 'loading') return;
     const cancel = new AbortController();
 
-    loadPuzzle(puzzleName, cancel.signal).then(
+    loadPuzzle(file, cancel.signal).then(
       (puzzle) => send({ type: 'loaded', game: restore(puzzle, readSave(saveName)) }),
       () => {
         if (!cancel.signal.aborted) send({ type: 'failed' });
       },
     );
     return () => cancel.abort();
-  }, [game.phase, puzzleName, saveName]);
+  }, [game.phase, file, saveName]);
 
   useEffect(() => {
     if (isStarted(game)) writeSave(saveName, game);
