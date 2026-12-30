@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "check-live": "node src/check-live.ts",
     "synth": "cdk synth --quiet"
   },
   "dependencies": {
