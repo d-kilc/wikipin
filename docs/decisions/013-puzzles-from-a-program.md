@@ -22,7 +22,7 @@
 - A region is something that several countries share, like the Sahara. The River Severn is in one country, so it gives away as much as that country's name.
 - Any other name is a strong hint too if all the places that share it are in one part of the world. "Olympics" is everywhere, but only Britain has "Grade I listed buildings".
 - Three vague clues start, and the others give away more and more. Clues that few places share come first, because they say more.
-- Most places don't have three vague clues. With only two, the third may name a region, such as "History of the Sahara". The brief wanted all three to be vague, but the owner agreed to this. The first 15,660 places are now enough for about 115 days instead of 80.
+- Most places don't have three vague clues. With only two, the third may name a region, such as "History of the Sahara". The brief wanted all three to be vague, but the owner agreed to this. The first 15,660 places are now enough for about 105 days instead of 80.
 
 **What else we considered**
 

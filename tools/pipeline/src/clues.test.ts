@@ -130,17 +130,44 @@ describe('judgeOf', () => {
   });
 
   it('takes a region for a hint if most of its places are in one country', () => {
-    const at = (country: string, ...categories: string[]) => ({
+    const at = (country: string, i: number, ...categories: string[]) => ({
       ...{ title: `${country} field`, description: 'field', names: [], inside: [] },
-      ...{ lat: 0, lon: 0, countries: [country], categories },
+      ...{ lat: 0, lon: i * 60, countries: [country], categories },
     });
-    const categories = ['History of the Sahara', 'Roman bridges'];
+    const both = ['History of the Sahara', 'Roman bridges'];
     const places = [
-      ...['Algeria', 'Libya', 'Mali'].map((country) => at(country, ...categories)),
-      ...['Libya', 'Kingdom of Libya', 'Libya'].map((country) => at(country, 'Roman bridges')),
+      ...['Algeria', 'Libya', 'Mali'].map((country, i) => at(country, i, ...both)),
+      ...['Libya', 'Kingdom of Libya', 'Libya'].map((name, i) => at(name, i + 3, 'Roman bridges')),
     ];
     const [first] = places.map(judgeOf(areas, places));
     expect(first?.map(({ level }) => level)).toEqual(['region', 'hint']);
+
+    // Places at sea have no country, so they say nothing about how many share a region.
+    const atSea = places.map((place) => ({
+      ...place,
+      countries: [],
+      categories: ['Roman bridges'],
+    }));
+    const [same] = places.map(judgeOf(areas, [...places, ...atSea]));
+    expect(same?.map(({ level }) => level)).toEqual(['region', 'hint']);
+  });
+
+  it('notices a town or another strong hint next to the name of a region', () => {
+    const at = (lon: number, country: string, ...categories: string[]) => ({
+      ...{
+        title: `${country} field`,
+        description: 'field',
+        names: [],
+        inside: [`${country}ville`],
+      },
+      ...{ lat: 0, lon, countries: [country], categories },
+    });
+    const places = [
+      at(0, 'Algeria', 'Sahara roads', 'Sahara roads to Libyaville', 'Grade I roads in the Sahara'),
+      ...[at(1, 'Libya', 'Sahara roads'), at(2, 'Mali', 'Sahara roads')],
+    ];
+    const [first] = places.map(judgeOf(areas, [...places, ...others]));
+    expect(first?.map(({ level }) => level)).toEqual(['region', 'near', 'hint']);
   });
 
   it('takes a name that is only used in one part of the world for a hint', () => {

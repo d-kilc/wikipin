@@ -70,11 +70,14 @@ export function judgeOf(areas: Areas, places: readonly ClueSource[]) {
       if (isNear) return [{ text, level: 'near' }];
       if (ownCountries.some((name) => hasName(words, name))) return [{ text, level: 'country' }];
       if (countryNames(words).length > 0) return [{ text, level: 'hint' }];
+
       const regions = regionNames(words);
-      if (regions.length > 0) return [{ text, level: regions.every(isShared) ? 'region' : 'hint' }];
+      const inRegions = new Set(regions.flat());
+      const others = words.map((word) => (inRegions.has(word) ? '' : word));
       // Wikidata doesn't always say that a place is in a district, but Wikipedia just did.
-      if (townNames(words).length > 0) return [{ text, level: 'near' }];
-      return [{ text, level: isLocal(words) ? 'hint' : 'vague' }];
+      if (townNames(others).length > 0) return [{ text, level: 'near' }];
+      if (isLocal(others) || !regions.every(isShared)) return [{ text, level: 'hint' }];
+      return [{ text, level: regions.length > 0 ? 'region' : 'vague' }];
     });
   };
 }
@@ -123,6 +126,7 @@ function sharedNamesOf(
   const total = new Map<string, number>();
   const inCountry = new Map<string, Map<string, number>>();
   for (const place of places) {
+    if (place.countries.length === 0) continue;
     const countries = new Set(place.countries.map(shortName));
     const mentioned = place.categories.flatMap((text) => regionNames(wordsOf(text)));
     for (const region of new Set(mentioned.map((name) => name.join(' ')))) {
