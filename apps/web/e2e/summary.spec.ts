@@ -1,47 +1,106 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import {
+  answerOf,
   articleLinkOf,
   cluesOf,
   gapBetweenAnswers,
+  goOn,
   mainHeadingOf,
   mapOf,
   nextPuzzle,
+  pressPlace,
   puzzle,
   resume,
+  roundOf,
+  spotOf,
 } from './play.ts';
 
-test('every answer opens to what it is and to its article', async ({ page }) => {
-  await resume(page, 'finished', 5);
-
-  for (const { title, description, wikipediaUrl } of puzzle.rounds) {
-    await expect(page.getByText(description)).toBeHidden();
-    await page.getByText(title, { exact: true }).click();
-
-    await expect(page.getByText(description)).toBeVisible();
-    // The one before it has closed.
-    await expect(articleLinkOf(page)).toHaveCount(1);
-    await expect(articleLinkOf(page)).toHaveAttribute('href', wikipediaUrl);
-  }
-});
-
-test('opening an answer leaves the map where the player moved it', async ({ page }) => {
+test('every answer opens on the map, with what it is and its article', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  // Only a tall phone has a map that gets lower when an answer opens.
-  await page.setViewportSize({ width: 390, height: 844 });
   await resume(page, 'finished', 5);
   await expect(mapOf(page)).toBeVisible();
 
-  await page.getByRole('button', { name: 'Zoom in' }).click();
-  await page.waitForTimeout(300);
-  const zoomedIn = await gapBetweenAnswers(page);
-  const mapHeight = async () => (await mapOf(page).boundingBox())?.height ?? 0;
-  const before = await mapHeight();
+  for (const [i, { title, description, wikipediaUrl }] of puzzle.rounds.entries()) {
+    await roundOf(page, title).click();
 
-  await page.getByText('Pompeii', { exact: true }).click();
-  await expect.poll(mapHeight).toBeLessThan(before);
+    // The one before it has closed.
+    await expect(answerOf(page)).toHaveCount(1);
+    await expect(answerOf(page)).toHaveAccessibleName(title);
+    await expect(answerOf(page)).toContainText(description, { ignoreCase: true });
+    await expect(articleLinkOf(page)).toHaveAttribute('href', wikipediaUrl);
+
+    // It is right above or below its place.
+    const [box, spot] = [await answerOf(page).boundingBox(), await spotOf(page, i)];
+    if (!box) throw new Error('The answer is not on the page');
+    expect(spot.x, title).toBeGreaterThan(box.x);
+    expect(spot.x, title).toBeLessThan(box.x + box.width);
+    const gap = Math.max(box.y - spot.y, spot.y - box.y - box.height);
+    expect(gap, title).toBeGreaterThan(15);
+    expect(gap, title).toBeLessThan(30);
+  }
+
+  await roundOf(page, 'Yalta Conference').click();
+  await expect(answerOf(page)).toHaveCount(0);
+});
+
+test('a press on a place opens its answer, and a press elsewhere closes it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await resume(page, 'finished', 5);
+  await expect(mapOf(page)).toBeVisible();
+
+  await pressPlace(page, 2);
+  await expect(answerOf(page)).toHaveAccessibleName('Robben Island');
+  await expect(roundOf(page, 'Robben Island')).toHaveAttribute('aria-expanded', 'true');
+
+  // The map stays, so that the player can see what was under the answer.
+  const gap = await gapBetweenAnswers(page);
+  await pressPlace(page, 2, 60);
+  await expect(answerOf(page)).toHaveCount(0);
   await page.waitForTimeout(300);
-  expect(await gapBetweenAnswers(page)).toBe(zoomedIn);
+  expect(await gapBetweenAnswers(page)).toBe(gap);
+});
+
+test('closing an answer leads back to all five', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await resume(page, 'finished', 5);
+  await expect(mapOf(page)).toBeVisible();
+  const all = await gapBetweenAnswers(page);
+
+  await roundOf(page, 'Pompeii').click();
+  await expect.poll(() => gapBetweenAnswers(page)).toBeGreaterThan(all);
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(answerOf(page)).toHaveCount(0);
+  await expect.poll(() => gapBetweenAnswers(page)).toBe(all);
+});
+
+test('closing an answer leaves the map where the player moved it', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await resume(page, 'finished', 5);
+  await expect(mapOf(page)).toBeVisible();
+
+  await roundOf(page, 'Pompeii').click();
+  await page.waitForTimeout(300);
+  const before = await gapBetweenAnswers(page);
+  await page.getByRole('button', { name: 'Zoom out' }).click();
+  await page.waitForTimeout(300);
+  const zoomedOut = await gapBetweenAnswers(page);
+  expect(zoomedOut).toBeLessThan(before);
+
+  await answerOf(page).press('Escape');
+  await expect(answerOf(page)).toHaveCount(0);
+  await page.waitForTimeout(300);
+  expect(await gapBetweenAnswers(page)).toBe(zoomedOut);
+});
+
+test('playing again closes the answer', async ({ page }) => {
+  await resume(page, 'finished', 5, { inPractice: true });
+  await roundOf(page, 'Pompeii').click();
+  await expect(answerOf(page)).toBeVisible();
+  await goOn(page, 'Play again');
+
+  await expect(mainHeadingOf(page)).toHaveText('Round 1 of 5');
+  await expect(answerOf(page)).toHaveCount(0);
 });
 
 test('one practice puzzle leads to the other', async ({ page }) => {

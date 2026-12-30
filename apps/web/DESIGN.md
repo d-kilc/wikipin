@@ -78,7 +78,7 @@ It must not feel like a school quiz, a library, an app template, or a screen cro
 **Key Characteristics:**
 
 - One map and one panel. The map fades into the panel, at the bottom on a phone and at the side on a wide screen.
-- One accent, yellow, which belongs to the player. Red is the price of a hint. The total has a colour of its own, by how good it is.
+- One accent, yellow, which belongs to the player. Red is the price of a hint. Scores at the end of a game have colours of their own, by how good they are.
 - One moment of motion: the flight from the pin to the real place.
 
 ## Colors
@@ -108,7 +108,7 @@ The map has three more blues, all between Line and Sky: for the borders of count
 
 **The Yellow Rule.** Yellow means "yours". The answer is never yellow.
 
-**The Scale Rule.** A total goes from red over yellow to green, without steps: 0 points are red, half of the points yellow, and all of them green. The number always stands there too, so nobody needs the colour. The scale is only for scores at the end of a game. The values are in [src/mood.ts](src/mood.ts).
+**The Scale Rule.** The total, and each round's points next to it, go from red over yellow to green, without steps: 0 points are red, half of the points yellow, and all of them green. The number always stands there too, so nobody needs the colour. The scale is only for scores at the end of a game. The values are in [src/mood.ts](src/mood.ts).
 
 ## Typography
 
@@ -116,7 +116,7 @@ The map has three more blues, all between Line and Sky: for the borders of count
 
 ### Hierarchy
 
-- **Number** (bold, 2.625rem on a phone and 3.5rem on a wide screen; the total is a little bigger): distance and points. Digits all have the same width.
+- **Number** (bold, 2.625rem on a phone and 3.5rem on a wide screen): distance and points. The total is 3.25rem on a wide screen, but only 1.75rem on a phone, where the map needs the room. Digits all have the same width.
 - **Title** (bold, 1.5625rem): the name of the place, once it is known.
 - **Clue** (regular, 1rem on a phone and 1.125rem on a wide screen): the clues run on from one line to the next, with a dot between them. A dot never starts a line.
 - **Body** (regular, 1rem) and **Small** (regular, 0.9375rem, in sky blue).
@@ -135,7 +135,7 @@ There are no shadows, and the map is flat. The names on it have a thin dark edge
 
 ## Shapes
 
-Buttons, zoom controls, the note about keys on the map and the dialog have gently rounded corners (8px). Edges are thin (1.5px). There are no cards, boxes or badges.
+Buttons, zoom controls, the note about keys on the map, the pop-up and the dialog have gently rounded corners (8px). Edges are thin (1.5px). There are no cards or badges, and the only box on the map is the pop-up at the end.
 
 ## Components
 
@@ -169,11 +169,21 @@ The About page and the page for a wrong address. They are the cabin's navy with 
 
 ### Rows that open
 
-A small triangle in front of a row says that it opens, and it turns when the row does. In the summary, each answer opens to one line about the place and a link to its article. Only one is open at a time, and the page scrolls just far enough to show all of it.
+A small triangle in front of a row says that it opens, and it turns when the row does. After a round, the clues are in such a row.
+
+### The five answers
+
+At the end, the map shows all five flights and gets as much of the screen as it can: about two thirds of a phone. The panel only has the total, the five answers and the buttons.
+
+- **On a phone,** the answers are five small buttons in one row, each with an emoji and its points. With large text they wrap. On a wide screen there is room for a list with names and distances.
+- **One opens on the map,** from its button or with a press on the place itself. The camera flies there, the other flights fade, and a pop-up says what the place is and links to its article.
+- **The pop-up points at the place** and moves along with the map. It is on the side that the flight doesn't come from. Where neither side has room, it covers the place, because the words matter more. If they still don't fit, they scroll.
+- **It closes** with its X, with Escape, or with a second press on its button, and the camera goes back to all five. A press on the sea closes it too, but leaves the map where it is, to show what was underneath.
+- **Without a map** the pop-up stands in the middle of its place, so nobody loses the articles.
 
 ### Sharing
 
-The main button of the summary. On a phone it says "Share results" and opens the phone's own share menu. On a computer it says "Copy results", and then "Copied" for three seconds.
+The main button at the end. On a phone it says "Share results" and opens the phone's own share menu. On a computer it says "Copy results", and then "Copied" for three seconds.
 
 ### The next game
 
@@ -204,5 +214,5 @@ The camera first moves to show both places, with enough around them to see where
 ### Don't:
 
 - **Don't** add another accent colour, or use yellow or red for decoration.
-- **Don't** add cards, progress bars, badges or shadows.
+- **Don't** add cards, progress bars, badges, shadows or a second kind of pop-up.
 - **Don't** add motion that competes with the flight.

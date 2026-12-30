@@ -1,13 +1,17 @@
 import { expect, MAP_SERVER, MAP_SOURCE, test } from './fixtures.ts';
 import {
+  answerOf,
+  articleLinkOf,
   cluesOf,
   confirmPin,
   goOn,
+  isInSight,
   mainHeadingOf,
   mapOf,
   pinOf,
   pressMap,
   resume,
+  roundOf,
   seaBetween,
 } from './play.ts';
 
@@ -141,6 +145,16 @@ test.describe('when the map fails', () => {
     await page.getByRole('button', { name: 'Reload the page' }).click();
     await expect(mapOf(page)).toBeVisible();
     await expect(cluesOf(page)).toHaveCount(4);
+  });
+
+  test('the answers and their articles are still there', async ({ page }) => {
+    await page.route(MAP_CODE, (route) => route.abort());
+    await resume(page, 'finished', 5);
+    await expect(page.getByRole('alert')).toContainText('The map didn’t load.');
+
+    await roundOf(page, 'Pompeii').click();
+    await expect(answerOf(page)).toHaveAccessibleName('Pompeii');
+    await expect.poll(() => articleLinkOf(page).evaluate(isInSight)).toBe(true);
   });
 
   test('a browser without WebGL 2 says so', async ({ page }) => {

@@ -5,10 +5,12 @@ const WorldMap = lazy(() => import('./WorldMap.tsx'));
 
 interface Props extends Omit<WorldMapProps, 'isLoaded' | 'onLoad'> {
   ref: Ref<HTMLDivElement>;
+  /** What lies on top of the map. It is there even if the map never loads. */
+  children: ReactNode;
 }
 
 /** The place for the map. It is on the first screen, and the map itself loads after that. */
-export function MapArea({ ref, ...props }: Props) {
+export function MapArea({ ref, children, ...props }: Props) {
   const [isLoaded, setLoaded] = useState(false);
 
   return (
@@ -24,6 +26,7 @@ export function MapArea({ ref, ...props }: Props) {
           <WorldMap {...props} isLoaded={isLoaded} onLoad={() => setLoaded(true)} />
         </Suspense>
       </MapBoundary>
+      {children}
     </div>
   );
 }

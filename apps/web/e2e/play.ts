@@ -21,6 +21,11 @@ export const helpOf = (page: Page) => page.getByRole('button', { name: 'How to p
 export const confirmOf = (page: Page) => page.getByRole('button', { name: 'Confirm pin' });
 export const mainHeadingOf = (page: Page) => page.getByRole('heading', { level: 1 });
 
+/** The pop-up on the map with one of the five answers. */
+export const answerOf = (page: Page) => page.getByRole('dialog');
+export const roundOf = (page: Page, title: string) =>
+  page.getByRole('listitem').getByRole('button', { name: title });
+
 export const articleLinkOf = (page: Page) =>
   page.getByRole('link', { name: 'Read more on Wikipedia' });
 
@@ -44,12 +49,27 @@ export async function pressMap(page: Page, across: number, down: number, times: 
   await mapOf(page).scrollIntoViewIfNeeded();
   const box = await mapOf(page).boundingBox();
   if (!box) throw new Error('The map is not on the page');
-  const [x, y] = [box.x + box.width * across, box.y + box.height * down];
+  await pressAt(page, box.x + box.width * across, box.y + box.height * down, times);
+  await expect(pinOf(page)).toBeVisible();
+}
 
+async function pressAt(page: Page, x: number, y: number, times: 1 | 2 = 1) {
   const isTouch = await page.evaluate(() => navigator.maxTouchPoints > 0);
   if (!isTouch) await page.mouse.click(x, y, { clickCount: times });
   else for (let i = 0; i < times; i++) await page.touchscreen.tap(x, y);
-  await expect(pinOf(page)).toBeVisible();
+}
+
+/** Where the real place of a round is on the page, at the end of a game. */
+export async function spotOf(page: Page, round: number) {
+  const box = await page.locator('.flight-end').nth(round).boundingBox();
+  if (!box) throw new Error('The place is not on the map');
+  return { x: box.x, y: box.y };
+}
+
+/** Clicks or taps the real place of a round, or this many pixels to the right of it. */
+export async function pressPlace(page: Page, round: number, right = 0) {
+  const { x, y } = await spotOf(page, round);
+  await pressAt(page, x + right, y);
 }
 
 /** How much of the map's middle line is sea, between two points on it. All go from 0 to 1. */
@@ -98,9 +118,7 @@ export async function whiteInTheAtlantic(page: Page): Promise<number> {
 
 /** How many pixels apart the first two answers are on the map. It doubles with every step closer. */
 export async function gapBetweenAnswers(page: Page): Promise<number> {
-  const answers = page.locator('.flight-end');
-  const [a, b] = [await answers.nth(0).boundingBox(), await answers.nth(1).boundingBox()];
-  if (!a || !b) throw new Error('The answers are not on the map');
+  const [a, b] = [await spotOf(page, 0), await spotOf(page, 1)];
   return Math.round(Math.hypot(a.x - b.x, a.y - b.y));
 }
 

@@ -9,6 +9,8 @@ const ROOM_FOR_A_PLANE = 75;
 interface Props {
   map: MapLibre;
   routes: readonly Route[];
+  /** The one to point out. The others fade. */
+  open: Route | undefined;
 }
 
 /**
@@ -17,7 +19,7 @@ interface Props {
  * This lies over the map as SVG. That way CSS can draw the line and fly the plane, and stops doing so
  * for people who prefer less motion.
  */
-export function Routes({ map, routes }: Props) {
+export function Routes({ map, routes, open }: Props) {
   const layer = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -39,8 +41,12 @@ export function Routes({ map, routes }: Props) {
   const isOnlyOne = routes.length === 1;
   return (
     <div className="routes" ref={layer} aria-hidden="true">
-      {routes.map(({ from, to }) => (
-        <div className={isOnlyOne ? 'flight' : 'flight small'} key={`${from.lat} ${to.lat}`}>
+      {routes.map((route) => (
+        <div
+          className={isOnlyOne ? 'flight' : 'flight small'}
+          data-state={open && (route === open ? 'open' : 'faded')}
+          key={`${route.from.lat} ${route.to.lat}`}
+        >
           <svg className="flight-line" aria-hidden="true">
             <path pathLength="1" />
             <path pathLength="1" />

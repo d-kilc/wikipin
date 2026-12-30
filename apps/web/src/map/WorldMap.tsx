@@ -7,18 +7,23 @@ import {
   type MapLibreEvent,
   type MapMouseEvent,
   NavigationControl,
+  type Point,
   setWorkerUrl,
 } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { Crosshair } from './Crosshair.tsx';
-import { showRoutes, showWorld, worldView } from './camera.ts';
+import { onScreen, showAnswer, showRoutes, showWorld, worldView } from './camera.ts';
+import { followPlace } from './followPlace.ts';
 import { PlayerPin } from './PlayerPin.tsx';
 import { Routes } from './Routes.tsx';
 import type { Route } from './route.ts';
 import { mapStyle } from './style.ts';
 
 setWorkerUrl(workerUrl);
+
+/** A press this close to a place, in pixels, is meant for it. */
+const FINGER = 24;
 
 export interface WorldMapProps {
   /** The player's pin in the open round. */
@@ -27,6 +32,11 @@ export interface WorldMapProps {
   onPin: ((at: LatLon) => void) | null;
   /** What to show instead of an open round. The camera moves whenever this list is a new one. */
   routes: readonly Route[];
+  /** Which of these routes has the pop-up, if any. */
+  open: number | null;
+  /** Called when the player presses a place, or anything else, which closes the pop-up. */
+  onOpen: ((index: number | null) => void) | null;
+  popup: HTMLElement | null;
   /** Whether `onLoad` has been called. */
   isLoaded: boolean;
   /** Called once the whole world can be seen. If that fails, this component throws. */
@@ -34,13 +44,28 @@ export interface WorldMapProps {
 }
 
 /** Everything that needs MapLibre. It is big, so `MapArea` loads this file after the clues. */
-export default function WorldMap({ pin, onPin, routes, isLoaded, onLoad }: WorldMapProps) {
+export default function WorldMap(props: WorldMapProps) {
+  const { pin, onPin, routes, open, onOpen, popup, isLoaded, onLoad } = props;
   const container = useRef<HTMLDivElement>(null);
   const [map, setMap] = useState<MapLibre | null>(null);
   const [error, setError] = useState<Error | null>(null);
 
-  const place = useEffectEvent(({ lngLat }: MapMouseEvent) => {
+  /** The routes that the player has moved the map on. From then on, it stays where they put it. */
+  const movedOn = useRef<readonly Route[]>(null);
+  const answer = popup ? routes[open ?? -1] : undefined;
+
+  const press = useEffectEvent(({ lngLat, point, target }: MapMouseEvent) => {
     onPin?.({ lat: lngLat.lat, lon: lngLat.lng });
+    if (!onOpen) return;
+    const index = placeAt(target, routes, point);
+    // Whoever presses the sea to close a pop-up wants to see what was under it.
+    if (index === null) movedOn.current = routes;
+    onOpen(index);
+  });
+
+  const hover = useEffectEvent(({ point, target }: MapMouseEvent) => {
+    const canOpen = onOpen !== null && placeAt(target, routes, point) !== null;
+    target.getCanvasContainer().toggleAttribute('data-on-place', canOpen);
   });
 
   const finishLoading = useEffectEvent(onLoad);
@@ -49,7 +74,8 @@ export default function WorldMap({ pin, onPin, routes, isLoaded, onLoad }: World
     if (!container.current) return;
     const created = createMap(container.current);
     // The map listens from its first moment on. Starting after the next render would lose a press.
-    created.on('click', (event) => place(event));
+    created.on('click', (event) => press(event));
+    created.on('mousemove', (event) => hover(event));
 
     const fail = ({ error }: ErrorEvent) => setError(new Error(error.message));
     created.on('error', fail);
@@ -77,13 +103,18 @@ export default function WorldMap({ pin, onPin, routes, isLoaded, onLoad }: World
       return;
     }
 
-    const show = () => showRoutes(map, routes);
+    if (answer) movedOn.current = null;
+    if (movedOn.current === routes) return;
+
+    const show = () =>
+      answer && popup ? showAnswer(map, answer, popup.offsetHeight) : showRoutes(map, routes);
     show();
-    // A smaller window must not lose the flight. But once the player has moved the map, it stays
-    // where they put it. Only their own moves come from an event on the page, which MapLibre leaves
-    // out for the mouse wheel.
+    // A smaller window must not lose the flight, unless the player has moved the map. Only their own
+    // moves come from an event on the page, which MapLibre leaves out for the mouse wheel.
     const letGo = ({ originalEvent }: MapLibreEvent) => {
-      if (originalEvent) map.off('resize', show);
+      if (!originalEvent) return;
+      movedOn.current = routes;
+      map.off('resize', show);
     };
     map.on('resize', show);
     map.on('movestart', letGo);
@@ -93,7 +124,12 @@ export default function WorldMap({ pin, onPin, routes, isLoaded, onLoad }: World
       map.off('movestart', letGo);
       map.off('wheel', letGo);
     };
-  }, [map, isLoaded, routes]);
+  }, [map, isLoaded, routes, answer, popup]);
+
+  useLayoutEffect(() => {
+    if (!map || !isLoaded || !popup || !answer) return;
+    return followPlace(map, popup, answer);
+  }, [map, isLoaded, popup, answer]);
 
   const canPin = onPin !== null;
   useEffect(() => {
@@ -112,11 +148,18 @@ export default function WorldMap({ pin, onPin, routes, isLoaded, onLoad }: World
   return (
     <>
       <div className={canPin ? 'map-canvas can-pin' : 'map-canvas'} ref={container} />
-      {map && <Routes map={map} routes={routes} />}
+      {map && <Routes map={map} routes={routes} open={answer} />}
       {map && onPin && pin && <PlayerPin map={map} at={pin} onMove={onPin} />}
       {map && onPin && <Crosshair map={map} pin={pin} onPin={onPin} />}
     </>
   );
+}
+
+/** Which of these routes leads to the place at this point of the map, if any. */
+function placeAt(map: MapLibre, routes: readonly Route[], point: Point): number | null {
+  const distances = routes.map(({ to }) => onScreen(map, to).dist(point));
+  const nearest = Math.min(...distances);
+  return nearest <= FINGER ? distances.indexOf(nearest) : null;
 }
 
 function createMap(container: HTMLElement): MapLibre {

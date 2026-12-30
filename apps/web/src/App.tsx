@@ -10,10 +10,11 @@ import {
   results,
   type StartedGame,
 } from '@wikiplace/core';
-import { type ReactNode, useCallback, useEffect, useMemo, useRef } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { chooseGame } from './chooseGame.ts';
 import { MapArea } from './map/MapArea.tsx';
 import type { Route } from './map/route.ts';
+import { Answer } from './screens/Answer.tsx';
 import { HowToPlay } from './screens/HowToPlay.tsx';
 import { Reveal } from './screens/Reveal.tsx';
 import { Round } from './screens/Round.tsx';
@@ -78,6 +79,20 @@ function Game({ game, send }: GameProps) {
   const movePin = useCallback((at: LatLon) => send({ type: 'movePin', at }), [send]);
   const routes = useMemo(() => routesOf(game), [game]);
 
+  /** At the end, which answer is open on the map, and the pop-up for it. */
+  const [open, setOpen] = useState<number | null>(null);
+  const [popup, setPopup] = useState<HTMLElement | null>(null);
+  const isFinished = game.phase === 'finished';
+  if (!isFinished && open !== null) setOpen(null);
+  const answer = isFinished && open !== null ? results(game)[open] : undefined;
+
+  useEffect(() => {
+    if (!popup) return;
+    popup.focus({ preventScroll: true });
+    // On a low screen, or with large text, the player may have scrolled past the map.
+    window.scrollTo(0, 0);
+  }, [popup]);
+
   return (
     <Frame
       title={
@@ -96,7 +111,19 @@ function Game({ game, send }: GameProps) {
           pin={isGuessing ? game.pin : null}
           onPin={isGuessing ? movePin : null}
           routes={routes}
-        />
+          open={open}
+          onOpen={isFinished ? setOpen : null}
+          popup={popup}
+        >
+          {answer && (
+            <Answer
+              key={answer.place.id}
+              ref={setPopup}
+              answer={answer}
+              onClose={() => setOpen(null)}
+            />
+          )}
+        </MapArea>
         {game.phase === 'guessing' && (
           <Round
             game={game}
@@ -107,7 +134,14 @@ function Game({ game, send }: GameProps) {
         )}
         {game.phase === 'revealed' && <Reveal game={game} send={send} heading={heading} />}
         {game.phase === 'finished' && (
-          <Summary game={game} send={send} heading={heading} chosen={chosen} />
+          <Summary
+            game={game}
+            send={send}
+            heading={heading}
+            chosen={chosen}
+            open={open}
+            onOpen={setOpen}
+          />
         )}
       </main>
     </Frame>
