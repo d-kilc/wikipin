@@ -17,7 +17,7 @@ const MOST_OF_A_KIND = 2;
 /** Any closer, and one answer would help with the next. */
 const LEAST_KM_APART = 700;
 /** How often to start a day again before giving up. */
-const MOST_TRIES = 300;
+const MOST_TRIES = 10_000;
 
 /**
  * Puts places into days, from well known to hardly known. Every place is used once. It stops when
