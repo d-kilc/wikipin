@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import {
+  answerOf,
   articleLinkOf,
   buyClue,
   cluesOf,
@@ -13,6 +14,7 @@ import {
   puzzle,
   readPin,
   resume,
+  roundOf,
   seaBetween,
   setTextSize,
   whiteInTheAtlantic,
@@ -25,6 +27,11 @@ const SCREENS: Record<string, (page: Page) => Promise<unknown>> = {
   },
   result: (page) => resume(page, 'revealed', 1),
   summary: (page) => resume(page, 'finished', 5),
+  'open answer': async (page) => {
+    await resume(page, 'finished', 5);
+    await roundOf(page, 'Pompeii').click();
+    await expect(answerOf(page)).toBeVisible();
+  },
 };
 
 for (const [name, open] of Object.entries(SCREENS)) {
@@ -83,14 +90,15 @@ for (const { phone, text, ...size } of [
   { phone: 'a small phone with large text', text: '130%', width: 320, height: 568 },
   { phone: 'a small phone on its side', text: '100%', width: 568, height: 320 },
 ]) {
-  test(`${phone} shows what opens in the summary`, async ({ page }) => {
+  test(`${phone} shows the whole answer that opens`, async ({ page }) => {
     await page.setViewportSize(size);
     await resume(page, 'finished', 5);
     await setTextSize(page, text);
 
     for (const { title } of puzzle.rounds) {
-      await page.getByText(title, { exact: true }).click();
+      await roundOf(page, title).click();
       await expect.poll(() => articleLinkOf(page).evaluate(isInSight), title).toBe(true);
+      await expect(answerOf(page).getByRole('heading', { name: title })).toBeInViewport();
     }
   });
 }
@@ -103,10 +111,10 @@ test('the map shows names', async ({ page }) => {
 
 test('rows that open can be told apart in high contrast', async ({ page }) => {
   await page.emulateMedia({ forcedColors: 'active' });
-  await resume(page, 'finished', 5);
+  await resume(page, 'revealed', 1);
 
   const [triangle, background] = await page.evaluate(() => {
-    const row = document.querySelector('.rounds summary') ?? document.body;
+    const row = document.querySelector('.answer summary') ?? document.body;
     return [getComputedStyle(row, '::before'), getComputedStyle(document.documentElement)].map(
       (style) => style.backgroundColor,
     );

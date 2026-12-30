@@ -10,7 +10,7 @@ Last updated: 2026-12-29
 - The site opens on today's game: five rounds with clues to read, clues to buy, a pin and a result, and a total at the end. Until Milestone 3 brings real daily puzzles, it takes turns between two practice puzzles.
 - Each day's game can be played once. The next one comes at midnight, by the player's own calendar. See [decision 8](decisions/008-one-game-a-day.md).
 - `?practice=1` and `?practice=2` open the practice puzzles, which can be played again and again.
-- In the summary, each answer opens to a line about the place and a link to its Wikipedia article.
+- At the end, each of the five answers opens as a pop-up on the map, with a line about the place and a link to its Wikipedia article. See [decision 12](decisions/012-answers-on-the-map.md).
 - Players can share their results as text: the total, an emoji for each round, and a link. A phone opens its share menu, and a computer copies the text.
 - The map shows the names of countries, seas and cities. See [decision 11](decisions/011-labels-for-everyone.md).
 - New players are shown around in their first round, in three short steps. Their browser remembers that they have played. A question mark in the corner explains the same steps at any time.

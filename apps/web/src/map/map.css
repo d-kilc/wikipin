@@ -37,6 +37,10 @@
   cursor: crosshair;
 }
 
+.maplibregl-canvas-container.maplibregl-interactive[data-on-place] {
+  cursor: pointer;
+}
+
 /* The ring goes over everything else on the map. On the canvas itself, parts of it would be hidden. */
 .maplibregl-canvas:focus-visible {
   outline: none;
@@ -250,6 +254,14 @@
 /* The summary shows five at once, so each is small and simply there. */
 .flight.small .target {
   scale: 0.62;
+}
+
+.flight.small[data-state="open"] .target {
+  scale: 0.85;
+}
+
+.flight[data-state="faded"] {
+  opacity: 0.35;
 }
 
 .flight.small .flight-start::before {

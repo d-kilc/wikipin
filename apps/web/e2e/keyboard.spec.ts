@@ -1,5 +1,17 @@
 import { expect, MAP_SERVER, test } from './fixtures.ts';
-import { aboutOf, cluesOf, helpOf, mainHeadingOf, mapOf, pinOf, readPin } from './play.ts';
+import {
+  aboutOf,
+  answerOf,
+  articleLinkOf,
+  cluesOf,
+  helpOf,
+  mainHeadingOf,
+  mapOf,
+  pinOf,
+  readPin,
+  resume,
+  roundOf,
+} from './play.ts';
 
 test('can be played with only the keyboard', async ({ page }) => {
   await page.goto('/');
@@ -48,6 +60,27 @@ test('can be played with only the keyboard', async ({ page }) => {
 
   await expect(mainHeadingOf(page)).toHaveText('Thanks for Playing!');
   await expect(mainHeadingOf(page)).toBeFocused();
+});
+
+test('an answer takes the keyboard, and gives it back', async ({ page }) => {
+  await resume(page, 'finished', 5);
+  const round = roundOf(page, 'Robben Island');
+  await round.focus();
+
+  await page.keyboard.press('Enter');
+  await expect(answerOf(page)).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(articleLinkOf(page)).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(answerOf(page)).toHaveCount(0);
+  await expect(round).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Close' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(round).toBeFocused();
 });
 
 test('holding Enter presses a button only once', async ({ page }) => {

@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures.ts';
-import { gapBetweenAnswers, mapOf, pinOf, pressMap, readPin, resume } from './play.ts';
+import { gapBetweenAnswers, mapOf, pinOf, pressMap, readPin, resume, spotOf } from './play.ts';
 
 test('the pin can be dragged', async ({ page }) => {
   await page.goto('/');
@@ -58,6 +58,20 @@ test('the map stays where the wheel moved it', async ({ page }) => {
   await page.setViewportSize({ width: 1000, height: 560 });
   await page.waitForTimeout(300);
   expect(await gapBetweenAnswers(page)).toBe(zoomedIn);
+});
+
+test('the mouse shows which places can be opened', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await resume(page, 'finished', 5);
+  await expect(mapOf(page)).toBeVisible();
+  const cursorAt = async (x: number, y: number) => {
+    await page.mouse.move(x, y);
+    return mapOf(page).evaluate((map) => getComputedStyle(map).cursor);
+  };
+
+  const { x, y } = await spotOf(page, 2);
+  expect(await cursorAt(x, y)).toBe('pointer');
+  expect(await cursorAt(x + 60, y)).toBe('grab');
 });
 
 test('a computer copies the results, even if it has a share menu', async ({ page }) => {
