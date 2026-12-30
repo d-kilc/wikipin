@@ -5,25 +5,25 @@ import { isVaried, makeDays, type Playable } from './days.ts';
 import type { Kind } from './kinds.ts';
 
 const CORNERS = [
-  { continents: ['Europe'], lat: 48, lon: 8 },
-  { continents: ['Asia'], lat: 25, lon: 100 },
-  { continents: ['Africa'], lat: 0, lon: 25 },
-  { continents: ['South America'], lat: -15, lon: -60 },
-  { continents: ['Europe', 'Asia'], lat: 62, lon: 95 },
+  { continent: 'Europe', lat: 48, lon: 8 },
+  { continent: 'Asia', lat: 25, lon: 100 },
+  { continent: 'Africa', lat: 0, lon: 25 },
+  { continent: 'South America', lat: -15, lon: -60 },
+  { continent: 'Asia', lat: 62, lon: 95 },
 ];
 const KINDS: Kind[] = ['ruin', 'battle', 'island', 'nature'];
 
 /** Made-up places all over the world. The first ones are the best known. */
 const world = (howMany: number): Playable[] =>
   Array.from({ length: howMany }, (_, i) => {
-    const { continents, lat, lon } = CORNERS[i % CORNERS.length] ?? {
-      continents: [],
+    const { continent, lat, lon } = CORNERS[i % CORNERS.length] ?? {
+      continent: '',
       lat: 0,
       lon: 0,
     };
     return {
       id: `Q${i}`,
-      continents,
+      continent,
       lat: lat + (i % 7),
       lon: lon + (i % 11),
       kinds: [KINDS[i % KINDS.length] ?? 'ruin'],
@@ -80,7 +80,7 @@ describe('isVaried', () => {
     expect(isVaried(good)).toBe(true);
     const twoContinents = good.map((place, i) => ({
       ...place,
-      continents: [i % 2 ? 'Europe' : 'Asia'],
+      continent: i % 2 ? 'Europe' : 'Asia',
     }));
     expect(isVaried(twoContinents)).toBe(false);
   });

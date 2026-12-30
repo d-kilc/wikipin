@@ -36,7 +36,7 @@ describe('makeRounds', () => {
         lat: -13,
         lon: -72,
         kinds: ['ruin'],
-        continents: ['South America'],
+        continent: 'South America',
         fame: 3000,
         place: {
           id: 'Q1',
@@ -50,6 +50,24 @@ describe('makeRounds', () => {
           extraClues: ['Inca', 'Ruins in Peru', 'Tourism in Peru'],
         },
       },
+    ]);
+  });
+
+  it('asks the nearest place when a country is on two continents', () => {
+    const at = (lon: number, ...continents: string[]) => ({ ...citadel, lon, continents });
+    const places = [
+      at(10, 'Europe'),
+      at(100, 'Asia'),
+      at(30, 'Europe', 'Asia'),
+      at(90, 'Eurasia', 'Europe', 'Asia'),
+      at(110),
+    ];
+    expect(makeRounds({ areas, places }).map(({ continent }) => continent)).toEqual([
+      'Europe',
+      'Asia',
+      'Europe',
+      'Asia',
+      'Asia',
     ]);
   });
 

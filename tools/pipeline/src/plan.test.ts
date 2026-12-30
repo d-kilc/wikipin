@@ -14,7 +14,7 @@ const makeRounds = (howMany: number): Round[] =>
       ...point,
       id: `Q${i + 1}`,
       kinds: [KINDS[i % 4] ?? 'ruin'],
-      continents: [CONTINENTS[i % 5] ?? ''],
+      continent: CONTINENTS[i % 5] ?? '',
       fame: howMany - i,
       place: {
         ...point,

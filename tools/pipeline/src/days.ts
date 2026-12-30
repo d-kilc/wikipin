@@ -7,8 +7,7 @@ export interface Playable {
   lat: number;
   lon: number;
   kinds: readonly Kind[];
-  /** The continents of its country. Russia has two. */
-  continents: readonly string[];
+  continent: string;
   /** How well known it is. Only the order matters. */
   fame: number;
 }
@@ -63,10 +62,7 @@ function makeDay<Place extends Playable>(
 
 /** Whether five places are different enough from each other, and far enough apart. */
 export function isVaried(day: readonly Playable[]): boolean {
-  // A country on two continents doesn't say which one a place is on, so it doesn't count.
-  const continents = new Set(
-    day.flatMap(({ continents }) => (continents.length === 1 ? continents : [])),
-  );
+  const continents = new Set(day.map(({ continent }) => continent));
   const kinds = day.map(({ kinds }) => kinds[0]);
   const isMixed = kinds.every((a) => kinds.filter((b) => a === b).length <= MOST_OF_A_KIND);
   const isFarApart = day.every((a, i) =>

@@ -1,4 +1,4 @@
-import type { Place } from '@wikiplace/core';
+import { distanceKm, type Place } from '@wikiplace/core';
 import type { Candidate } from './candidates.ts';
 import { chooseClues } from './choose.ts';
 import { type Clue, judgeOf } from './clues.ts';
@@ -18,15 +18,16 @@ export const isForTrying = ({ id }: { id: string }): boolean => id.endsWith('0')
 export function makeRounds({ areas, places }: Pick<Collected, 'areas' | 'places'>): Round[] {
   const judge = judgeOf(areas, places);
   const howCommon = countClues(places);
+  const continentOf = findContinents(places);
 
   return places
     .filter((place) => isFit(place, areas))
     .flatMap((place) => {
       const clues = chooseClues(judge(place), howCommon);
       if (!clues) return [];
-      const { id, title, description, lat, lon, kinds, continents } = place;
+      const { id, title, description, lat, lon, kinds } = place;
       return {
-        ...{ id, lat, lon, kinds, continents },
+        ...{ id, lat, lon, kinds, continent: continentOf(place) },
         // Some places are read about a lot in one language, others are known all over the world.
         fame: place.views * place.languages,
         place: {
@@ -36,6 +37,27 @@ export function makeRounds({ areas, places }: Pick<Collected, 'areas' | 'places'
         },
       };
     });
+}
+
+const CONTINENTS = /^(Africa|Antarctica|Asia|Europe|North America|Oceania|South America)$/;
+
+/**
+ * Finds the continent of a place. Its country may be on two, like Russia, and at sea there is none.
+ * Then the nearest place with only one decides.
+ */
+function findContinents(places: readonly Candidate[]): (place: Candidate) => string {
+  const known = ({ continents }: Candidate) => continents.filter((name) => CONTINENTS.test(name));
+  const sure = places.filter((place) => known(place).length === 1);
+
+  return (place) => {
+    const [first, second] = known(place);
+    if (first && !second) return first;
+    let nearest: Candidate | undefined;
+    for (const other of sure) {
+      if (!nearest || distanceKm(place, other) < distanceKm(place, nearest)) nearest = other;
+    }
+    return nearest ? (known(nearest)[0] ?? '') : '';
+  };
 }
 
 /** Counts how many places have a clue. "Buildings completed in 1632" counts for every year. */
