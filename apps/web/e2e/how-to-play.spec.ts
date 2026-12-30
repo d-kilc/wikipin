@@ -80,7 +80,7 @@ for (const { phone, text, ...size } of [
     const title = dialogOf(page).getByRole('heading', { level: 2 });
     await expect.poll(() => title.evaluate(isInSight)).toBe(true);
     await dialogOf(page).evaluate((dialog) => dialog.scrollTo(0, dialog.scrollHeight));
-    const end = dialogOf(page).getByText('starts every day at midnight');
+    const end = dialogOf(page).getByRole('link', { name: 'About the game' });
     await expect.poll(() => end.evaluate(isInSight)).toBe(true);
     await expect(closeOf(page)).toBeInViewport({ ratio: 1 });
 

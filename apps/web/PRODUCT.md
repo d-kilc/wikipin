@@ -34,7 +34,7 @@ The clues are real category names: vague, odd and true, such as "Penguin colonie
 
 - Each round starts with three clues. Up to three more can be bought, and each one lowers what the round is worth: 1,000, 850, 700, then 500 points.
 - The map shows shores, rivers, borders and roads. Players can turn on labels, which cost no points. The summary and the shared results then say "with labels".
-- The map's credits must stay visible.
+- The map's credits must stay visible. The About page credits everyone whose work the game uses, and says what is saved.
 - The words in use are **clue**, **pin**, **round** and **points**. A clue that can be bought is a **hint**. The names on the map are **labels**.
 - No accounts, ads, third-party scripts or personal data.
 - The first screen needs less than 100 KB of compressed JavaScript. The map loads after the clues.

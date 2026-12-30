@@ -65,6 +65,9 @@ function Dialog({ onClose }: { onClose: () => void }) {
         </ol>
         <p>Too hard? Turn on the labels on the map. They cost no points.</p>
         <p>A game has {RULES.roundsPerDay} rounds. A new one starts every day at midnight.</p>
+        <p>
+          <a href="/about">About the game and its sources</a>
+        </p>
         <Actions>
           <button className="button main-button" type="button" onClick={close}>
             Got it

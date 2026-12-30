@@ -25,9 +25,9 @@ What is left to build, and in which order. [STATUS.md](STATUS.md) says what work
 
 ## Milestone 2: a live site to test
 
-- [ ] Find out which kind of AWS account this is. That decides whether CloudFront's Free plan is possible, or what the alternative costs.
-- [ ] Write a short plan with costs, for the owner's OK
-- [ ] An About page: credits for Wikipedia and the map, no affiliation with the Wikimedia Foundation, what the browser saves, and the contact address
+- [x] Find out which kind of AWS account this is. It isn't on the Free Tier, so CloudFront's Free plan is possible.
+- [x] Write a short plan with costs, for the owner's OK
+- [x] An About page: credits for Wikipedia and the map, no affiliation with the Wikimedia Foundation, what the browser saves, and the contact address
 - [ ] Budget alerts at $1, $5 and $10, before anything else in AWS
 - [ ] `infra/`: a private bucket, CloudFront with a firewall, and strict security headers, all in CDK
 - [ ] Deploy from GitHub with short-lived credentials, only after the owner approves it there. Afterwards, check automatically that the site works.
