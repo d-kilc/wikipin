@@ -49,6 +49,37 @@ export const KINDS = {
     'music festival': 'Q868557',
     stadium: 'Q483110',
   },
+  outdoors: {
+    mountain: 'Q8502',
+    lake: 'Q23397',
+    park: 'Q22698',
+    zoo: 'Q43501',
+    'botanical garden': 'Q167346',
+    beach: 'Q40080',
+    canyon: 'Q150784',
+    glacier: 'Q35666',
+    spring: 'Q124714',
+    'ski resort': 'Q130003',
+    'racing track': 'Q2338524',
+    mine: 'Q820477',
+  },
+  'city life': {
+    skyscraper: 'Q11303',
+    hotel: 'Q27686',
+    theatre: 'Q24354',
+    library: 'Q7075',
+    university: 'Q3918',
+    airport: 'Q1248784',
+    'railway station': 'Q55488',
+    'shopping centre': 'Q11315',
+    square: 'Q174782',
+  },
+  memorial: {
+    monument: 'Q4989906',
+    cemetery: 'Q39614',
+    pyramid: 'Q12516',
+    memorial: 'Q5003624',
+  },
 } as const;
 
 export type Kind = keyof typeof KINDS;

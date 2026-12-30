@@ -48,7 +48,7 @@ export function connect(folder: string, { fetch, now, wait }: World = realWorld)
   const askUntilAnswered = async (url: string): Promise<unknown> => {
     for (let tries = 1; ; tries++) {
       const response = await askOnce(url);
-      const answer = response.ok ? ((await response.json()) as { error?: { code: string } }) : null;
+      const answer = response.ok ? await readAnswer(response) : null;
       const code = answer?.error?.code;
       if (response.ok && !code) return answer;
 
@@ -80,6 +80,15 @@ export function connect(folder: string, { fetch, now, wait }: World = realWorld)
       return answer;
     },
   };
+}
+
+/** Wikidata starts to answer before it is done, so a question that takes too long ends in the middle. */
+async function readAnswer(response: Response): Promise<{ error?: { code: string } }> {
+  try {
+    return (await response.json()) as { error?: { code: string } };
+  } catch {
+    return { error: { code: 'incomplete answer' } };
+  }
 }
 
 function read(file: string): unknown {

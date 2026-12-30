@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { findPlaces, lookUp, readPoint, readYear } from './wikidata.ts';
+import { findPlaces, lookUp, lookUpNames, readPoint, readYear } from './wikidata.ts';
 import type { Wikimedia } from './wikimedia.ts';
 
 type Row = Record<string, string>;
@@ -76,6 +76,21 @@ describe('lookUp', () => {
       Array.from({ length: 400 }, (_, i) => `Q${i}`),
     );
     expect(asked.length).toBe(3);
+  });
+});
+
+describe('lookUpNames', () => {
+  it('reads the description and all other names', async () => {
+    const { wikimedia } = pretend({
+      VALUES: [
+        { item: entity('Q43332'), description: 'ancient Roman city', aliases: 'Pompeji|Pompeya' },
+        { item: entity('Q1'), aliases: '' },
+      ],
+    });
+    expect([...(await lookUpNames(wikimedia, ['Q43332', 'Q1']))]).toEqual([
+      ['Q43332', { description: 'ancient Roman city', aliases: ['Pompeji', 'Pompeya'] }],
+      ['Q1', { description: '', aliases: [] }],
+    ]);
   });
 });
 

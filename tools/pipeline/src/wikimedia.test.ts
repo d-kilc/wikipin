@@ -101,6 +101,13 @@ describe('connect', () => {
     expect(readdirSync(folder)).toEqual([]);
   });
 
+  it('does not save an answer that ends in the middle', async () => {
+    const { wikimedia, asked } = pretend(new Response('{"results": [{"name"'));
+    await expect(wikimedia.ask(PAGE)).rejects.toThrow('incomplete answer');
+    expect(asked.length).toBe(1);
+    expect(readdirSync(folder)).toEqual([]);
+  });
+
   it('goes on after a request that failed', async () => {
     const { wikimedia } = pretend(new Response('', { status: 404 }));
     await expect(wikimedia.ask(PAGE)).rejects.toThrow('404');

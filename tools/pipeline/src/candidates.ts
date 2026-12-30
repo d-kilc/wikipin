@@ -1,5 +1,6 @@
+import { distanceKm } from '@wikiplace/core';
 import type { Kind } from './kinds.ts';
-import type { Facts, Found } from './wikidata.ts';
+import type { Facts, Found, Names } from './wikidata.ts';
 import type { Article } from './wikipedia.ts';
 
 /** Everything we know about a place that could become a round. */
@@ -15,26 +16,29 @@ export interface Candidate extends Facts {
 }
 
 /** Wikipedia and Wikidata may disagree by this much. Beyond that, one of them is wrong. */
-const MOST_DEGREES_APART = 0.5;
+const MOST_KM_APART = 50;
 
 /** Puts together what the two sites say. Returns nothing for a place that isn't known well enough. */
 export function toCandidate(
   { id, title, kinds, languages }: Found,
   facts: Facts | undefined,
+  names: Names | undefined,
   article: Article | undefined,
 ): Candidate | null {
-  if (!facts || !article?.description || article.categories.length === 0) return null;
+  if (!facts || !article || article.categories.length === 0) return null;
+  const description = names?.description || article.description;
+  if (!description) return null;
 
   // Wikipedia's points are checked by more people. For events it often has none.
   const { lat, lon } = article.lat === null ? facts : article;
   if (lat === null || lon === null) return null;
-  const isDisputed =
-    Math.abs(lat - facts.lat) > MOST_DEGREES_APART ||
-    // At the poles, all lines of longitude meet. Around the date line, 179 is next to -179.
-    Math.abs(((lon - facts.lon + 540) % 360) - 180) * Math.cos((lat * Math.PI) / 180) >
-      MOST_DEGREES_APART;
-  if (isDisputed) return null;
+  if (distanceKm({ lat, lon }, facts) > MOST_KM_APART) return null;
 
-  const { description, views, names, categories } = article;
-  return { ...facts, id, title, description, lat, lon, kinds, languages, views, names, categories };
+  return {
+    ...facts,
+    ...{ id, title, description, lat, lon, kinds, languages },
+    views: article.views,
+    names: [...new Set([...article.names, ...(names?.aliases ?? [])])],
+    categories: article.categories,
+  };
 }

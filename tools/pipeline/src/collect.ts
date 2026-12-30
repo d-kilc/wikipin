@@ -4,35 +4,34 @@
  *
  * It only reports numbers. The owner plays too, and any name on the screen could be an answer.
  */
-import { writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { findAreas } from './areas.ts';
 import { toCandidate } from './candidates.ts';
-import { findPlaces, lookUp } from './wikidata.ts';
+import { RAW, writeCollected } from './content.ts';
+import { findPlaces, lookUp, lookUpNames } from './wikidata.ts';
 import { connect } from './wikimedia.ts';
 import { readArticles } from './wikipedia.ts';
 
-/** Git ignores this folder here. It is a private repo of its own. */
-const CONTENT = fileURLToPath(new URL('../../../content/', import.meta.url));
-
-const wikimedia = connect(`${CONTENT}raw`);
+const wikimedia = connect(RAW);
 
 console.log('Looking for places. The first time takes about 20 minutes.');
 const found = await findPlaces(wikimedia);
 console.log(`${found.length} places are known in enough languages.`);
 
-const facts = await lookUp(
-  wikimedia,
-  found.map(({ id }) => id),
-);
+const ids = found.map(({ id }) => id);
+const facts = await lookUp(wikimedia, ids);
+const names = await lookUpNames(wikimedia, ids);
 console.log(`${facts.size} of them are on Earth.`);
 
 const articles = await readArticles(
   wikimedia,
   found.filter(({ id }) => facts.has(id)).map(({ title }) => title),
 );
-const candidates = found
-  .map((place) => toCandidate(place, facts.get(place.id), articles.get(place.title)))
+const places = found
+  .map((place) =>
+    toCandidate(place, facts.get(place.id), names.get(place.id), articles.get(place.title)),
+  )
   .filter((place) => place !== null);
 
-writeFileSync(`${CONTENT}places.json`, `${JSON.stringify(candidates, null, 1)}\n`);
-console.log(`${candidates.length} have everything that a round needs. Saved.`);
+const areas = await findAreas(wikimedia);
+writeCollected({ date: new Date().toISOString().slice(0, 10), areas, places });
+console.log(`${places.length} have everything that a round needs. Saved.`);

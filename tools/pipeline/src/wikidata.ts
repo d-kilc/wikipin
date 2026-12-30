@@ -30,15 +30,21 @@ export interface Facts {
   inside: string[];
 }
 
+export interface Names {
+  /** Empty when nobody has written one. */
+  description: string;
+  aliases: string[];
+}
+
 const answerSchema = z.object({
   results: z.object({
     bindings: z.array(z.record(z.string(), z.object({ value: z.string() }))),
   }),
 });
 
-type Row = Record<string, string | undefined>;
+export type Row = Record<string, string | undefined>;
 
-async function query(wikimedia: Wikimedia, sparql: string): Promise<Row[]> {
+export async function query(wikimedia: Wikimedia, sparql: string): Promise<Row[]> {
   const parameters = new URLSearchParams({ format: 'json', query: sparql.replace(/\s+/g, ' ') });
   const answer = await wikimedia.ask(`https://query.wikidata.org/sparql?${parameters}`);
   return answerSchema
@@ -128,6 +134,32 @@ export async function lookUp(
     }
   }
   return facts;
+}
+
+/** Looks up what else places are called, and what they are in a few words. */
+export async function lookUpNames(
+  wikimedia: Wikimedia,
+  ids: readonly string[],
+): Promise<Map<string, Names>> {
+  const names = new Map<string, Names>();
+
+  for (let start = 0; start < ids.length; start += BATCH) {
+    const items = ids.slice(start, start + BATCH).map((id) => `wd:${id}`);
+    const rows = await query(
+      wikimedia,
+      `SELECT ?item (SAMPLE(?text) AS ?description)
+        (GROUP_CONCAT(DISTINCT ?alias; separator="${SEPARATOR}") AS ?aliases)
+      WHERE {
+        VALUES ?item { ${items.join(' ')} }
+        OPTIONAL { ?item schema:description ?text. FILTER(LANG(?text) = "en") }
+        OPTIONAL { ?item skos:altLabel ?alias. FILTER(LANG(?alias) = "en") }
+      } GROUP BY ?item`,
+    );
+    for (const { item = '', description = '', aliases } of rows) {
+      names.set(idOf(item), { description, aliases: readList(aliases) });
+    }
+  }
+  return names;
 }
 
 const idOf = (address: string) => address.slice(address.lastIndexOf('/') + 1);
