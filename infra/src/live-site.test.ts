@@ -4,7 +4,10 @@ import { problemsOf } from './live-site.ts';
 
 const address = 'https://site.example.com';
 const bucket = 'files';
+const puzzleBucket = 'days';
+const now = new Date('2027-02-27T12:00:00Z');
 const page = '<script type="module" src="/assets/index-abc.js"></script>';
+const site = { address, bucket, puzzleBucket, page, now };
 
 type Answer = { status: number; headers?: Record<string, string>; body?: string };
 
@@ -26,7 +29,11 @@ const siteWith = (changes: Record<string, Partial<Answer>> = {}) => {
     [`${address}/`]: file('text/html', page),
     [`${address}/?list-type=2`]: file('text/html', page),
     [`${address}/about`]: file('text/html', 'About'),
-    [`${address}/puzzles/practice-1.json`]: file('application/json', '{}'),
+    [`${address}/practice/1.json`]: file('application/json', '{}'),
+    [`${address}/puzzles/2027-02-27.json`]: file('application/json', '{}', 'public, max-age=3600'),
+    [`${address}/puzzles/2027-03-02.json`]: { status: 404 },
+    [`${address}/puzzles/2027%2D03%2D02.json`]: { status: 404 },
+    [`${address}/puzzles%2F2027-03-02.json`]: { status: 404 },
     [`${address}/assets/index-abc.js`]: file(
       'text/javascript',
       '',
@@ -35,6 +42,7 @@ const siteWith = (changes: Record<string, Partial<Answer>> = {}) => {
     [`${address}/nothing-here`]: { status: 404 },
     'http://site.example.com': { status: 301, headers: { location: `${address}/` } },
     'https://files.s3.us-east-1.amazonaws.com/index.html': { status: 403 },
+    'https://days.s3.us-east-1.amazonaws.com/puzzles/2027-03-02.json': { status: 403 },
   };
 
   return async (url: string | URL | Request) => {
@@ -46,7 +54,7 @@ const siteWith = (changes: Record<string, Partial<Answer>> = {}) => {
 };
 
 test('finds nothing wrong with a site that works', async () => {
-  expect(await problemsOf({ address, bucket, page }, siteWith())).toEqual([]);
+  expect(await problemsOf(site, siteWith())).toEqual([]);
 });
 
 test.each<[string, Record<string, Partial<Answer>>, RegExp]>([
@@ -63,9 +71,29 @@ test.each<[string, Record<string, Partial<Answer>>, RegExp]>([
   [
     'has an open bucket',
     { 'https://files.s3.us-east-1.amazonaws.com/index.html': { status: 200 } },
-    /Straight from the bucket: got 200/,
+    /index.html, straight from the bucket: got 200/,
+  ],
+  [
+    'has no puzzle today',
+    { [`${address}/puzzles/2027-02-27.json`]: { status: 403 } },
+    /2027-02-27.json status: got 403/,
+  ],
+  [
+    'hands out a future puzzle',
+    { [`${address}/puzzles/2027-03-02.json`]: { status: 200 } },
+    /A future puzzle at .*2027-03-02.json: got 200/,
+  ],
+  [
+    'hands out a future puzzle at a disguised address',
+    { [`${address}/puzzles/2027%2D03%2D02.json`]: { status: 200 } },
+    /A future puzzle at .*2027%2D03%2D02.json: got 200/,
+  ],
+  [
+    'has an open bucket of puzzles',
+    { 'https://days.s3.us-east-1.amazonaws.com/puzzles/2027-03-02.json': { status: 200 } },
+    /2027-03-02.json, straight from the bucket: got 200/,
   ],
 ])('notices when the site %s', async (_, changes, problem) => {
-  const problems = await problemsOf({ address, bucket, page }, siteWith(changes));
+  const problems = await problemsOf(site, siteWith(changes));
   expect(problems.join('\n')).toMatch(problem);
 });

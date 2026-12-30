@@ -1,19 +1,23 @@
 import { App } from 'aws-cdk-lib';
-import { Match, Template } from 'aws-cdk-lib/assertions';
+import { Template } from 'aws-cdk-lib/assertions';
 import { describe, expect, test } from 'vitest';
 import { BudgetStack } from './budget-stack.ts';
+import { puzzleCode } from './edge.ts';
 import { SiteStack } from './site-stack.ts';
 
 const env = { region: 'us-east-1' };
 const budget = Template.fromStack(new BudgetStack(new App(), 'Budget', { env }));
 const site = Template.fromStack(new SiteStack(new App(), 'Site', { env }));
 
-const idOf = (type: string): string => {
-  const [id, ...others] = Object.keys(site.findResources(type));
-  if (!id || others.length > 0) throw new Error(`There should be exactly one ${type}`);
+/** The one resource of this type, or the one whose name starts like this. */
+const idOf = (type: string, name = ''): string => {
+  const ids = Object.keys(site.findResources(type)).filter((id) => id.startsWith(name));
+  const [id] = ids;
+  if (!id || ids.length > 1) throw new Error(`There should be exactly one ${type} ${name}`);
   return id;
 };
-const propertiesOf = (type: string) => site.findResources(type)[idOf(type)]?.Properties;
+const propertiesOf = (type: string, name?: string) =>
+  site.findResources(type)[idOf(type, name)]?.Properties;
 
 test('an email goes out at $1, $5 and $10', () => {
   const [{ Properties }] = Object.values(budget.findResources('AWS::Budgets::Budget')) as [
@@ -39,9 +43,17 @@ test('an email goes out at $1, $5 and $10', () => {
   );
 });
 
-describe('the bucket', () => {
+test('there are two buckets, so that no address of the site can lead to a puzzle', () => {
+  site.resourceCountIs('AWS::S3::Bucket', 2);
+});
+
+describe.each([
+  ['Files', ['s3:GetObject', 's3:ListBucket']],
+  // Nobody can find out which days are ready.
+  ['Puzzles', ['s3:GetObject']],
+])('the bucket called %s', (name, rights) => {
   test('is private, encrypted and keeps old versions', () => {
-    expect(propertiesOf('AWS::S3::Bucket')).toMatchObject({
+    expect(propertiesOf('AWS::S3::Bucket', name)).toMatchObject({
       PublicAccessBlockConfiguration: {
         BlockPublicAcls: true,
         BlockPublicPolicy: true,
@@ -58,15 +70,18 @@ describe('the bucket', () => {
   });
 
   test('stays when the rest is taken down', () => {
-    site.hasResource('AWS::S3::Bucket', { DeletionPolicy: 'Retain' });
+    const bucket = site.findResources('AWS::S3::Bucket')[idOf('AWS::S3::Bucket', name)];
+    expect(bucket?.DeletionPolicy).toBe('Retain');
   });
 
   test('lets in nobody but this one distribution, and only to read', () => {
-    const statements: Statement[] = propertiesOf('AWS::S3::BucketPolicy').PolicyDocument.Statement;
+    const policy = propertiesOf('AWS::S3::BucketPolicy', name);
+    expect(policy.Bucket).toEqual({ Ref: idOf('AWS::S3::Bucket', name) });
+    const statements: Statement[] = policy.PolicyDocument.Statement;
     type Statement = { Effect: string; Action: string[]; Principal: object; Condition: object };
     const allowed = statements.filter(({ Effect }) => Effect === 'Allow');
 
-    expect(allowed.flatMap(({ Action }) => Action)).toEqual(['s3:GetObject', 's3:ListBucket']);
+    expect(allowed.flatMap(({ Action }) => Action)).toEqual(rights);
     for (const { Principal, Condition } of allowed) {
       expect(Principal).toEqual({ Service: 'cloudfront.amazonaws.com' });
       expect(JSON.stringify(Condition)).toContain('AWS:SourceArn');
@@ -75,26 +90,62 @@ describe('the bucket', () => {
   });
 
   test('refuses connections without encryption', () => {
-    site.hasResourceProperties('AWS::S3::BucketPolicy', {
-      PolicyDocument: {
-        Statement: Match.arrayWith([
-          Match.objectLike({
-            Effect: 'Deny',
-            Action: 's3:*',
-            Principal: { AWS: '*' },
-            Condition: { Bool: { 'aws:SecureTransport': 'false' } },
-          }),
-        ]),
-      },
-    });
+    expect(propertiesOf('AWS::S3::BucketPolicy', name).PolicyDocument.Statement).toContainEqual(
+      expect.objectContaining({
+        Effect: 'Deny',
+        Action: 's3:*',
+        Principal: { AWS: '*' },
+        Condition: { Bool: { 'aws:SecureTransport': 'false' } },
+      }),
+    );
   });
 });
 
 describe('the site', () => {
   const { DistributionConfig: config } = propertiesOf('AWS::CloudFront::Distribution');
 
+  /** What happens to pages and other files, and what happens to puzzles. */
+  const behaviors = [config.DefaultCacheBehavior, ...config.CacheBehaviors];
+
   test('is only served over HTTPS', () => {
-    expect(config.DefaultCacheBehavior.ViewerProtocolPolicy).toBe('redirect-to-https');
+    for (const { ViewerProtocolPolicy } of behaviors) {
+      expect(ViewerProtocolPolicy).toBe('redirect-to-https');
+    }
+  });
+
+  test('gets puzzles, and nothing else, from their own bucket', () => {
+    const originOf = (bucket: string) =>
+      config.Origins.find(({ DomainName }: { DomainName: object }) =>
+        JSON.stringify(DomainName).includes(idOf('AWS::S3::Bucket', bucket)),
+      ).Id;
+
+    expect(
+      behaviors.map(({ PathPattern, TargetOriginId }) => [PathPattern, TargetOriginId]),
+    ).toEqual([
+      [undefined, originOf('Files')],
+      ['/puzzles/*', originOf('Puzzles')],
+    ]);
+  });
+
+  test('looks at the day before it hands out a puzzle', () => {
+    type Association = { EventType: string; FunctionARN: unknown };
+    const functions = behaviors.map(({ FunctionAssociations }) =>
+      Object.fromEntries(
+        FunctionAssociations.map(({ EventType, FunctionARN }: Association) => [
+          EventType,
+          FunctionARN,
+        ]),
+      ),
+    );
+    const called = (name: string) => ({
+      'Fn::GetAtt': [idOf('AWS::CloudFront::Function', name), 'FunctionARN'],
+    });
+
+    expect(functions).toEqual([
+      { 'viewer-request': called('FindPage'), 'viewer-response': called('AddHeaders') },
+      { 'viewer-request': called('OnlyOpenDays'), 'viewer-response': called('AddHeaders') },
+    ]);
+    expect(propertiesOf('AWS::CloudFront::Function', 'OnlyOpenDays').FunctionCode).toBe(puzzleCode);
   });
 
   test('shows the game at its main address, and never a list of files', () => {
@@ -109,10 +160,12 @@ describe('the site', () => {
 
   test('uses nothing that the Free plan leaves out', () => {
     // AWS's own rules have fixed ids. Ours would be resources of this stack.
-    expect(config.DefaultCacheBehavior.CachePolicyId).toBeTypeOf('string');
-    expect(config.DefaultCacheBehavior.ResponseHeadersPolicyId).toBeTypeOf('string');
-    expect(config.DefaultCacheBehavior.ForwardedValues).toBeUndefined();
-    expect(config.CacheBehaviors ?? []).toEqual([]);
+    for (const { CachePolicyId, ResponseHeadersPolicyId, ForwardedValues } of behaviors) {
+      expect(CachePolicyId).toBeTypeOf('string');
+      expect(ResponseHeadersPolicyId).toBeTypeOf('string');
+      expect(ForwardedValues).toBeUndefined();
+    }
+    expect(behaviors.length).toBeLessThanOrEqual(5);
     expect(config.Logging).toBeUndefined();
     expect(propertiesOf('AWS::WAFv2::WebACL').Rules.length).toBeLessThanOrEqual(5);
   });
@@ -146,8 +199,8 @@ test('the firewall blocks known attacks and floods', () => {
 
 describe('GitHub', () => {
   test('gets in only from main, with a job that the owner has approved', () => {
-    const [statement, ...others] =
-      propertiesOf('AWS::IAM::Role').AssumeRolePolicyDocument.Statement;
+    const [statement, ...others] = propertiesOf('AWS::IAM::Role', 'Uploader')
+      .AssumeRolePolicyDocument.Statement;
     expect(others).toEqual([]);
     expect(statement.Action).toBe('sts:AssumeRoleWithWebIdentity');
     expect(statement.Condition).toEqual({
@@ -161,12 +214,14 @@ describe('GitHub', () => {
   });
 
   test('can only add files to this bucket and refresh this site', () => {
-    const { Statement } = propertiesOf('AWS::IAM::Policy').PolicyDocument;
+    const { Statement } = propertiesOf('AWS::IAM::Policy', 'Uploader').PolicyDocument;
     expect(Statement).toEqual([
       {
         Effect: 'Allow',
         Action: 's3:PutObject',
-        Resource: { 'Fn::Join': ['', [{ 'Fn::GetAtt': [idOf('AWS::S3::Bucket'), 'Arn'] }, '/*']] },
+        Resource: {
+          'Fn::Join': ['', [{ 'Fn::GetAtt': [idOf('AWS::S3::Bucket', 'Files'), 'Arn'] }, '/*']],
+        },
       },
       {
         Effect: 'Allow',
@@ -175,6 +230,37 @@ describe('GitHub', () => {
       },
     ]);
     expect(JSON.stringify(Statement[1].Resource)).toContain(idOf('AWS::CloudFront::Distribution'));
-    expect(propertiesOf('AWS::IAM::Role').ManagedPolicyArns).toBeUndefined();
+    expect(propertiesOf('AWS::IAM::Role', 'Uploader').ManagedPolicyArns).toBeUndefined();
+  });
+});
+
+describe('the private repo with the puzzles', () => {
+  const role = propertiesOf('AWS::IAM::Role', 'PuzzleUploader');
+
+  test('gets in only from its own main branch', () => {
+    const [statement, ...others] = role.AssumeRolePolicyDocument.Statement;
+    expect(others).toEqual([]);
+    expect(statement.Action).toBe('sts:AssumeRoleWithWebIdentity');
+    expect(statement.Condition).toEqual({
+      StringEquals: {
+        'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
+        'token.actions.githubusercontent.com:sub':
+          'repo:d-kilc@59614787/daily-puzzles@1518295282:ref:refs/heads/main',
+        'token.actions.githubusercontent.com:ref': 'refs/heads/main',
+      },
+    });
+  });
+
+  test('can only add puzzles', () => {
+    const { Statement } = propertiesOf('AWS::IAM::Policy', 'PuzzleUploader').PolicyDocument;
+    const bucket = { 'Fn::GetAtt': [idOf('AWS::S3::Bucket', 'Puzzles'), 'Arn'] };
+    expect(Statement).toEqual([
+      {
+        Effect: 'Allow',
+        Action: 's3:PutObject',
+        Resource: { 'Fn::Join': ['', [bucket, '/puzzles/*']] },
+      },
+    ]);
+    expect(role.ManagedPolicyArns).toBeUndefined();
   });
 });

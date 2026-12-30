@@ -115,3 +115,4 @@ jobs:
         env:
           SITE_ADDRESS: ${{ vars.SITE_ADDRESS }}
           SITE_BUCKET: ${{ vars.SITE_BUCKET }}
+          PUZZLE_BUCKET: ${{ vars.PUZZLE_BUCKET }}
