@@ -1,6 +1,6 @@
 import type { Puzzle } from '@wikipin/core';
 import { describe, expect, it } from 'vitest';
-import { addDays, isSound, planDays } from './plan.ts';
+import { addDays, daysToUpload, isSound, oldestDay, planDays } from './plan.ts';
 import type { Round } from './rounds.ts';
 
 const CONTINENTS = ['Europe', 'Asia', 'Africa', 'South America', 'Oceania'];
@@ -89,6 +89,36 @@ describe('isSound', () => {
 
   it('refuses the same clue twice', () => {
     expect(soundWith({ extraClues: ['d', 'e', 'a'] })).toBe(false);
+  });
+});
+
+describe('oldestDay', () => {
+  it.each([
+    ['2027-03-01T11:59:59Z', '2027-02-28'],
+    ['2027-03-01T12:00:00Z', '2027-03-01'],
+    ['2027-03-01T23:59:59Z', '2027-03-01'],
+  ])('at %s, the last players to finish are at %s', (now, day) => {
+    expect(oldestDay(new Date(now))).toBe(day);
+  });
+});
+
+describe('daysToUpload', () => {
+  const daysAt = (now: string) => daysToUpload(new Date(now));
+
+  it('begins with the oldest day that somebody can still play', () => {
+    expect(daysAt('2027-02-28T05:00:00Z')[0]).toBe('2027-02-27');
+    expect(daysAt('2027-02-28T17:00:00Z')[0]).toBe('2027-02-28');
+  });
+
+  it('ends 14 days ahead, whatever the hour', () => {
+    expect(daysAt('2027-02-28T00:00:00Z').at(-1)).toBe('2027-03-14');
+    expect(daysAt('2027-02-28T23:59:59Z').at(-1)).toBe('2027-03-14');
+  });
+
+  it('leaves no day out', () => {
+    const days = daysAt('2027-02-28T05:00:00Z');
+    expect(days).toHaveLength(16);
+    for (const [i, day] of days.entries()) expect(day).toBe(addDays('2027-02-27', i));
   });
 });
 

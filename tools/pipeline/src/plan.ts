@@ -4,10 +4,24 @@ import type { Round } from './rounds.ts';
 import { hasName, wordsOf } from './words.ts';
 
 const DAYS_WITHOUT_REPEAT = 365;
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const DAYS_AHEAD = 14;
+const MS_PER_HOUR = 60 * 60 * 1000;
+
+const dayOf = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
 
 export const addDays = (date: string, days: number): string =>
-  new Date(Date.parse(date) + days * MS_PER_DAY).toISOString().slice(0, 10);
+  dayOf(Date.parse(date) + days * 24 * MS_PER_HOUR);
+
+/** The oldest day that somebody can still play. The last time zone is 12 hours behind UTC. */
+export const oldestDay = (now: Date): string => dayOf(now.getTime() - 12 * MS_PER_HOUR);
+
+/** The days whose puzzles belong online, up to 14 days ahead. */
+export function daysToUpload(now: Date): string[] {
+  const last = addDays(dayOf(now.getTime()), DAYS_AHEAD);
+  const days: string[] = [];
+  for (let day = oldestDay(now); day <= last; day = addDays(day, 1)) days.push(day);
+  return days;
+}
 
 /**
  * Makes the puzzles for the days after the ones that are planned already. The first one ever is

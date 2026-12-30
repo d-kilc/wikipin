@@ -1,5 +1,6 @@
 /** The private folder. Git ignores it here, because it is a private repo of its own. */
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { type Puzzle, parsePuzzle } from '@wikipin/core';
 import type { Areas } from './areas.ts';
@@ -23,6 +24,7 @@ export const writeCollected = (collected: Collected) => writeJson('places.json',
 
 /** The Wikidata IDs of places that were no fun, or that somebody already knows. */
 export const readLeaveOut = () => new Set(readJson('leave-out.json') as string[]);
+export const writeLeaveOut = (ids: ReadonlySet<string>) => writeJson('leave-out.json', [...ids]);
 
 /** All puzzles in a folder, the first day first. */
 export function readPuzzles(folder: string): Puzzle[] {
@@ -33,8 +35,22 @@ export function readPuzzles(folder: string): Puzzle[] {
     .map((name) => parsePuzzle(readJson(`${folder}/${name}`)));
 }
 
-export const writePuzzle = (folder: string, name: string, puzzle: Puzzle) =>
+export function writePuzzle(folder: string, name: string, puzzle: Puzzle) {
+  mkdirSync(`${CONTENT}${folder}`, { recursive: true });
   writeJson(`${folder}/${name}.json`, puzzle);
+}
+
+/** Sends every change to the private repo on GitHub, where the daily upload gets its puzzles. */
+export function push(message: string) {
+  // Without a repo in there, Git would take the public one around it.
+  if (!existsSync(`${CONTENT}.git`))
+    return console.log('Not sent: content/ is no repo of its own.');
+  const git = (...args: string[]) => execFileSync('git', ['-C', CONTENT, ...args]);
+  git('add', '--all');
+  if (git('status', '--porcelain').length === 0) return;
+  git('commit', '--quiet', `--message=${message}`);
+  git('push', '--quiet');
+}
 
 const readJson = (name: string): unknown => JSON.parse(readFileSync(`${CONTENT}${name}`, 'utf8'));
 

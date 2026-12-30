@@ -24,6 +24,8 @@
     "collect": "pnpm --filter @wikipin/pipeline collect",
     "dev": "pnpm --filter @wikipin/web dev",
     "format": "biome check --write",
+    "leave-out": "pnpm --filter @wikipin/pipeline leave-out",
+    "next-days": "pnpm --filter @wikipin/pipeline next-days",
     "phone": "pnpm --filter @wikipin/web phone",
     "prepare": "git config core.hooksPath .githooks || true",
     "puzzles": "pnpm --filter @wikipin/pipeline puzzles",
