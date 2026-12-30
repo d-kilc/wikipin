@@ -63,6 +63,25 @@ describe('makeDays', () => {
     expect(a).not.toEqual(b);
   });
 
+  it('keeps looking when good days are rare', () => {
+    // Of the 300 best known places, only the last one is far enough from the others.
+    const places = [0, 1, 2, 3, 4].flatMap((fifth) =>
+      Array.from({ length: 300 }, (_, i): Playable => {
+        const isTooClose = fifth === 0 && i < 299;
+        return {
+          ...(CORNERS[isTooClose ? 1 : fifth] ?? { continent: '', lat: 0, lon: 0 }),
+          id: `Q${fifth}-${i}`,
+          kinds: [KINDS[fifth % KINDS.length] ?? 'ruin'],
+          fame: 5 - fifth,
+        };
+      }),
+    );
+
+    for (let seed = 1; seed <= 20; seed++) {
+      expect(makeDays(places, 1, randomFrom(seed))[0]?.[0]?.id).toBe('Q0-299');
+    }
+  });
+
   it('stops when no good day is left', () => {
     const days = makeDays(world(40), 100, randomFrom(1));
     expect(days.length).toBeGreaterThan(2);
