@@ -30,7 +30,7 @@ import { requestCode, responseCode } from './edge.ts';
  * How GitHub signs a job of this repo that the owner has approved. The numbers are the ids of the
  * owner and the repo, so someone who takes over an old name still can't get in.
  */
-const APPROVED_JOB = 'repo:d-kilc@59614787/wikiplace@1515597210:environment:live';
+const APPROVED_JOB = 'repo:d-kilc@59614787/wikipin@1515597210:environment:live';
 const GITHUB = 'token.actions.githubusercontent.com';
 
 /** The website: a private bucket with the files, and CloudFront, which serves them to everyone. */
@@ -58,7 +58,7 @@ export class SiteStack extends Stack {
     // CloudFront's Free plan has no headers or caching rules of our own. AWS's ready-made ones cover
     // most of it, and a function adds the rest.
     const distribution = new Distribution(this, 'Site', {
-      comment: 'Wikiplace',
+      comment: 'Wikipin',
       defaultRootObject: 'index.html',
       httpVersion: HttpVersion.HTTP2_AND_3,
       webAclId: firewall.attrArn,
@@ -100,7 +100,7 @@ export class SiteStack extends Stack {
     // The account already knows GitHub, because another project uses it too.
     const provider = `arn:${this.partition}:iam::${this.account}:oidc-provider/${GITHUB}`;
     const uploader = new Role(this, 'Uploader', {
-      description: 'Lets an approved GitHub job upload the Wikiplace site',
+      description: 'Lets an approved GitHub job upload the Wikipin site',
       assumedBy: new WebIdentityPrincipal(provider, {
         StringEquals: {
           [`${GITHUB}:aud`]: 'sts.amazonaws.com',
@@ -150,7 +150,7 @@ export class SiteStack extends Stack {
     return new CfnWebACL(this, 'Firewall', {
       scope: 'CLOUDFRONT',
       defaultAction: { allow: {} },
-      visibilityConfig: seen('wikiplace'),
+      visibilityConfig: seen('wikipin'),
       rules: [
         {
           name: 'TooManyRequests',

@@ -8,7 +8,7 @@ const ALERTS_AT = [1, 5, 10];
 
 /**
  * Sends an email when a month gets expensive. It covers the whole AWS account, because costs that
- * nobody expected wouldn't carry Wikiplace's name either.
+ * nobody expected wouldn't carry Wikipin's name either.
  */
 export class BudgetStack extends Stack {
   constructor(scope: Construct, id: string, props: StackProps) {

@@ -5,7 +5,7 @@
 ## A new version of the game
 
 1. Merge to `main`. GitHub builds the site and then waits.
-2. The owner opens the run under [Actions](https://github.com/d-kilc/wikiplace/actions/workflows/deploy.yml) and approves it.
+2. The owner opens the run under [Actions](https://github.com/d-kilc/wikipin/actions/workflows/deploy.yml) and approves it.
 3. GitHub uploads the files and looks at the live site from outside: the pages and a puzzle load, the security headers are there, a wrong address gives an error, and the bucket can't be opened directly.
 
 ## Back to an older version
@@ -16,7 +16,7 @@ This hasn't been practised yet. That happens before the launch.
 
 ## A change to the AWS setup
 
-The setup is changed from the owner's computer. Sign in first, and look at what would change:
+The setup is changed from the owner's computer. The sign-in and the stacks still have [the game's first name](decisions/014-a-better-name.md). Sign in first, and look at what would change:
 
 ```bash
 aws sso login --profile wikiplace
