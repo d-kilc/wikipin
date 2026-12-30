@@ -47,9 +47,14 @@ export function push(message: string) {
     return console.log('Not sent: content/ is no repo of its own.');
   const git = (...args: string[]) => execFileSync('git', ['-C', CONTENT, ...args]);
   git('add', '--all');
-  if (git('status', '--porcelain').length === 0) return;
-  git('commit', '--quiet', `--message=${message}`);
-  git('push', '--quiet');
+  if (git('status', '--porcelain').length > 0) git('commit', '--quiet', `--message=${message}`);
+  try {
+    // Also when nothing is new, because an earlier try may have failed.
+    git('push', '--quiet');
+  } catch {
+    console.error('Saved here, but not sent to GitHub. Try again with: git -C content push');
+    process.exitCode = 1;
+  }
 }
 
 const readJson = (name: string): unknown => JSON.parse(readFileSync(`${CONTENT}${name}`, 'utf8'));

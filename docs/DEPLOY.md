@@ -22,6 +22,8 @@ The next upload takes them along. To upload at once, run "Upload" under Actions 
 
 Open the last run that was good, press "Re-run all jobs", and approve it. GitHub allows this for 30 days. For anything older, revert the change on `main`.
 
+Versions from before [pull request 26](https://github.com/d-kilc/wikipin/pull/26) can't come back. They look for their puzzles at an address that no longer works.
+
 This hasn't been practised yet. That happens before the launch.
 
 ## A change to the AWS setup
@@ -58,7 +60,7 @@ pnpm cdk deploy WikiplaceSite --profile wikiplace
 
 Until `SITE_ADDRESS` is there, GitHub skips the upload. The roles contain the number of the AWS account, which doesn't belong in a public repo.
 
-4. In the private repo, add `.github/workflows/upload.yml`. It calls the job in this repo every day:
+4. In the private repo, add `.github/workflows/upload.yml`, and run it once. The game needs a puzzle before it goes online. From then on, it calls the job in this repo every day:
 
 ```yaml
 name: Upload
