@@ -14,7 +14,7 @@
 - **Midnight during a game.** The day is chosen when the page opens, so whoever plays past midnight can finish. The summary then leads to the new game. After a reload the new day counts, even if the old game wasn't finished.
 - **A page left open overnight.** If nobody has played on it yet, it loads the new game when the player comes back to it.
 - **Two tabs.** A tab that is behind follows the one that is ahead. Otherwise the same game could be played twice, side by side.
-- **Practice.** `?practice=1` and `?practice=2` open the two practice puzzles, which can be played again and again. Until Milestone 3 brings new puzzles, the daily game takes turns between the same two.
+- **Practice.** `?practice=1` and `?practice=2` open the two practice puzzles, which can be played again and again.
 
 **What else we considered**
 

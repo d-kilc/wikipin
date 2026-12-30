@@ -4,7 +4,7 @@ import { expect, it } from 'vitest';
 import { shareText } from './share.ts';
 
 const puzzle = parsePuzzle(
-  JSON.parse(readFileSync(new URL('../public/puzzles/practice-1.json', import.meta.url), 'utf8')),
+  JSON.parse(readFileSync(new URL('../public/practice/1.json', import.meta.url), 'utf8')),
 );
 
 /** A finished game whose pins are this far north or south of the real places. */

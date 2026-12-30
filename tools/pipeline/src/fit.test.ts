@@ -57,6 +57,14 @@ describe('isFit', () => {
     expect(fits({ categories: ['Terrorist incidents in 1972'] })).toBe(false);
   });
 
+  it('refuses accidents that people caused, but not what nature did', () => {
+    expect(fits({ categories: ['Health disasters in Italy'] })).toBe(false);
+    expect(fits({ categories: ['Aviation accidents and incidents in 1956'] })).toBe(false);
+    expect(fits({ categories: ['Radiation accidents and incidents'] })).toBe(false);
+    expect(fits({ categories: ['INES Level 7 accidents'] })).toBe(false);
+    expect(fits({ categories: ['Natural disasters in Mexico'] })).toBe(true);
+  });
+
   it('refuses recent events, and ones without a date', () => {
     expect(fits({ kinds: ['event'], year: 2011 })).toBe(false);
     expect(fits({ kinds: ['battle'], year: null })).toBe(false);

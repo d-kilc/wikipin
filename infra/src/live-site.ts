@@ -1,11 +1,16 @@
 import { HEADERS } from './edge.ts';
 
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
 interface Site {
   /** Such as "https://example.com". */
   address: string;
   bucket: string;
+  /** The one with the daily puzzles. */
+  puzzleBucket: string;
   /** The page of the game, as it was just built. */
   page: string;
+  now?: Date;
 }
 
 /** What AWS adds to our own headers. */
@@ -16,7 +21,10 @@ const HEADERS_FROM_AWS = {
 };
 
 /** Looks at the site from outside, like a visitor, and returns everything that is wrong. */
-export async function problemsOf({ address, bucket, page }: Site, get = fetch): Promise<string[]> {
+export async function problemsOf(
+  { address, bucket, puzzleBucket, page, now = new Date() }: Site,
+  get = fetch,
+): Promise<string[]> {
   const problems: string[] = [];
   const expect = (what: string, actual: unknown, wanted: unknown) => {
     if (actual !== wanted) problems.push(`${what}: got ${actual}, and not ${wanted}`);
@@ -36,7 +44,17 @@ export async function problemsOf({ address, bucket, page }: Site, get = fetch): 
   const game = await checkFile('/', 'text/html', 'no-cache');
   expect('/ is what was just built', game === page, true);
   await checkFile('/about', 'text/html', 'no-cache');
-  await checkFile('/puzzles/practice-1.json', 'application/json', 'no-cache');
+  await checkFile('/practice/1.json', 'application/json', 'no-cache');
+
+  const dayIn = (days: number) =>
+    new Date(now.getTime() + days * MS_PER_DAY).toISOString().slice(0, 10);
+  await checkFile(`/puzzles/${dayIn(0)}.json`, 'application/json', 'public, max-age=3600');
+  // It is uploaded already, but its day hasn't begun anywhere on Earth. The first address is the
+  // real one, and the others are disguised.
+  const future = `puzzles/${dayIn(3)}.json`;
+  for (const path of [future, future.replaceAll('-', '%2D'), future.replace('/', '%2F')]) {
+    expect(`A future puzzle at /${path}`, (await ask(`/${path}`)).status, 404);
+  }
 
   const script = /src="(\/assets\/[^"]+\.js)"/.exec(page)?.[1];
   if (script) {
@@ -53,8 +71,13 @@ export async function problemsOf({ address, bucket, page }: Site, get = fetch): 
   expect('Without encryption', insecure.status, 301);
   expect('Without encryption, leads to', insecure.headers.get('location'), `${address}/`);
 
-  const direct = await get(`https://${bucket}.s3.us-east-1.amazonaws.com/index.html`);
-  expect('Straight from the bucket', direct.status, 403);
+  for (const [name, file] of [
+    [bucket, 'index.html'],
+    [puzzleBucket, future],
+  ]) {
+    const direct = await get(`https://${name}.s3.us-east-1.amazonaws.com/${file}`);
+    expect(`${file}, straight from the bucket`, direct.status, 403);
+  }
 
   return problems;
 }

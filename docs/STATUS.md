@@ -2,12 +2,12 @@
 
 Last updated: 2026-12-30
 
-**Milestone 1, a playable prototype, is done.** The owner has played it, and the changes they asked for are in. Milestone 2 is under way: the site is live at https://d2hs8tyh1ip5pc.cloudfront.net, for testers. Search engines are asked to stay away until the launch. Milestone 3 has started at the same time: a program can now make the daily puzzles, but the game doesn't use them yet.
+**Milestone 1, a playable prototype, is done.** The owner has played it, and the changes they asked for are in. Milestone 2 is under way: the site is live at https://d2hs8tyh1ip5pc.cloudfront.net, for testers. Search engines are asked to stay away until the launch. Milestone 3 is built: every day has a new puzzle, made by a program, and a job on GitHub puts them online. That job still has to run by itself for a week.
 
 ## What works
 
 - `pnpm dev` starts the game at http://localhost:5173, and `pnpm phone` serves it to a phone on the same Wi-Fi.
-- The site opens on today's game: five rounds with clues to read, clues to buy, a pin and a result, and a total at the end. Until Milestone 3 brings real daily puzzles, it takes turns between two practice puzzles.
+- The site opens on today's game: five rounds with clues to read, clues to buy, a pin and a result, and a total at the end. On your own computer the two practice puzzles take turns, because the real ones aren't in this repo.
 - Each day's game can be played once. The next one comes at midnight, by the player's own calendar. See [decision 8](decisions/008-one-game-a-day.md).
 - `?practice=1` and `?practice=2` open the practice puzzles, which can be played again and again.
 - At the end, each of the five answers opens as a pop-up on the map, with a line about the place and a link to its Wikipedia article. See [decision 12](decisions/012-answers-on-the-map.md).
@@ -22,7 +22,8 @@ Last updated: 2026-12-30
 - The map stays sharp up close. It comes from OpenFreeMap, the only other server that the game contacts. See [decision 6](decisions/006-the-map.md).
 - The browser refuses anything that isn't on a short list: the site's own files and the map server. The browser tests run with that list too.
 - The AWS setup is code, in `infra/`, with tests. After a merge into `main` that changes the game, GitHub uploads it once the owner approves, and then checks the live site. See [decision 10](decisions/010-hosting.md) and [DEPLOY.md](DEPLOY.md).
-- `pnpm collect` gets well-known places from Wikidata and Wikipedia, and `pnpm puzzles 30` turns them into the next 30 days. The places so far are enough for about 105 days. The files are in a private repo, and the commands only report numbers, because the owner plays too. See [decision 13](decisions/013-puzzles-from-a-program.md).
+- Nobody can open a puzzle before its day has begun somewhere on Earth. A job on GitHub uploads the next 14 days, every day, and complains when too few are ready. See [decision 15](decisions/015-no-puzzle-before-its-day.md).
+- `pnpm collect` gets well-known places from Wikidata and Wikipedia, and `pnpm puzzles 30` turns them into the next 30 days. The places so far are enough for about 105 days. `pnpm leave-out` keeps one out that was no fun. The files are in a private repo, and the commands only report numbers, because the owner plays too. See [decision 13](decisions/013-puzzles-from-a-program.md).
 - `pnpm check` runs linting, type checks, unit tests, the build with its size limit, a dry run of the AWS setup, and the secret scan.
 - `pnpm test:e2e` plays whole games in Chrome, Firefox and Safari's engine, at phone and desktop sizes.
 - GitHub Actions runs all of that on every pull request, and GitHub protects `main`. See [decision 5](decisions/005-go-public-early.md).
@@ -31,7 +32,7 @@ Last updated: 2026-12-30
 
 **Milestone 2:** a try on real phones and in Edge, and at least five people who test the live site. The [roadmap](ROADMAP.md) has every step from here to the launch.
 
-**Milestone 3, at the same time:** the owner looks at a few sample days. Then the puzzles need a bucket of their own, a daily upload, and a game that loads them.
+**Milestone 3, at the same time:** the owner looks at a few sample days, and the daily upload has to run by itself for a week.
 
 ## Open questions
 

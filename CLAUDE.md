@@ -24,18 +24,19 @@ It is a portfolio project, so the code, the repo history and the finished site a
 
 ## Commands
 
-| Command         | What it does                                                                      |
-| --------------- | --------------------------------------------------------------------------------- |
-| `pnpm install`  | Installs everything, including the right Node version, and turns on the git hooks |
-| `pnpm dev`      | Starts the game at http://localhost:5173                                          |
-| `pnpm phone`    | Builds the game and serves it to a phone on the same Wi-Fi                        |
-| `pnpm check`    | Runs everything GitHub Actions runs, apart from the browser tests                 |
-| `pnpm test`     | Runs the unit tests again on every change                                         |
-| `pnpm test:e2e` | Runs the browser tests against the built site                                     |
-| `pnpm format`   | Fixes formatting and simple lint problems                                         |
-| `pnpm collect`  | Gets places from Wikidata and Wikipedia into `content/`. Slow the first time      |
-| `pnpm puzzles`  | Adds days with new puzzles to `content/`, such as `pnpm puzzles 30`               |
-| `pnpm sample`   | Shows days made of places that never become a real puzzle                         |
+| Command          | What it does                                                                      |
+| ---------------- | --------------------------------------------------------------------------------- |
+| `pnpm install`   | Installs everything, including the right Node version, and turns on the git hooks |
+| `pnpm dev`       | Starts the game at http://localhost:5173                                          |
+| `pnpm phone`     | Builds the game and serves it to a phone on the same Wi-Fi                        |
+| `pnpm check`     | Runs everything GitHub Actions runs, apart from the browser tests                 |
+| `pnpm test`      | Runs the unit tests again on every change                                         |
+| `pnpm test:e2e`  | Runs the browser tests against the built site                                     |
+| `pnpm format`    | Fixes formatting and simple lint problems                                         |
+| `pnpm collect`   | Gets places from Wikidata and Wikipedia into `content/`. Slow the first time      |
+| `pnpm puzzles`   | Adds days with new puzzles and sends them to the private repo: `pnpm puzzles 30`  |
+| `pnpm leave-out` | Keeps a place out of new puzzles, such as `pnpm leave-out Pompeii`                |
+| `pnpm sample`    | Shows days made of places that never become a real puzzle                         |
 
 ## Layout
 

@@ -4,6 +4,8 @@
   "type": "module",
   "scripts": {
     "collect": "node src/collect.ts",
+    "leave-out": "node src/leave-out.ts",
+    "next-days": "node src/next-days.ts",
     "puzzles": "node src/add-days.ts",
     "sample": "node src/sample.ts"
   },

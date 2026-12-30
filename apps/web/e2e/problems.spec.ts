@@ -1,4 +1,4 @@
-import { expect, MAP_SERVER, MAP_SOURCE, test } from './fixtures.ts';
+import { expect, MAP_SERVER, MAP_SOURCE, TODAY, test } from './fixtures.ts';
 import {
   answerOf,
   articleLinkOf,
@@ -15,7 +15,7 @@ import {
   seaBetween,
 } from './play.ts';
 
-const PUZZLE = '**/puzzles/practice-1.json';
+const PUZZLE = `**/puzzles/${TODAY}.json`;
 const MAP_CODE = '**/assets/WorldMap-*.js';
 
 test('plays on when the browser blocks storage', async ({ page }) => {

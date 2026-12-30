@@ -17,7 +17,7 @@ export const MAP_SOURCE = {
  */
 const WORLD = readFileSync(new URL('./world.pbf', import.meta.url));
 
-/** A day with the first practice puzzle. For the tests it is always this day. */
+/** For the tests it is always this day. The first practice puzzle stands in for it. */
 export const TODAY = '2026-12-29';
 
 interface Fixtures {
