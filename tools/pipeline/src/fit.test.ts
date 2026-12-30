@@ -60,6 +60,8 @@ describe('isFit', () => {
   it('refuses accidents that people caused, but not what nature did', () => {
     expect(fits({ categories: ['Health disasters in Italy'] })).toBe(false);
     expect(fits({ categories: ['Aviation accidents and incidents in 1956'] })).toBe(false);
+    expect(fits({ categories: ['Radiation accidents and incidents'] })).toBe(false);
+    expect(fits({ categories: ['INES Level 7 accidents'] })).toBe(false);
     expect(fits({ categories: ['Natural disasters in Mexico'] })).toBe(true);
   });
 

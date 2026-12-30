@@ -15,7 +15,7 @@ const CRUEL =
 
 /** Accidents that people caused, and not nature. Those who lost someone may still be alive. */
 const ACCIDENT =
-  /\b(industrial|chemical|nuclear|health|man-made|environmental|engineering|mining|aviation|railway|maritime|stadium|transport|space) (disaster|accident)/i;
+  /\baccidents?\b|\b(industrial|chemical|nuclear|health|man-made|environmental|engineering|mining|aviation|railway|maritime|stadium|transport|space) disaster/i;
 
 /** Already played by everyone: they are in the practice puzzles or in the public brief. */
 const PRACTICE = new Set([
