@@ -5,6 +5,7 @@ A daily map game. You see the Wikipedia categories a place is filed under, and y
 It is a portfolio project, so the code, the repo history and the finished site all matter.
 
 - **Read [docs/STATUS.md](docs/STATUS.md) first.** It says what works, what's next and what's broken. Update it at the end of every session.
+- **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the parts fit together,** with diagrams. Change it in the same pull request as the part it describes.
 - **[docs/ROADMAP.md](docs/ROADMAP.md) has the milestones,** and every step that is left. Tick off what is done.
 - **[docs/BRIEF.md](docs/BRIEF.md) is the full specification.** The answers at the top override the rest.
 - **[docs/DEPLOY.md](docs/DEPLOY.md) says how the site gets online.**

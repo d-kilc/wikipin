@@ -1,6 +1,6 @@
 # Putting the site online
 
-[Decision 10](decisions/010-hosting.md) explains the setup. Every step that changes something in AWS or on GitHub needs the owner's OK first.
+[How Wikipin works](ARCHITECTURE.md) explains the setup. Every step that changes something in AWS or on GitHub needs the owner's OK first.
 
 ## A new version of the game
 

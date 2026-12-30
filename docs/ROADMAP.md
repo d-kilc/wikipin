@@ -10,7 +10,7 @@ What is left to build, and in which order. [STATUS.md](STATUS.md) says what work
 | 1. Playable prototype         | The whole game, with ten practice rounds       | Done        |
 | **2. A live site to test**    | A link for friends, and what they think        | **Now**     |
 | _Stop and decide_             | Is it fun enough to go on?                     |             |
-| 3. Real daily puzzles         | New places every day, without anyone choosing  | Started     |
+| 3. Real daily puzzles         | New places every day, without anyone choosing  | Almost done |
 | 4. Streaks and finishing work | A reason to come back, accessibility and speed | Partly done |
 | 5. Launch                     | The real address, open to everyone             | Not started |
 | After the launch              | A server for comparing players, if people play | An idea     |
@@ -64,7 +64,7 @@ Nobody chooses the places by hand, and the owner can play every day without havi
 - [x] The game loads the day's own puzzle, instead of taking turns between two
 - [x] A job that uploads the next 14 days, every day. It fails when fewer than 14 days are ready, and GitHub then writes to the owner. [Decision 15](decisions/015-no-puzzle-before-its-day.md) has the details.
 - [x] A list of places to leave out from now on, for rounds that were no fun: `pnpm leave-out Pompeii`
-- [ ] Watch the job for a week
+- [ ] Watch the daily job for a week, until January 6, 2027
 
 **Done when** 30 days are ready, the job has run for a week by itself, and another month takes one command.
 
@@ -85,7 +85,8 @@ Nobody chooses the places by hand, and the owner can play every day without havi
 - [ ] A security review, and a last search of the repo's history for secrets and answers
 - [ ] Write down how to go back to an older version, and practise it once
 - [ ] A preview picture for links in chats, which show only text now
-- [ ] README: the link, a diagram of how it is built, the main decisions and what it costs
+- [x] README: the link, a diagram of how it is built, the main decisions and what it costs. [ARCHITECTURE.md](ARCHITECTURE.md) has the details.
+- [ ] Put the final address into the README
 
 **Done when** the site has run for seven days without a missing puzzle.
 

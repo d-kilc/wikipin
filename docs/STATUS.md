@@ -2,7 +2,7 @@
 
 Last updated: 2026-12-30
 
-**Milestone 1, a playable prototype, is done.** The owner has played it, and the changes they asked for are in. Milestone 2 is under way: the site is live at https://d2hs8tyh1ip5pc.cloudfront.net, for testers. Search engines are asked to stay away until the launch. Milestone 3 is built: every day has a new puzzle, made by a program, and a job on GitHub puts them online. That job still has to run by itself for a week.
+**Milestone 1, a playable prototype, is done.** The owner has played it, and the changes they asked for are in. Milestone 2 is under way: the site is live at https://d2hs8tyh1ip5pc.cloudfront.net, for testers. Search engines are asked to stay away until the launch. Milestone 3 is built: every day has a new puzzle, made by a program, and a job on GitHub puts them online. That job still has to run by itself for a week, until January 6, 2027. [ARCHITECTURE.md](ARCHITECTURE.md) explains how it all fits together.
 
 ## What works
 
