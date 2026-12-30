@@ -36,14 +36,11 @@ export function judgeOf(areas: Areas, places: readonly ClueSource[]) {
   const isCommonInAreas = commonWordsOf(areaNames, withoutCapital);
   const isCommonArea = (word: string) => isCommon(word) || isCommonInAreas(word);
 
-  const countryNames = lookUpBy(
-    Object.keys({ ...areas.countries, ...areas.territories }).flatMap((name) =>
-      namesOfCountry(areas, name),
-    ),
-  );
+  const countries = Object.keys({ ...areas.countries, ...areas.territories });
+  const countryNames = lookUpBy(countries.flatMap((name) => namesOfCountry(areas, name)));
   const townNames = lookUpBy(areaNames.map(wordsOf));
   const regionNames = lookUpBy(areas.regions);
-  const isShared = sharedNamesOf(places, regionNames);
+  const isShared = sharedNamesOf(places, regionNames, new Set(countries.map(shortName)));
   const isLocal = localNamesOf(places);
 
   /** The clues that may be used for a place. The ones that contain its name are missing. */
@@ -126,12 +123,14 @@ const MOST_IN_ONE_COUNTRY = 0.5;
 function sharedNamesOf(
   places: readonly ClueSource[],
   regionNames: (words: readonly string[]) => string[][],
+  countriesOfToday: ReadonlySet<string>,
 ): (region: readonly string[]) => boolean {
   const total = new Map<string, number>();
   const inCountry = new Map<string, Map<string, number>>();
   for (const place of places) {
-    if (place.countries.length === 0) continue;
-    const countries = new Set(place.countries.map(shortName));
+    const names = place.countries.map(shortName);
+    const countries = new Set(names.filter((name) => countriesOfToday.has(name)));
+    if (countries.size === 0) continue;
     const mentioned = place.categories.flatMap((text) => regionNames(wordsOf(text)));
     for (const region of new Set(mentioned.map((name) => name.join(' ')))) {
       total.set(region, (total.get(region) ?? 0) + 1);

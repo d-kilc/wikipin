@@ -137,20 +137,26 @@ describe('judgeOf', () => {
     });
     const both = ['History of the Sahara', 'Roman bridges'];
     const places = [
-      ...['Algeria', 'Libya', 'Mali'].map((country, i) => at(country, i, ...both)),
-      ...['Libya', 'Kingdom of Libya', 'Libya'].map((name, i) => at(name, i + 3, 'Roman bridges')),
+      ...['Peru', 'Italy', 'Mexico'].map((country, i) => at(country, i, ...both)),
+      ...['Italy', 'Kingdom of Italy', 'Italy'].map((name, i) => at(name, i + 3, 'Roman bridges')),
     ];
-    const [first] = places.map(judgeOf(areas, places));
-    expect(first?.map(({ level }) => level)).toEqual(['region', 'hint']);
+    const levelsWith = (more: typeof places) =>
+      judgeOf(areas, [...places, ...more])(at('Peru', 0, ...both)).map(({ level }) => level);
+    expect(levelsWith([])).toEqual(['region', 'hint']);
 
-    // Places at sea have no country, so they say nothing about how many share a region.
+    // Places at sea, or in countries that are gone, don't say how many share a region today.
     const atSea = places.map((place) => ({
       ...place,
       countries: [],
       categories: ['Roman bridges'],
     }));
-    const [same] = places.map(judgeOf(areas, [...places, ...atSea]));
-    expect(same?.map(({ level }) => level)).toEqual(['region', 'hint']);
+    expect(levelsWith(atSea)).toEqual(['region', 'hint']);
+    const empires = ['Ancient Rome', 'Ottoman Empire'];
+    const longAgo = atSea.map((place, i) => ({
+      ...place,
+      countries: empires.slice(i % 2, (i % 2) + 1),
+    }));
+    expect(levelsWith(longAgo)).toEqual(['region', 'hint']);
   });
 
   it('notices a town or another strong hint next to the name of a region', () => {
@@ -164,9 +170,9 @@ describe('judgeOf', () => {
       ...{ lat: 0, lon, countries: [country], categories },
     });
     const places = [
-      at(0, 'Algeria', 'Sahara roads', 'Sahara roads to Libyaville', 'Grade I roads in the Sahara'),
-      at(1, 'Libya', 'Sahara roads', 'Roads in South Sahara'),
-      { ...at(2, 'Mali', 'Sahara roads'), inside: ['South Sahara', 'Sahara'] },
+      at(0, 'Peru', 'Sahara roads', 'Sahara roads to Italyville', 'Grade I roads in the Sahara'),
+      at(1, 'Italy', 'Sahara roads', 'Roads in South Sahara'),
+      { ...at(2, 'Mexico', 'Sahara roads'), inside: ['South Sahara', 'Sahara'] },
     ];
     const [first, second] = places.map(judgeOf(areas, [...places, ...others]));
     expect(first?.map(({ level }) => level)).toEqual(['region', 'near', 'hint']);
