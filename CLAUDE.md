@@ -1,6 +1,6 @@
 # Wikiplace
 
-A daily map game. You see the Wikipedia categories a place is filed under, and you pin that place on a blank world map.
+A daily map game. You see the Wikipedia categories a place is filed under, and you pin that place on a world map.
 
 It is a portfolio project, so the code, the repo history and the finished site all matter.
 

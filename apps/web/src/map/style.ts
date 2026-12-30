@@ -31,7 +31,7 @@ interface Label extends Pick<SymbolLayerSpecification, 'minzoom' | 'maxzoom' | '
   color: string;
 }
 
-/** The names of one kind of place, in the page's own typeface. Hidden until the player wants them. */
+/** The names of one kind of place, in the page's own typeface. */
 const label = (id: string, { size, color, ...choice }: Label): SymbolLayerSpecification => ({
   id,
   type: 'symbol',
@@ -39,7 +39,6 @@ const label = (id: string, { size, color, ...choice }: Label): SymbolLayerSpecif
   'source-layer': 'place',
   ...choice,
   layout: {
-    visibility: 'none',
     'text-field': NAME,
     'text-font': ['B612'],
     'text-size': size,
@@ -104,12 +103,10 @@ const labels: SymbolLayerSpecification[] = [
   },
 ];
 
-export const LABELS = labels.map(({ id }) => id);
-
 const nationalBorder = { 'line-color': '#8db2d6', 'line-width': width([0, 0.6], [3, 1.1], [8, 2]) };
 
 /**
- * A flat, dark map. Its names are hidden until the player asks for them, because they help a lot.
+ * A flat, dark map with names.
  *
  * OpenFreeMap serves the shapes, as vectors that stay sharp at every zoom.
  */

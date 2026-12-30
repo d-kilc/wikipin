@@ -23,7 +23,10 @@
 > - **New players** get a very brief guided tutorial in their first round.
 > - **One game a day** moved from Milestone 4 to Milestone 1. The browser remembers what has been played, without a server ([how](decisions/008-one-game-a-day.md)).
 > - **How to play** can be opened from every screen. It moved from Milestone 4 to Milestone 1.
-> - **Labels:** the map still starts without names, but players can turn them on ([how](decisions/009-labels-on-the-map.md)).
+> - **Labels:** the map shows names, for everyone ([why](decisions/011-labels-for-everyone.md)).
+> - **Shared results** have an emoji for each round instead of a coloured square: 💀 😂 👍 😲 🌟.
+> - **The total** has a colour, from red over yellow to green.
+> - **Puzzles** are picked by code and not by the owner, who wants to play without knowing the answers. This replaces "People must choose the final puzzles" in section 4 and the review in section 5.
 > - **The milestones** in section 12 have moved on. The [roadmap](ROADMAP.md) has the current list, and what changed.
 
 ---

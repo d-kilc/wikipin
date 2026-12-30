@@ -40,8 +40,6 @@ export interface Finished extends Started {
 
 export interface Guess extends LatLon {
   readonly extraClues: ExtraClues;
-  /** Whether the map showed names, which makes it easier. The points are the same. */
-  readonly labels: boolean;
 }
 
 export type GameEvent =
@@ -50,7 +48,7 @@ export type GameEvent =
   | { readonly type: 'retry' }
   | { readonly type: 'movePin'; readonly at: LatLon }
   | { readonly type: 'buyClue' }
-  | { readonly type: 'confirm'; readonly labels: boolean }
+  | { readonly type: 'confirm' }
   | { readonly type: 'next' }
   | { readonly type: 'playAgain' }
   /** The same game, as another tab left it. */
@@ -110,7 +108,7 @@ export function reduce(game: Game, event: GameEvent): Game {
     case 'confirm': {
       if (game.phase !== 'guessing' || !game.pin) return game;
       const { puzzle, guesses, pin, extraClues } = game;
-      const guess = { ...pin, extraClues, labels: event.labels };
+      const guess = { ...pin, extraClues };
       return { phase: 'revealed', puzzle, guesses: [...guesses, guess] };
     }
 
@@ -169,9 +167,6 @@ export function latestResult({ puzzle, guesses }: Revealed): RoundResult {
 export function results({ puzzle, guesses }: StartedGame): RoundResult[] {
   return guesses.map((guess, i) => resultOf(placeAt(puzzle, i), guess));
 }
-
-/** Whether the map showed names in any round. */
-export const usedLabels = (game: StartedGame): boolean => game.guesses.some(({ labels }) => labels);
 
 export function totalPoints(game: StartedGame): number {
   return results(game).reduce((total, result) => total + result.points, 0);

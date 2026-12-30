@@ -56,7 +56,7 @@ test('one practice puzzle leads to the other', async ({ page }) => {
 // runs the tests.
 test.describe('the results', () => {
   const RESULTS =
-    /^Wikiplace December 29: \d,\d{3}\/5,000\n(🟩|🟨|🟥){5}\nhttp:\/\/localhost:4173\/$/u;
+    /^Wikiplace December 29: \d,\d{3}\/5,000\n(💀|😂|👍|😲|🌟){5}\nhttp:\/\/localhost:4173\/$/u;
   const sentFrom = (page: Page) => page.evaluate(() => document.documentElement.dataset.sent ?? '');
 
   test('can be copied', async ({ page }) => {

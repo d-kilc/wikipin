@@ -1,14 +1,8 @@
-import {
-  type GameEvent,
-  RULES,
-  results,
-  type StartedGame,
-  totalPoints,
-  usedLabels,
-} from '@wikiplace/core';
+import { type GameEvent, RULES, results, type StartedGame, totalPoints } from '@wikiplace/core';
 import type { RefObject } from 'react';
 import type { ChosenGame } from '../chooseGame.ts';
 import { formatDistance, formatPoints, pointsWord } from '../format.ts';
+import { colorOf } from '../mood.ts';
 import { shareText } from '../share.ts';
 import { AboutPlace } from './AboutPlace.tsx';
 import { Actions } from './Actions.tsx';
@@ -24,6 +18,8 @@ interface Props {
 
 /** The total, the five places to read more about, and the results to share. */
 export function Summary({ game, send, heading, chosen }: Props) {
+  const total = totalPoints(game);
+  const most = RULES.roundsPerDay * RULES.maxRoundPoints;
   const link = new URL(chosen.link, location.href).href;
 
   return (
@@ -33,11 +29,9 @@ export function Summary({ game, send, heading, chosen }: Props) {
           Thanks for Playing!
         </h1>
         <p id="total">
-          <strong>{formatPoints(totalPoints(game))}</strong>{' '}
-          <span>
-            of {formatPoints(RULES.roundsPerDay * RULES.maxRoundPoints)} points
-            {usedLabels(game) && ', with labels'}
-          </span>
+          <strong style={{ color: colorOf(total / most) }}>{formatPoints(total)}</strong>{' '}
+          <span aria-hidden="true">/ {formatPoints(most)}</span>
+          <span className="visually-hidden">of {formatPoints(most)} points</span>
         </p>
       </div>
 

@@ -34,9 +34,7 @@ One entry a day, under a name such as `wikiplace:2026-12-29`:
 {
   "version": 1,
   "phase": "finished",
-  "guesses": [
-    { "id": "Q43332", "lat": 41.2, "lon": 12.9, "extraClues": 1, "labels": false, "points": 762 }
-  ],
+  "guesses": [{ "id": "Q43332", "lat": 41.2, "lon": 12.9, "extraClues": 1, "points": 762 }],
   "current": null
 }
 ```
@@ -68,7 +66,7 @@ The brief has this in Milestone 4. It needs no server, no accounts and no new co
 
 ## Step 2: everyone's results, without accounts
 
-When a game is finished, the browser sends the day, the five scores, the hints and whether there were labels. It sends no name and no number that stands for the player. The server adds the result to that day's totals and answers with them.
+When a game is finished, the browser sends the day, the five scores and the hints. It sends no name and no number that stands for the player. The server adds the result to that day's totals and answers with them.
 
 ### How it would be built
 
@@ -131,11 +129,11 @@ A link first, then passkeys. Email or Google only if players ask for them.
 
 ### What the table holds
 
-| Key                                 | Holds                                                          |
-| ----------------------------------- | -------------------------------------------------------------- |
-| `PLAYER#<number>`, `DAY#2026-12-29` | Five scores, hints, whether there were labels, when it came in |
-| `PLAYER#<number>`, `PROFILE`        | When it was made and last used                                 |
-| `TOTALS`, `DAY#2026-12-29`          | Step 2's totals                                                |
+| Key                                 | Holds                               |
+| ----------------------------------- | ----------------------------------- |
+| `PLAYER#<number>`, `DAY#2026-12-29` | Five scores, hints, when it came in |
+| `PLAYER#<number>`, `PROFILE`        | When it was made and last used      |
+| `TOTALS`, `DAY#2026-12-29`          | Step 2's totals                     |
 
 One query gets all days of a player. A year is about 100 KB.
 
@@ -185,6 +183,5 @@ That is a lot to give up for a list where the first hundred places have 5,000 po
 ## Questions for then
 
 1. Does one missed day end a streak, or is one a month forgiven? Flying west across the date line skips a day through no fault of the player.
-2. Do games with [labels](../decisions/009-labels-on-the-map.md) count for the same average, or get their own?
-3. If old puzzles can be played one day, do they count? I would say no.
-4. Does "Better than 72%" suit the game? It must not feel like a school quiz.
+2. If old puzzles can be played one day, do they count? I would say no.
+3. Does "Better than 72%" suit the game? It must not feel like a school quiz.

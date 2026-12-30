@@ -9,14 +9,7 @@ const extraClues = z.literal([0, 1, 2, 3]);
 const saveSchema = z.object({
   version: z.literal(1),
   phase: z.enum(['guessing', 'revealed', 'finished']),
-  guesses: z.array(
-    z.extend(latLon, {
-      id: z.string(),
-      extraClues,
-      // Older saves don't have it, because there were no labels.
-      labels: z._default(z.boolean(), false),
-    }),
-  ),
+  guesses: z.array(z.extend(latLon, { id: z.string(), extraClues })),
   /** The round being guessed, if there is one. */
   current: z.nullable(z.object({ id: z.string(), pin: z.nullable(latLon), extraClues })),
 });

@@ -14,7 +14,6 @@ export {
   roundWorth,
   type StartedGame,
   totalPoints,
-  usedLabels,
   visibleClues,
 } from './game.ts';
 export { type LatLon, shortestPath } from './geo.ts';

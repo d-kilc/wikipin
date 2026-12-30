@@ -20,7 +20,7 @@ export function showRoutes(map: MapLibre, routes: readonly Route[]): void {
   const box = new LngLatBounds([west, south, east, north]);
 
   // The name of the game lies over the top of the map, a pin stands above its point, the zoom
-  // buttons are on the right, and the switch for the labels is at the bottom.
+  // buttons are on the right, and the credits are at the bottom.
   const side = Math.min(72, container.clientWidth / 6);
   const top = Math.min(120, container.clientHeight / 3);
   const bottom = Math.min(84, container.clientHeight / 4);

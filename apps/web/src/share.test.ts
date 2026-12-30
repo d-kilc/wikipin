@@ -8,37 +8,23 @@ const puzzle = parsePuzzle(
 );
 
 /** A finished game whose pins are this far north or south of the real places. */
-const gameWith = (kmOff: number[], labels = false): StartedGame => ({
+const gameWith = (kmOff: number[]): StartedGame => ({
   phase: 'finished',
   puzzle,
   guesses: puzzle.rounds.map(({ lat, lon }, i) => ({
     lat: lat - Math.sign(lat) * ((kmOff[i] ?? 0) / 111.195),
     lon,
     extraClues: 0,
-    labels,
   })),
 });
 
-it('gives the total, a square for each round, and the link', () => {
-  // 1,000, 789, 614, 373 and 226 points.
-  const game = gameWith([0, 500, 1000, 2000, 3000]);
+it('gives the total, how every round went, and the link', () => {
+  // 1,000, 789, 614, 226 and 83 points.
+  const game = gameWith([0, 500, 1000, 3000, 5000]);
 
   expect(shareText(game, 'December 29', 'https://example.com/')).toBe(
-    'Wikiplace December 29: 3,002/5,000\n🟩🟩🟨🟨🟥\nhttps://example.com/',
+    'Wikiplace December 29: 2,712/5,000\n🌟😲👍😂💀\nhttps://example.com/',
   );
-});
-
-it('needs 700 points for green and 350 for yellow', () => {
-  // 700, 699, 350, 349 and 1,000 points.
-  const text = shareText(gameWith([738, 741, 2124, 2128, 0]), 'December 29', '');
-
-  expect(text).toContain('🟩🟨🟨🟥🟩');
-});
-
-it('says so when the map had labels', () => {
-  const text = shareText(gameWith([], true), 'December 29', '');
-
-  expect(text).toMatch(/^Wikiplace December 29: 5,000\/5,000 with labels\n/);
 });
 
 it('gives none of the answers away', () => {

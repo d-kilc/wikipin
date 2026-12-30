@@ -12,6 +12,7 @@ colors:
   yellow-pressed: "#f0bf1f"
   waiting: "#12304f"
   red: "#ff6b6b"
+  green: "#5dd68c"
 typography:
   number:
     fontFamily: "B612, system-ui, sans-serif"
@@ -77,12 +78,12 @@ It must not feel like a school quiz, a library, an app template, or a screen cro
 **Key Characteristics:**
 
 - One map and one panel. The map fades into the panel, at the bottom on a phone and at the side on a wide screen.
-- One accent, yellow, which belongs to the player. The only other colour is the red of a hint's price.
+- One accent, yellow, which belongs to the player. Red is the price of a hint. The total has a colour of its own, by how good it is.
 - One moment of motion: the flight from the pin to the real place.
 
 ## Colors
 
-Flat blues at the brightness of a dark cabin, with white words, a single yellow, and red in one place.
+Flat blues at the brightness of a dark cabin, with white words and a single yellow. Red and green are only for numbers that are bad or good.
 
 ### Primary
 
@@ -90,7 +91,8 @@ Flat blues at the brightness of a dark cabin, with white words, a single yellow,
 
 ### Secondary
 
-- **Red** (#ff6b6b): the points that a hint costs.
+- **Red** (#ff6b6b): the points that a hint costs, and the bad end of the scale.
+- **Green** (#5dd68c): the good end of the scale.
 
 ### Neutral
 
@@ -106,9 +108,7 @@ The map has three more blues, all between Line and Sky: for the borders of count
 
 **The Yellow Rule.** Yellow means "yours". The answer is never yellow.
 
-**The Red Rule.** On the screen, red is the price of a hint and nothing else. A bad guess isn't red.
-
-**The Ask First Rule.** The map shows shores, rivers, borders and roads. Names appear only once the player turns on the labels, because they help a lot.
+**The Scale Rule.** A total goes from red over yellow to green, without steps: 0 points are red, half of the points yellow, and all of them green. The number always stands there too, so nobody needs the colour. The scale is only for scores at the end of a game. The values are in [src/mood.ts](src/mood.ts).
 
 ## Typography
 
@@ -158,14 +158,14 @@ New players are shown around in their first real round, in three steps: "Read th
 
 ### How to play
 
-A question mark in the top right corner of every screen, with a thin edge like the zoom buttons. It opens the only dialog of the game: the tutorial's three steps in the same words, then a line about labels, one about the next game, and a link to the About page. The rest of the screen gets dark.
+Two small buttons stand in the top right corner of every screen, with a thin edge like the zoom buttons. The "i" leads to the About page. The question mark opens the only dialog of the game: the tutorial's three steps in the same words, then a line about the next game. The rest of the screen gets dark.
 
 - **It is one short page.** On most phones it fits without scrolling, and its button stays in sight.
 - **It closes easily:** with "Got it", with Escape, or with a press anywhere outside it.
 
 ### Pages of text
 
-The About page and the page for a wrong address. They are the cabin's navy with white words, without the map and without JavaScript. Lines are at most 46rem wide. Thin lines part the sections, and on a wide screen their titles stand in a column of their own. The one yellow button leads back to the game.
+The About page and the page for a wrong address. They are the cabin's navy with white words, without the map and without JavaScript. Lines are at most 46rem wide. Thin lines part the sections, and on a wide screen their titles stand in a column of their own. "Back to the game" is at the top of the About page and stays there while the text scrolls.
 
 ### Rows that open
 
@@ -183,8 +183,6 @@ A day's game can't be played again. Above the main button of its summary stands 
 
 - **Pin:** yellow, 30 by 40 pixels. A mouse can drag it. Fingers reach the map behind it, because on a phone the pin can cover half a continent.
 - **Crosshair:** yellow with a dark edge, and only there while the keyboard moves it. It lies above the pin.
-
-- **Labels switch:** in the bottom left corner, across from the zoom buttons and with the same edge and background. Its track is an outline when it is off, and filled with sky blue when it is on. It isn't yellow, because it isn't the next step.
 - **Names:** white for countries, a little dimmer for cities and towns, and sky blue with wide letters for seas and regions. A city has a dot at its place. Names are never bold, because the clues and the result matter more.
 
 ### The flight
@@ -201,7 +199,7 @@ The camera first moves to show both places, with enough around them to see where
 
 - **Do** put the distance first in a result: "713 km", then "443 miles away".
 - **Do** check every new colour on both land and sea.
-- **Do** leave the map empty. If something can go in the panel, it belongs there. The switch for the labels changes the map itself, so it sits on it.
+- **Do** leave the map empty. If something can go in the panel, it belongs there.
 
 ### Don't:
 

@@ -1,5 +1,5 @@
 import { expect, MAP_SERVER, test } from './fixtures.ts';
-import { cluesOf, helpOf, labelsOf, mainHeadingOf, mapOf, pinOf, readPin } from './play.ts';
+import { aboutOf, cluesOf, helpOf, mainHeadingOf, mapOf, pinOf, readPin } from './play.ts';
 
 test('can be played with only the keyboard', async ({ page }) => {
   await page.goto('/');
@@ -26,10 +26,10 @@ test('can be played with only the keyboard', async ({ page }) => {
     } else {
       await page.keyboard.press('Tab');
       await expect(helpOf(page)).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(aboutOf(page)).toBeFocused();
     }
 
-    await page.keyboard.press('Tab');
-    await expect(labelsOf(page)).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(mapOf(page)).toBeFocused();
     await expect(page.getByText('Arrow keys move')).toBeVisible();
@@ -150,13 +150,4 @@ test.describe('on the first visit', () => {
     await page.keyboard.press('Enter');
     await expect(mapOf(page)).toBeFocused();
   });
-});
-
-test('the labels can be turned on with the keyboard', async ({ page }) => {
-  await page.goto('/');
-  await labelsOf(page).focus();
-  await page.keyboard.press('Space');
-  await expect(labelsOf(page)).toBeChecked();
-  await page.keyboard.press('Enter');
-  await expect(labelsOf(page)).not.toBeChecked();
 });

@@ -1,6 +1,6 @@
 # 9. Players can turn on labels
 
-2026-12-29
+2026-12-29. Replaced by [decision 11](011-labels-for-everyone.md): the labels are always on.
 
 **What we chose.** A "Labels" switch on the map shows the names of countries, seas, regions, cities and, up close, towns. It is off until someone turns it on, and the browser then remembers the choice. A guess is worth the same points either way. The game notes for each guess whether labels were on, and the summary and the shared results say "with labels" if any were.
 
