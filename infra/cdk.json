@@ -3,6 +3,7 @@
   "versionReporting": false,
   "notices": false,
   "context": {
-    "cli-telemetry": false
+    "cli-telemetry": false,
+    "@aws-cdk/core:defaultCrossStackReferences": "strong"
   }
 }
