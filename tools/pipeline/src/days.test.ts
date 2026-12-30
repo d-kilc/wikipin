@@ -27,6 +27,7 @@ const world = (howMany: number): Playable[] =>
       lat: lat + (i % 7),
       lon: lon + (i % 11),
       kinds: [KINDS[i % KINDS.length] ?? 'ruin'],
+      isVolcanic: false,
       fame: howMany - i,
     };
   });
@@ -72,6 +73,7 @@ describe('makeDays', () => {
           ...(CORNERS[isTooClose ? 1 : fifth] ?? { continent: '', lat: 0, lon: 0 }),
           id: `Q${fifth}-${i}`,
           kinds: [KINDS[fifth % KINDS.length] ?? 'ruin'],
+          isVolcanic: false,
           fame: 5 - fifth,
         };
       }),
@@ -109,6 +111,13 @@ describe('isVaried', () => {
       good.map((place, i): Playable => ({ ...place, kinds: [i < from ? 'battle' : 'ruin'] }));
     expect(isVaried(change(0, { kinds: ['battle'] }))).toBe(true);
     expect(isVaried(battles(3))).toBe(false);
+  });
+
+  it('wants two volcanoes at most, even if they are of different kinds', () => {
+    const volcanoes = (howMany: number) =>
+      good.map((place, i) => ({ ...place, isVolcanic: i < howMany }));
+    expect(isVaried(volcanoes(2))).toBe(true);
+    expect(isVaried(volcanoes(3))).toBe(false);
   });
 
   it('wants them far apart', () => {

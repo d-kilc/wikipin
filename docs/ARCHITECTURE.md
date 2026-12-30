@@ -104,14 +104,14 @@ A puzzle is one small file of about 3 KB, and it never changes. It has five plac
 
 Nobody chooses the places by hand, because the owner plays too. The commands only report numbers.
 
-| Step             | What happens                                                                                                                        | Code                                                                                                   |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Find and look up | Asks Wikidata and Wikipedia, one request at a time. Every answer is kept on disk, so nothing is asked twice.                        | [`collect.ts`](../tools/pipeline/src/collect.ts), [`wikimedia.ts`](../tools/pipeline/src/wikimedia.ts) |
-| Leave out        | Refuses places that are too large for a pin, hardly known, cruel, or too recent                                                     | [`fit.ts`](../tools/pipeline/src/fit.ts)                                                               |
-| Judge clues      | Throws out clues that contain the answer. Sorts the rest by how much they give away: `vague`, `region`, `hint`, `country` or `near` | [`clues.ts`](../tools/pipeline/src/clues.ts)                                                           |
-| Choose           | Three vague clues to start with, and three that get stronger. A place without enough good clues is dropped.                         | [`choose.ts`](../tools/pipeline/src/choose.ts)                                                         |
-| Put into days    | From well known to hardly known, on at least three continents, not too alike and not too close together                             | [`days.ts`](../tools/pipeline/src/days.ts)                                                             |
-| Check and save   | Looks for the answer in the clues once more, uses no place twice in a year, and sends the files to the private repo                 | [`plan.ts`](../tools/pipeline/src/plan.ts), [`add-days.ts`](../tools/pipeline/src/add-days.ts)         |
+| Step             | What happens                                                                                                                                                                              | Code                                                                                                   |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Find and look up | Asks Wikidata and Wikipedia, one request at a time. Every answer is kept on disk, so nothing is asked twice.                                                                              | [`collect.ts`](../tools/pipeline/src/collect.ts), [`wikimedia.ts`](../tools/pipeline/src/wikimedia.ts) |
+| Leave out        | Refuses places that are too large for a pin, hardly known, cruel, or too recent                                                                                                           | [`fit.ts`](../tools/pipeline/src/fit.ts)                                                               |
+| Judge clues      | Throws out clues that contain the answer. Sorts the rest by how much they give away: `vague`, `region`, `hint`, `country` or `near`                                                       | [`clues.ts`](../tools/pipeline/src/clues.ts)                                                           |
+| Choose           | Three vague clues to start with, and three that get stronger. A place without enough good clues is dropped, and so is one that starts with nearly the same clues as a better known place. | [`choose.ts`](../tools/pipeline/src/choose.ts)                                                         |
+| Put into days    | From well known to hardly known, on at least three continents, with at most two of a kind and two volcanoes, and not too close together                                                   | [`days.ts`](../tools/pipeline/src/days.ts)                                                             |
+| Check and save   | Looks for the answer in the clues once more, uses no place twice in a year, and sends the files to the private repo                                                                       | [`plan.ts`](../tools/pipeline/src/plan.ts), [`add-days.ts`](../tools/pipeline/src/add-days.ts)         |
 
 The order of the days is random. This code is public, so anyone could work out a fixed one. A tenth of all places never becomes a puzzle. `pnpm sample` shows days made of those, so that the owner can judge the rules without seeing an answer.
 
@@ -263,4 +263,4 @@ One thing is possible on purpose: today's answers are in the file that the brows
 
 - Saved games live in one browser. Clearing its data, or changing the site's address, starts a player over.
 - Everything that compares players needs a server: rankings, friends or a history that can't get lost. [There is a plan](ideas/streaks-and-averages.md) for when enough people play.
-- The places so far are enough for about 105 days. More of them need a wider search, such as places that are known in fewer than 20 languages.
+- The places so far are enough for about 95 days. More of them need a wider search, such as places that are known in fewer than 20 languages.

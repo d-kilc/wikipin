@@ -8,6 +8,8 @@ export interface Playable {
   lon: number;
   kinds: readonly Kind[];
   continent: string;
+  /** Volcanoes are islands, mountains or nature, so their kinds don't tell. */
+  isVolcanic: boolean;
   /** How well known it is. Only the order matters. */
   fame: number;
 }
@@ -65,8 +67,9 @@ export function isVaried(day: readonly Playable[]): boolean {
   const continents = new Set(day.map(({ continent }) => continent));
   const kinds = day.map(({ kinds }) => kinds[0]);
   const isMixed = kinds.every((a) => kinds.filter((b) => a === b).length <= MOST_OF_A_KIND);
+  const hasFewVolcanoes = day.filter(({ isVolcanic }) => isVolcanic).length <= MOST_OF_A_KIND;
   const isFarApart = day.every((a, i) =>
     day.slice(i + 1).every((b) => distanceKm(a, b) >= LEAST_KM_APART),
   );
-  return continents.size >= LEAST_CONTINENTS && isMixed && isFarApart;
+  return continents.size >= LEAST_CONTINENTS && isMixed && hasFewVolcanoes && isFarApart;
 }
